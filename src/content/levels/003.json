@@ -1,0 +1,17 @@
+{
+  "id": 3,
+  "length": 176,
+  "lanes": 2,
+  "start": 6,
+  "hint": "crate",
+  "stars": [13,23],
+  "items": [
+    {"type":"crate","at":24,"lane":0,"weapon":"smg","hp":14},
+    {"type":"horde","at":48,"kind":"walker","count":14,"tough":0.8},
+    {"type":"gates","at":70,"charge":{"damage":23,"limit":2},"gates":[{"lane":0,"op":"add","value":3},{"lane":1,"op":"add","value":8}]},
+    {"type":"horde","at":94,"kind":"walker","count":18,"tough":1.7},
+    {"type":"crate","at":116,"lane":1,"weapon":"shotgun","hp":78},
+    {"type":"gates","at":116,"charge":{"damage":28.4,"limit":4},"gates":[{"lane":0,"op":"add","value":8}]},
+    {"type":"horde","at":142,"kind":"walker","count":26,"tough":2.1}
+  ]
+}

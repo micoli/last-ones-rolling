@@ -1,0 +1,98 @@
+import * as THREE from 'three'
+
+export const clock = { value: 0 }
+
+const HEAD = `
+attribute vec3 limb;
+attribute vec3 motion;
+uniform float crowdTime;
+varying float vFlash;
+`
+
+// Legs and arms swing around their joint; the whole body bobs. `motion` holds the phase, the pace and the flash of a hit.
+const SWING = `
+vFlash = motion.z;
+float beat = crowdTime * motion.y + motion.x;
+if (limb.x > 0.5) {
+  float side = (limb.x < 1.5 || limb.x > 3.5) ? 1.0 : -1.0;
+  float reach = limb.x < 2.5 ? 0.75 : 0.22;
+  float angle = sin(beat) * reach * side;
+  vec2 arm = transformed.yz - limb.yz;
+  transformed.yz = limb.yz + vec2(arm.x * cos(angle) - arm.y * sin(angle), arm.x * sin(angle) + arm.y * cos(angle));
+}
+transformed.y += abs(sin(beat)) * 0.06;
+transformed.x += sin(beat) * 0.02;
+`
+
+const animate = (material: THREE.Material, flashes: boolean) => {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.crowdTime = clock
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>\n${HEAD}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\n${SWING}`)
+    if (!flashes) return
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying float vFlash;')
+      .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, vec3(1.0), vFlash * 0.75);\n#include <opaque_fragment>')
+  }
+  return material
+}
+
+const MATERIAL = animate(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true)
+const DEPTH = animate(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), false)
+
+const matrix = new THREE.Matrix4()
+const turn = new THREE.Quaternion()
+const place = new THREE.Vector3()
+const size = new THREE.Vector3()
+const UP = new THREE.Vector3(0, 1, 0)
+
+// Characters that share a shape, drawn in a single call and animated on the GPU.
+export class Crowd {
+  readonly mesh: THREE.InstancedMesh
+  private motion: THREE.InstancedBufferAttribute
+  private readonly capacity: number
+  private count = 0
+
+  constructor(geometry: THREE.BufferGeometry, capacity: number) {
+    this.capacity = capacity
+    this.motion = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3)
+    this.motion.setUsage(THREE.DynamicDrawUsage)
+    this.mesh = new THREE.InstancedMesh(geometry, MATERIAL, capacity)
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+    this.mesh.customDepthMaterial = DEPTH
+    this.mesh.castShadow = true
+    this.mesh.frustumCulled = false
+    this.wear(geometry)
+  }
+
+  wear(geometry: THREE.BufferGeometry) {
+    geometry.setAttribute('motion', this.motion)
+    this.mesh.geometry = geometry
+  }
+
+  begin() {
+    this.count = 0
+  }
+
+  add(x: number, y: number, z: number, scale: number, facing: number, phase: number, pace: number, flash = 0) {
+    if (this.count >= this.capacity) return
+    turn.setFromAxisAngle(UP, facing)
+    matrix.compose(place.set(x, y, z), turn, size.setScalar(scale))
+    this.mesh.setMatrixAt(this.count, matrix)
+    this.motion.setXYZ(this.count, phase, pace, flash)
+    this.count++
+  }
+
+  end() {
+    this.mesh.count = this.count
+    this.mesh.visible = this.count > 0
+    this.mesh.instanceMatrix.needsUpdate = true
+    this.motion.needsUpdate = true
+  }
+
+  dispose() {
+    this.mesh.geometry.dispose()
+    this.mesh.dispose()
+  }
+}

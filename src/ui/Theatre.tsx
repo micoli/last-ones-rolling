@@ -1,0 +1,79 @@
+import { useEffect, useRef, useState } from 'react'
+import { levelAt } from '../content/levels.ts'
+import { bonusOf } from '../content/upgrades.ts'
+import { useI18n } from '../i18n/language.ts'
+import { Session } from '../play/session.ts'
+import { nextLevel, recordOutcome, useProgress } from '../progress/store.ts'
+import { Stage } from '../render/stage.ts'
+import { useNavigation } from './navigation.ts'
+
+const openStage = (canvas: HTMLCanvasElement) => {
+  try {
+    return new Stage(canvas)
+  } catch {
+    return null
+  }
+}
+
+// The 3D view: the level being played, or a simulated player behind the home page.
+export const Theatre = () => {
+  const { t } = useI18n()
+  const { screen, level, attempt, from, piloted } = useNavigation()
+  const surface = useRef<HTMLDivElement>(null)
+  const canvas = useRef<HTMLCanvasElement>(null)
+  const badge = useRef<HTMLDivElement>(null)
+  const [stage, setStage] = useState<Stage | null>(null)
+  const [broken, setBroken] = useState(false)
+  const [round, setRound] = useState(0)
+  const playing = screen === 'play'
+  const shown = playing || screen === 'home'
+
+  useEffect(() => {
+    const opened = openStage(canvas.current!)
+    if (!opened) return setBroken(true)
+    const fit = () => opened.resize(surface.current!.clientWidth, surface.current!.clientHeight)
+    const observer = new ResizeObserver(fit)
+    observer.observe(surface.current!)
+    fit()
+    setStage(opened)
+    return () => {
+      observer.disconnect()
+      opened.dispose()
+    }
+  }, [])
+
+  // `attempt` and `round` start the same level over.
+  useEffect(() => {
+    if (!stage || !shown) return
+    const progress = useProgress.getState()
+    const chosen = levelAt(playing ? level : nextLevel(progress))
+    const session = new Session({
+      stage,
+      level: chosen,
+      bonus: bonusOf(progress.upgrades),
+      surface: surface.current!,
+      badge: badge.current!,
+      demo: !playing,
+      piloted,
+      from,
+      onEnd: (outcome) => {
+        if (playing) return recordOutcome(chosen, outcome)
+        setRound((count) => count + 1)
+        return null
+      },
+    })
+    useNavigation.setState({ session })
+    return () => {
+      session.dispose()
+      useNavigation.setState({ session: null })
+    }
+  }, [stage, shown, playing, level, attempt, from, piloted, round])
+
+  return (
+    <div ref={surface} className="theatre" data-shown={shown}>
+      <canvas ref={canvas} />
+      <div ref={badge} className="badge" data-playing={playing} hidden />
+      {broken && <p className="broken">{t.noWebgl}</p>}
+    </div>
+  )
+}

@@ -1,0 +1,750 @@
+:root {
+  --asphalt: #23262d;
+  --slab: #31353e;
+  --kerb: #444a56;
+  --yellow: #ffc61a;
+  --vest: #ff7a1a;
+  --chalk: #ffffff;
+  --dust: #c3c9d3;
+  --stop: #e8352b;
+  color-scheme: dark;
+  font:
+    600 17px / 1.35 Overpass,
+    "Highway Gothic",
+    system-ui,
+    sans-serif;
+  color: var(--chalk);
+  background: var(--asphalt);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid var(--chalk);
+  outline-offset: 3px;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.icon {
+  width: 1.4em;
+  height: 1.4em;
+  fill: currentColor;
+  flex: none;
+}
+
+.theatre {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.theatre[data-shown="false"] {
+  visibility: hidden;
+}
+
+.theatre canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 0.28em 0.6em 0.1em;
+  border-radius: 8px;
+  background: var(--yellow);
+  color: var(--asphalt);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 0 #a87c00;
+  pointer-events: none;
+}
+
+.badge[data-playing="false"] {
+  visibility: hidden;
+}
+
+.broken {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 32px;
+  text-align: center;
+  background: var(--asphalt);
+}
+
+.coins {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 4px 14px 0 10px;
+  border-radius: 20px;
+  background: var(--asphalt);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.coins i,
+.coin {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  margin-top: -4px;
+  vertical-align: middle;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 3px #d99a00;
+}
+
+.round {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--asphalt);
+}
+
+.go {
+  display: grid;
+  gap: 1px;
+  width: 100%;
+  padding: 15px 20px 11px;
+  border-radius: 14px;
+  background: linear-gradient(transparent 0 calc(100% - 7px), #c4540a 0) var(--vest);
+  color: #241204;
+  text-align: center;
+}
+
+.go strong {
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.go:active,
+.plain:active,
+.plate:active {
+  transform: translateY(2px);
+}
+
+/* Home */
+
+.home {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: max(14px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  background: linear-gradient(transparent 45%, rgb(35 38 45 / 0.88) 88%);
+  pointer-events: none;
+}
+
+.home > * {
+  pointer-events: auto;
+}
+
+.home header {
+  align-self: flex-end;
+}
+
+/* A motorway gantry: a yellow plate with a black border, held by two posts. */
+.sign {
+  position: relative;
+  margin-top: clamp(4px, 3vh, 40px);
+  padding: 20px 26px 10px;
+  border-radius: 16px;
+  background: var(--yellow);
+  box-shadow:
+    inset 0 0 0 5px var(--yellow),
+    inset 0 0 0 10px var(--asphalt),
+    0 8px 0 #a87c00;
+  color: var(--asphalt);
+  font-size: clamp(40px, 13vw, 72px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-align: center;
+}
+
+.sign span {
+  display: block;
+}
+
+.home-actions {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 420px);
+  margin-top: auto;
+}
+
+.home nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.home nav button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 11px 4px 7px;
+  border-radius: 12px;
+  background: var(--slab);
+  font-size: 15px;
+}
+
+.home nav .icon {
+  color: var(--yellow);
+}
+
+.install {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding-top: 3px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 2px var(--chalk);
+}
+
+.install-hint {
+  color: var(--dust);
+  font-size: 15px;
+  text-align: center;
+}
+
+.update {
+  padding: 10px 14px 7px;
+  border-radius: 12px;
+  background: var(--asphalt);
+  text-align: center;
+}
+
+.update button {
+  padding: 6px;
+  color: var(--yellow);
+  text-decoration: underline;
+}
+
+/* Pages */
+
+.page {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--asphalt);
+}
+
+.page > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  background: var(--yellow);
+  color: var(--asphalt);
+}
+
+.page > header h1 {
+  flex: 1;
+  padding-top: 5px;
+  font-size: 26px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.page > header .round,
+.page > header .coins {
+  color: var(--chalk);
+}
+
+.page-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.setting {
+  padding: 22px max(16px, calc(50vw - 320px)) 26px;
+  background: var(--sky);
+  color: var(--ink);
+}
+
+.setting[data-setting="suburb"] {
+  --sky: #9fd8f7;
+  --ink: #14303f;
+}
+
+.setting[data-setting="industry"] {
+  --sky: #f7c78d;
+  --ink: #43220b;
+}
+
+.setting[data-setting="bridge"] {
+  --sky: #3fa3c6;
+  --ink: #06242f;
+}
+
+.setting[data-setting="tunnel"] {
+  --sky: #2a3040;
+  --ink: #ffd98a;
+}
+
+.setting[data-setting="snow"] {
+  --sky: #e3edf6;
+  --ink: #22364a;
+}
+
+.setting h2 {
+  margin-bottom: 12px;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.plates {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.plate {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  aspect-ratio: 1;
+  padding-top: 5px;
+  border-radius: 12px;
+  background: var(--slab);
+  color: var(--chalk);
+}
+
+.plate b {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.plate[data-boss="true"] {
+  background: var(--stop);
+}
+
+.plate > .icon {
+  width: 17px;
+  height: 17px;
+}
+
+.plate:disabled {
+  opacity: 0.38;
+}
+
+.plate[data-current="true"] {
+  background: var(--vest);
+  color: #241204;
+  box-shadow: 0 0 0 3px var(--chalk);
+}
+
+.stars {
+  display: inline-flex;
+  color: rgb(255 255 255 / 0.25);
+}
+
+.stars [data-lit="true"] {
+  color: var(--yellow);
+}
+
+.plate .stars .icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+}
+
+.upgrades,
+.options {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 18px 16px;
+  list-style: none;
+}
+
+.upgrade {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px 16px;
+  border-radius: 14px;
+  background: var(--slab);
+}
+
+.upgrade h2 {
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.upgrade p {
+  color: var(--dust);
+}
+
+.upgrade button {
+  min-width: 96px;
+  min-height: 46px;
+  padding: 4px 14px 0;
+  border-radius: 12px;
+  background: var(--vest);
+  color: #241204;
+  font-weight: 900;
+}
+
+.upgrade button:disabled {
+  background: var(--kerb);
+  color: var(--dust);
+}
+
+/* Lane marks, painted one step after another. */
+.steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 6px;
+}
+
+.steps i {
+  height: 9px;
+  border-radius: 2px;
+  background: var(--kerb);
+}
+
+.steps [data-owned="true"] {
+  background: var(--yellow);
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.choice button {
+  flex: 1;
+  min-height: 48px;
+  padding-top: 3px;
+  border-radius: 12px;
+  background: var(--slab);
+}
+
+.choice [aria-pressed="true"] {
+  background: var(--yellow);
+  color: var(--asphalt);
+  font-weight: 800;
+}
+
+.erase {
+  min-height: 48px;
+  margin-top: 14px;
+  border-radius: 12px;
+  color: #ff9d95;
+  box-shadow: inset 0 0 0 2px var(--stop);
+}
+
+.erase[data-armed="true"] {
+  background: var(--stop);
+  color: var(--chalk);
+}
+
+.options a {
+  justify-self: center;
+  padding: 12px;
+  color: var(--dust);
+}
+
+/* Play */
+
+.hud {
+  position: fixed;
+  inset: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.hud button,
+.hud .veil {
+  pointer-events: auto;
+}
+
+.hud > header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+}
+
+.track {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  margin-right: 34px;
+  border-radius: 9px 0 0 9px;
+  background: var(--asphalt);
+}
+
+.track i {
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  max-width: calc(100% - 8px);
+  border-radius: 5px;
+  background: var(--yellow);
+}
+
+.track b {
+  position: absolute;
+  right: -34px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 40px;
+  padding: 5px 7px 0;
+  border-radius: 10px;
+  background: var(--asphalt);
+  font-size: 21px;
+  font-weight: 900;
+  transform: translateY(-50%);
+}
+
+.boss {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 2px 8px;
+  width: min(100%, 420px);
+  margin: 14px auto 0;
+  padding: 9px 14px 12px;
+  border-radius: 12px;
+  background: var(--stop);
+}
+
+.boss span {
+  padding-top: 3px;
+  font-size: 19px;
+  font-weight: 900;
+}
+
+.boss div {
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: 6px;
+  background: #6d120c;
+  overflow: hidden;
+}
+
+.boss i {
+  display: block;
+  height: 100%;
+  background: var(--chalk);
+}
+
+.hint {
+  width: fit-content;
+  max-width: min(100%, 380px);
+  margin: 16px auto 0;
+  padding: 12px 18px 9px;
+  border-radius: 12px;
+  background: var(--asphalt);
+  font-size: 19px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.weapon {
+  position: absolute;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  padding: 7px 16px 3px;
+  border-radius: 10px;
+  background: var(--asphalt);
+  transform: translateX(-50%);
+}
+
+.countdown {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 160px;
+  font-weight: 900;
+  -webkit-text-stroke: 14px var(--asphalt);
+  paint-order: stroke fill;
+  animation: land 0.35s ease-out;
+}
+
+@keyframes land {
+  from {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgb(23 25 30 / 0.55);
+}
+
+.sheet {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  width: min(100%, 380px);
+  padding: 26px 20px 20px;
+  border-radius: 20px;
+  background: var(--slab);
+  text-align: center;
+  animation: rise 0.25s ease-out;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}
+
+.sheet h2 {
+  font-size: 34px;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.sheet[data-won="true"] h2 {
+  color: var(--yellow);
+}
+
+.sheet .stars .icon {
+  width: 56px;
+  height: 56px;
+}
+
+.target {
+  color: var(--dust);
+}
+
+.earned {
+  font-weight: 800;
+}
+
+.plain {
+  min-height: 46px;
+  width: 100%;
+  padding: 3px 10px 0;
+  border-radius: 12px;
+  background: var(--kerb);
+}
+
+.sheet-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+@media (max-height: 520px) {
+  .home {
+    flex-flow: row wrap;
+    justify-content: space-between;
+    align-content: space-between;
+  }
+
+  .home header {
+    width: 100%;
+    text-align: right;
+  }
+
+  .sign {
+    margin-top: 0;
+    font-size: 44px;
+  }
+
+  .home-actions {
+    width: min(48%, 380px);
+    margin-top: 0;
+  }
+
+  .sheet {
+    gap: 7px;
+    padding: 14px 18px;
+    max-height: 100%;
+    overflow-y: auto;
+  }
+
+  .sheet .stars .icon {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}

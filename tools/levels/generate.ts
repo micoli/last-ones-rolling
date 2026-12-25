@@ -1,0 +1,138 @@
+import type { GateSpec, Level, WeaponId, ZombieId } from '../../src/content/types.ts'
+import { between, pick, type Random, random } from '../../src/sim/random.ts'
+import { applied, Builder, strengthOf } from './builder.ts'
+
+const DEBUTS: [ZombieId, number][] = [
+  ['walker', 1],
+  ['runner', 11],
+  ['brute', 21],
+  ['bloater', 31],
+  ['spitter', 41],
+]
+const ARMOURY: [WeaponId, number][] = [
+  ['smg', 1],
+  ['shotgun', 6],
+  ['flamethrower', 12],
+  ['minigun', 22],
+  ['rocket', 32],
+]
+
+const chance = (luck: Random, share: number) => random(luck) < share
+
+const shuffledLanes = (luck: Random, lanes: number) => {
+  const order = Array.from({ length: lanes }, (_, lane) => lane)
+  for (let index = lanes - 1; index > 0; index--) {
+    const other = Math.floor(random(luck) * (index + 1))
+    ;[order[index], order[other]] = [order[other]!, order[index]!]
+  }
+  return order
+}
+
+const growing = (luck: Random, lane: number, count: number, growth: number): GateSpec => {
+  if (growth >= 2.6 && count < 45) return { lane, op: 'mul', value: 3 }
+  if (growth >= 1.6 && chance(luck, 0.7)) return { lane, op: 'mul', value: 2 }
+  return { lane, op: 'add', value: Math.max(2, Math.round(count * (Math.min(growth, 3) - 1))) }
+}
+
+// Always worse than the best gate, sometimes only by a little.
+const decoy = (luck: Random, lane: number, count: number, best: GateSpec): GateSpec => {
+  const reached = applied(count, best.op, best.value)
+  const roll = random(luck)
+  if (roll < 0.45) return { lane, op: 'add', value: Math.max(1, Math.round((reached - count) * between(luck, 0.3, 0.75))) }
+  if (roll < 0.8) return { lane, op: 'sub', value: Math.max(1, Math.round(count * between(luck, 0.2, 0.5))) }
+  return { lane, op: 'div', value: 2 }
+}
+
+const crowd = (builder: Builder, luck: Random, share = 1) => Math.min(140, (6 + builder.count * between(luck, 0.8, 1.25)) * share)
+
+const armsFor = (level: number, current: WeaponId) =>
+  ARMOURY.filter(([weapon, debut]) => debut <= level && weapon !== current).map(([weapon]) => weapon)
+
+const byStrength = (a: WeaponId, b: WeaponId) => strengthOf(b) - strengthOf(a)
+
+const addHorde = (builder: Builder, luck: Random, level: number, weight: number) => {
+  const known = DEBUTS.filter(([, debut]) => debut <= level).map(([kind]) => kind)
+  // A newcomer shows up often in the ten levels that introduce it.
+  const latest = known.at(-1)!
+  const kind = chance(luck, 0.35) ? latest : pick(luck, known)
+  const count = crowd(builder, luck)
+  if (kind === 'walker') builder.horde('walker', count, 1.15 * weight)
+  if (kind === 'runner') builder.horde('runner', count * 0.7, 0.85 * weight)
+  if (kind === 'brute') {
+    builder.horde('brute', Math.max(1, count / 9), 0.8 * weight)
+    builder.walk(2).horde('walker', count * 0.4, 0.35 * weight)
+  }
+  if (kind === 'bloater') {
+    builder.horde('bloater', Math.max(2, count / 10), 0.35 * weight)
+    builder.walk(1).horde('walker', count * 0.8, 0.85 * weight)
+  }
+  if (kind === 'spitter') {
+    builder.horde('walker', count * 0.6, 0.7 * weight)
+    builder.walk(5).horde('spitter', Math.max(2, count / 9), 0.4 * weight)
+  }
+}
+
+const addChoice = (builder: Builder, luck: Random, growth: number) => {
+  const { lanes } = builder.plan
+  const [bestLane, ...others] = shuffledLanes(luck, lanes)
+  const best = growing(luck, bestLane!, builder.count, growth)
+  builder.gates(best, ...others.filter(() => chance(luck, 0.85)).map((lane) => decoy(luck, lane, builder.count, best)))
+}
+
+const addArmoury = (builder: Builder, luck: Random, level: number) => {
+  const arms = armsFor(level, builder.weapon)
+  const [first, second] = shuffledLanes(luck, builder.plan.lanes)
+  const weapon = pick(luck, arms)
+  builder.crate(weapon, first!, between(luck, 1.1, 1.7))
+  const rest = arms.filter((candidate) => candidate !== weapon)
+  if (rest.length > 0 && chance(luck, 0.45)) builder.crate(pick(luck, rest), second!, between(luck, 1.1, 1.7))
+  if (strengthOf(weapon) > strengthOf(builder.weapon)) builder.take(weapon)
+}
+
+// A wall, small gates in a row on one side, a weapon behind zombies on the other.
+const addFork = (builder: Builder, luck: Random, level: number, growth: number) => {
+  const { lanes } = builder.plan
+  const [calm, wild, third] = shuffledLanes(luck, lanes)
+  const rows = 3 + Math.floor(random(luck) * 3)
+  const before = builder.count
+  for (let wall = 0; wall < lanes - 1; wall++) builder.divider(wall, rows * 8 + 8, 7)
+  const weapon = armsFor(level, builder.weapon).sort(byStrength)[0]!
+  const small = Math.max(1, Math.round((before * (Math.min(growth, 2.2) - 1)) / rows))
+  builder.horde('walker', crowd(builder, luck, 0.35), 0.5, wild)
+  for (let row = 0; row < rows; row++) {
+    const gates: GateSpec[] = [{ lane: calm!, op: 'add', value: small }]
+    if (third !== undefined && row === 1) gates.push({ lane: third, op: chance(luck, 0.5) ? 'sub' : 'div', value: 2 })
+    if (row === rows - 1) gates.push({ lane: wild!, op: 'add', value: Math.max(2, small * 2) })
+    if (row === 1) builder.crate(weapon, wild!, 1.2)
+    const [first, ...others] = gates
+    builder.gates(first!, ...others)
+    builder.walk(8)
+  }
+}
+
+export const generate = (id: number, seed: number, threat: number): Level => {
+  const luck: Random = { seed: id * 1000 + seed }
+  const progress = (id - 1) / 99
+  const lanes = id >= 25 && chance(luck, 0.4) ? 3 : 2
+  const start = 4 + Math.floor(random(luck) * 4 + progress * 4)
+  const builder = new Builder({ id, lanes, start, threat })
+  const length = 175 + 215 * progress
+  const goal = 35 + 125 * progress
+  const beats = Math.max(3, Math.round((length - 40) / 50))
+  for (let beat = 0; beat < beats; beat++) {
+    const growth = Math.max(1.15, (goal / builder.count) ** (1 / (beats - beat)))
+    const armed = beat > 0 || id > 12
+    if (id > 5 && chance(luck, 0.3)) addFork(builder, luck, id, growth)
+    else {
+      addChoice(builder, luck, growth)
+      if (armed && chance(luck, 0.5)) {
+        builder.walk(19)
+        addArmoury(builder, luck, id)
+      }
+    }
+    builder.walk(25)
+    addHorde(builder, luck, id, 0.85 + (0.3 * beat) / beats)
+    builder.walk(22)
+  }
+  return builder.walk(4).finish()
+}

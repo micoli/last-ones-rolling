@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest'
+import { play } from '../bots/play.ts'
+import { STEADY } from '../bots/profile.ts'
+import { MAX_SURVIVORS } from '../content/rules.ts'
+import type { Level } from '../content/types.ts'
+import { createWorld } from './create.ts'
+import { outcome } from './pass.ts'
+import { laneCentre } from './route.ts'
+import { step } from './step.ts'
+import type { SimEvent, World } from './world.ts'
+
+const level = (changes: Partial<Level> = {}): Level => ({
+  id: 1,
+  length: 60,
+  lanes: 2,
+  start: 10,
+  items: [],
+  stars: [5, 10],
+  ...changes,
+})
+
+const run = (world: World, targetX = 0, seconds = 60) => {
+  const seen: SimEvent[] = []
+  while (world.status === 'running' && world.time < seconds) {
+    step(world, targetX)
+    seen.push(...world.events)
+  }
+  return seen
+}
+
+const LEFT = laneCentre({ lanes: 2 }, 0)
+const RIGHT = laneCentre({ lanes: 2 }, 1)
+
+describe('gates', () => {
+  it('rounds a division up, so that it never kills everyone', () => {
+    expect(outcome(1, { op: 'div', value: 3 })).toBe(1)
+    expect(outcome(7, { op: 'div', value: 2 })).toBe(4)
+  })
+
+  it('loses the level when a subtraction takes everyone', () => {
+    const world = createWorld(
+      level({
+        start: 1,
+        items: [{ type: 'gates', charge: { damage: 1000, limit: 1 }, at: 10, gates: [{ lane: 0, op: 'sub', value: 3 }] }],
+      }),
+    )
+    run(world, LEFT)
+    expect(world.status).toBe('lost')
+  })
+
+  it('applies the gate of the lane that holds the centre, to the whole squad', () => {
+    const items: Level['items'] = [
+      {
+        type: 'gates',
+        charge: { damage: 5, limit: 8 },
+        at: 20,
+        gates: [
+          { lane: 0, op: 'mul', value: 3 },
+          { lane: 1, op: 'div', value: 2 },
+        ],
+      },
+    ]
+    const left = createWorld(level({ items }))
+    run(left, -0.3)
+    expect(left.survivors).toHaveLength(30)
+    const right = createWorld(level({ items }))
+    run(right, 0.3)
+    expect(right.survivors).toHaveLength(5)
+  })
+
+  it('charges a subtraction until it helps, but not beyond its limit', () => {
+    const world = createWorld(
+      level({ start: 20, items: [{ type: 'gates', charge: { damage: 1, limit: 8 }, at: 30, gates: [{ lane: 0, op: 'sub', value: 5 }] }] }),
+    )
+    run(world, LEFT)
+    expect(world.survivors).toHaveLength(23)
+  })
+
+  it('turns the survivors beyond the limit into overflow', () => {
+    const world = createWorld(
+      level({ start: 90, items: [{ type: 'gates', charge: { damage: 5, limit: 8 }, at: 10, gates: [{ lane: 0, op: 'mul', value: 3 }] }] }),
+    )
+    run(world, LEFT)
+    expect(world.survivors).toHaveLength(MAX_SURVIVORS)
+    expect(world.overflow).toBe(70)
+  })
+})
+
+describe('crates', () => {
+  it('gives its weapon once destroyed', () => {
+    const world = createWorld(level({ items: [{ type: 'crate', at: 30, lane: 0, weapon: 'minigun', hp: 20 }] }))
+    run(world, LEFT)
+    expect(world.weapon).toBe('minigun')
+    expect(world.survivors).toHaveLength(10)
+  })
+
+  it('kills those who touch it intact, and keeps its weapon', () => {
+    const world = createWorld(level({ start: 40, items: [{ type: 'crate', at: 30, lane: 0, weapon: 'minigun', hp: 1e6 }] }))
+    run(world, LEFT)
+    expect(world.weapon).toBe('pistol')
+    expect(world.survivors.length).toBeLessThan(40)
+  })
+})
+
+describe('zombies', () => {
+  it('trades one survivor for one walker', () => {
+    const world = createWorld(level({ start: 10, items: [{ type: 'horde', at: 20, kind: 'walker', count: 4, tough: 1, lane: 0 }] }))
+    world.weapon = 'flamethrower'
+    world.bonus = { survivors: 0, damage: 0, rate: 1 }
+    run(world, LEFT)
+    expect(world.survivors).toHaveLength(6)
+  })
+
+  it('spreads the explosion of a bloater to its neighbours', () => {
+    const world = createWorld(
+      level({
+        items: [
+          { type: 'horde', at: 24, kind: 'bloater', count: 1, tough: 1, lane: 0 },
+          { type: 'horde', at: 24.5, kind: 'walker', count: 3, tough: 1, lane: 0 },
+        ],
+      }),
+    )
+    const kills = run(world, LEFT).filter((event) => event.type === 'zombieKilled')
+    expect(kills).toHaveLength(4)
+    expect(world.survivors).toHaveLength(10)
+  })
+})
+
+describe('dividers', () => {
+  it('keeps the squad in its lane, even a large one', () => {
+    const world = createWorld(level({ start: 150, items: [{ type: 'divider', at: 10, to: 50, lane: 0 }] }))
+    while (world.z < 12) step(world, LEFT)
+    while (world.z < 40) step(world, RIGHT)
+    expect(world.x).toBeLessThan(0)
+    expect(Math.max(...world.survivors.map((survivor) => survivor.x))).toBeLessThan(0)
+  })
+})
+
+describe('bosses', () => {
+  const kinds = ['towman', 'boilerman', 'anchor', 'mole', 'snowplough'] as const
+
+  it.each(kinds)('%s stops the squad, strikes, and falls', (kind) => {
+    const world = createWorld(level({ start: 80, boss: { kind, hp: 1200, pace: 2.5, share: 0.2, reinforced: false } }))
+    const seen = run(world, 0, 120)
+    expect(world.z).toBe(60)
+    expect(seen.some((event) => event.type === 'bossStruck')).toBe(true)
+    expect(seen.some((event) => event.type === 'bossKilled')).toBe(true)
+    expect(world.status).toBe('won')
+  })
+})
+
+it('plays the same game twice from the same gestures', () => {
+  const busy = level({
+    items: [
+      { type: 'horde', at: 20, kind: 'walker', count: 20, tough: 1 },
+      { type: 'horde', at: 35, kind: 'spitter', count: 5, tough: 1 },
+    ],
+  })
+  expect(play(busy, STEADY)).toEqual(play(busy, STEADY))
+})

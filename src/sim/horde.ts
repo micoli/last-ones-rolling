@@ -1,0 +1,66 @@
+import { RUN_SPEED, SPIT, STEP, SURVIVOR_RADIUS, WAKE_DISTANCE, ZOMBIES } from '../content/rules.ts'
+import { explodeBloater } from './fire.ts'
+import { killAround, killSurvivor, nearestSurvivor } from './formation.ts'
+import { corridorAt } from './route.ts'
+import type { World, Zombie } from './world.ts'
+
+const spit = (world: World, zombie: Zombie) => {
+  zombie.timer -= STEP
+  if (zombie.timer > 0) return
+  zombie.timer = SPIT.every
+  const flight = Math.max(1, zombie.z - world.z)
+  world.spits.push({ id: world.nextId++, x: zombie.x, z: zombie.z - 0.5, slope: (world.x + zombie.aim - zombie.x) / flight })
+  world.events.push({ type: 'spat', x: zombie.x, z: zombie.z })
+}
+
+const walk = (world: World, zombie: Zombie) => {
+  const { speed, drift, radius } = ZOMBIES[zombie.kind]
+  const near = zombie.z - world.z < SPIT.reach
+  if (zombie.kind === 'spitter' && near) spit(world, zombie)
+  // A spitter backs away as the squad runs, but slower than it.
+  zombie.z += (zombie.kind === 'spitter' && near ? RUN_SPEED * 0.55 : -speed) * STEP
+  const target = world.x + zombie.aim * world.half
+  const stride = Math.min(Math.abs(target - zombie.x), drift * STEP) * Math.sign(target - zombie.x)
+  const { low, high } = corridorAt(world.level, zombie.x, zombie.z - 0.3, zombie.z + 0.3)
+  zombie.x = Math.min(high - radius, Math.max(low + radius, zombie.x + stride))
+}
+
+const bite = (world: World, zombie: Zombie) => {
+  const { kind, x, z } = zombie
+  const { kills, radius } = ZOMBIES[kind]
+  if (z - world.z > world.depth + 1.5 || world.z - z > world.depth + 1.5) return
+  const reach = radius + SURVIVOR_RADIUS
+  const touched = nearestSurvivor(world, x, z, reach)
+  if (touched < 0) return
+  zombie.hp = 0
+  world.events.push({ type: 'zombieKilled', x, z, kind })
+  if (kind === 'bloater') return explodeBloater(world, x, z)
+  killSurvivor(world, touched)
+  killAround(world, x, z, reach + 0.9, kills - 1)
+}
+
+export const moveHorde = (world: World) => {
+  let kept = 0
+  for (const zombie of world.zombies) {
+    if (zombie.hp <= 0 || zombie.z < world.z - 10) continue
+    zombie.awake ||= zombie.z - world.z < WAKE_DISTANCE
+    if (zombie.awake) {
+      walk(world, zombie)
+      bite(world, zombie)
+    }
+    world.zombies[kept++] = zombie
+  }
+  world.zombies.length = kept
+}
+
+export const flySpits = (world: World) => {
+  let kept = 0
+  for (const drop of world.spits) {
+    drop.z -= SPIT.speed * STEP
+    drop.x += drop.slope * SPIT.speed * STEP
+    const touched = nearestSurvivor(world, drop.x, drop.z, SPIT.radius)
+    if (touched >= 0) killSurvivor(world, touched)
+    else if (drop.z > world.z - 8) world.spits[kept++] = drop
+  }
+  world.spits.length = kept
+}

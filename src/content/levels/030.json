@@ -1,0 +1,18 @@
+{
+  "id": 30,
+  "length": 196,
+  "lanes": 3,
+  "start": 7,
+  "boss": {"kind":"anchor","hp":1400,"pace":3.3,"share":0.35,"reinforced":false},
+  "stars": [16,30],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"sub","value":4},{"lane":1,"op":"add","value":10},{"lane":2,"op":"add","value":5}]},
+    {"type":"horde","at":50,"kind":"walker","count":36,"tough":0.7},
+    {"type":"crate","at":72,"lane":0,"weapon":"flamethrower","hp":58},
+    {"type":"crate","at":72,"lane":2,"weapon":"smg","hp":58},
+    {"type":"horde","at":96,"kind":"brute","count":3,"tough":1.2},
+    {"type":"gates","at":116,"charge":{"damage":34.2,"limit":4},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"div","value":2},{"lane":2,"op":"mul","value":2}]},
+    {"type":"horde","at":142,"kind":"runner","count":30,"tough":3.8},
+    {"type":"horde","at":156,"kind":"brute","count":4,"tough":1.6}
+  ]
+}

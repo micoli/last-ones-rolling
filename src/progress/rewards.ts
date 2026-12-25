@@ -1,0 +1,28 @@
+import type { Level } from '../content/types.ts'
+import { coinFactor, type Upgrades } from '../content/upgrades.ts'
+
+const AGAIN = 0.25
+const LOSS = 0.4
+
+export const payout = (id: number) => 50 + 3 * id
+
+export interface Outcome {
+  won: boolean
+  survivors: number
+  // Share of the route covered.
+  share: number
+  overflow: number
+}
+
+export const starsFor = (level: Pick<Level, 'stars'>, outcome: Pick<Outcome, 'won' | 'survivors'>) => {
+  if (!outcome.won) return 0
+  const [two, three] = level.stars
+  if (outcome.survivors >= three) return 3
+  return outcome.survivors >= two ? 2 : 1
+}
+
+export const coinsFor = (id: number, outcome: Outcome, wonBefore: boolean, upgrades: Upgrades) => {
+  const reached = outcome.won ? 1 : outcome.share * LOSS
+  const base = payout(id) * reached * (wonBefore ? AGAIN : 1)
+  return Math.round((base + outcome.overflow * (wonBefore ? AGAIN : 1)) * coinFactor(upgrades))
+}

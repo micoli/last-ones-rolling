@@ -1,0 +1,16 @@
+{
+  "id": 2,
+  "length": 174,
+  "lanes": 2,
+  "start": 5,
+  "hint": "charge",
+  "stars": [11,20],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":10,"limit":2},"gates":[{"lane":0,"op":"sub","value":1},{"lane":1,"op":"sub","value":4}]},
+    {"type":"horde","at":48,"kind":"walker","count":8,"tough":0.5},
+    {"type":"gates","at":70,"charge":{"damage":8,"limit":2},"gates":[{"lane":0,"op":"add","value":2},{"lane":1,"op":"add","value":5}]},
+    {"type":"horde","at":94,"lane":0,"kind":"walker","count":12,"tough":0.5},
+    {"type":"gates","at":114,"charge":{"damage":19.6,"limit":2},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"sub","value":6}]},
+    {"type":"horde","at":140,"kind":"walker","count":20,"tough":0.5}
+  ]
+}

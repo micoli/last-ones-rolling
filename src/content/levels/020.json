@@ -1,0 +1,20 @@
+{
+  "id": 20,
+  "length": 176,
+  "lanes": 2,
+  "start": 6,
+  "boss": {"kind":"boilerman","hp":3767,"pace":3.2,"share":0.5,"reinforced":false},
+  "stars": [21,40],
+  "items": [
+    {"type":"divider","at":19,"to":49,"lane":0},
+    {"type":"crate","at":24,"lane":0,"weapon":"shotgun","hp":13},
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":1,"op":"add","value":6}]},
+    {"type":"gates","at":34,"charge":{"damage":17.1,"limit":3},"gates":[{"lane":1,"op":"add","value":6}]},
+    {"type":"horde","at":44,"lane":0,"kind":"runner","count":10,"tough":0.9},
+    {"type":"gates","at":64,"charge":{"damage":16,"limit":5},"gates":[{"lane":0,"op":"add","value":10},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":90,"kind":"walker","count":40,"tough":0.5},
+    {"type":"crate","at":114,"lane":0,"weapon":"smg","hp":104},
+    {"type":"crate","at":114,"lane":1,"weapon":"flamethrower","hp":142},
+    {"type":"horde","at":138,"kind":"runner","count":24,"tough":2.3}
+  ]
+}

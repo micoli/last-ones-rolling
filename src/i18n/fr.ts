@@ -1,0 +1,95 @@
+import type { SettingId } from '../content/settings.ts'
+import type { BossId, HintId, WeaponId } from '../content/types.ts'
+import type { UpgradeId } from '../content/upgrades.ts'
+
+const settings: Record<SettingId, string> = {
+  suburb: 'Autoroute de banlieue',
+  industry: 'Zone industrielle',
+  bridge: 'Pont suspendu',
+  tunnel: 'Tunnel',
+  snow: 'Ville enneigée',
+}
+
+const weapons: Record<WeaponId, string> = {
+  pistol: 'Pistolet',
+  smg: 'Mitraillette',
+  shotgun: 'Fusil à pompe',
+  minigun: 'Minigun',
+  flamethrower: 'Lance-flammes',
+  rocket: 'Lance-roquettes',
+}
+
+const bosses: Record<BossId, string> = {
+  towman: 'Le Dépanneur',
+  boilerman: 'Le Chaudronnier',
+  anchor: 'L’Ancre',
+  mole: 'La Taupe',
+  snowplough: 'Le Chasse-neige',
+}
+
+const hints: Record<HintId, string> = {
+  steer: 'Glisse le doigt pour diriger l’escouade. Elle tire toute seule.',
+  charge: 'Tire sur un portail pour augmenter sa valeur.',
+  crate: 'Détruis la caisse pour prendre l’arme. Ne la percute pas !',
+  divider: 'Choisis ton côté avant le muret.',
+  multiply: '×2 ou +8 ? Compte tes survivants.',
+  boss: 'Quitte les zones rouges avant l’impact !',
+}
+
+const upgrades: Record<UpgradeId, { name: string; effect: string }> = {
+  survivors: { name: 'Renforts', effect: '+{value} au départ' },
+  damage: { name: 'Munitions', effect: '+{value} % de dégâts' },
+  rate: { name: 'Mécanique', effect: '+{value} % de cadence' },
+  coins: { name: 'Récupération', effect: '+{value} % de pièces' },
+}
+
+export const fr = {
+  title: 'Last Ones Rolling',
+  play: 'Jouer',
+  level: 'Niveau {id}',
+  levels: 'Niveaux',
+  workshop: 'Atelier',
+  options: 'Réglages',
+  back: 'Retour',
+  coins: '{count} pièces',
+  survivors: '{count} survivants',
+  pause: 'Pause',
+  resume: 'Reprendre',
+  restart: 'Recommencer',
+  quit: 'Quitter le niveau',
+  won: 'Route dégagée !',
+  lost: 'Plus personne…',
+  lostAt: 'Tombés à {share} % de la route',
+  home: '{count} survivants à l’arrivée',
+  nextStar: 'Encore {count} pour l’étoile suivante',
+  earned: '+{count} pièces',
+  next: 'Niveau suivant',
+  retry: 'Réessayer',
+  campaignOver: 'Tu as parcouru les 100 niveaux.',
+  locked: 'Niveau {id}, verrouillé',
+  stars: '{count} étoiles sur 3',
+  owned: 'Palier {step} sur {steps}',
+  buy: 'Acheter pour {price} pièces',
+  full: 'Complet',
+  tooDear: 'Il manque {count} pièces',
+  sound: 'Sons',
+  vibration: 'Vibrations',
+  language: 'Langue',
+  on: 'Oui',
+  off: 'Non',
+  erase: 'Effacer ma progression',
+  eraseConfirm: 'Toucher encore pour tout effacer',
+  install: 'Installer le jeu',
+  installIos: 'Pour installer : Partager, puis « Sur l’écran d’accueil ».',
+  update: 'Nouvelle version disponible',
+  updateNow: 'Mettre à jour',
+  noWebgl: 'Ce navigateur ne peut pas afficher la 3D. Essaie avec un autre navigateur ou une version plus récente.',
+  source: 'Code source',
+  settings,
+  weapons,
+  bosses,
+  hints,
+  upgrades,
+}
+
+export type Messages = typeof fr

@@ -1,0 +1,16 @@
+{
+  "id": 10,
+  "length": 156,
+  "lanes": 2,
+  "start": 6,
+  "boss": {"kind":"towman","hp":1015,"pace":3.4,"share":0.2,"reinforced":false},
+  "hint": "boss",
+  "stars": [14,25],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":3}]},
+    {"type":"horde","at":50,"kind":"walker","count":20,"tough":1},
+    {"type":"crate","at":72,"lane":1,"weapon":"smg","hp":52},
+    {"type":"gates","at":92,"charge":{"damage":28.4,"limit":4},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":8}]},
+    {"type":"horde","at":118,"kind":"walker","count":34,"tough":2.5}
+  ]
+}

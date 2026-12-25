@@ -1,0 +1,139 @@
+import type { BossSpec, Charge, GateOp, Level, WeaponId, ZombieId } from '../content/types.ts'
+import type { Bonus } from '../content/upgrades.ts'
+import type { Random } from './random.ts'
+
+export interface Survivor {
+  id: number
+  x: number
+  // Relative to the centre of the squad.
+  dz: number
+}
+
+export interface Bullet {
+  id: number
+  x: number
+  z: number
+  slope: number
+  left: number
+  damage: number
+  weapon: WeaponId
+  hit: number[] | null
+}
+
+export interface Zombie {
+  id: number
+  kind: ZombieId
+  x: number
+  z: number
+  hp: number
+  tough: number
+  // Where it aims, relative to the centre of the squad.
+  aim: number
+  timer: number
+  awake: boolean
+}
+
+export interface Gate {
+  id: number
+  at: number
+  lane: number
+  op: GateOp
+  // Signed for `add` and `sub`: a charged `sub` can become positive.
+  value: number
+  base: number
+  charge: Charge
+  received: number
+}
+
+export interface GateRow {
+  at: number
+  gates: Gate[]
+}
+
+export interface Crate {
+  id: number
+  x: number
+  z: number
+  hp: number
+  full: number
+  weapon: WeaponId
+}
+
+export interface Pickup {
+  id: number
+  x: number
+  z: number
+  weapon: WeaponId
+}
+
+export interface Spit {
+  id: number
+  x: number
+  z: number
+  slope: number
+}
+
+// A strip when `radius` is 0, a disc otherwise.
+export interface Blow {
+  id: number
+  x: number
+  z: number
+  half: number
+  radius: number
+  // Seconds before it lands.
+  left: number
+}
+
+export interface Boss {
+  spec: BossSpec
+  x: number
+  z: number
+  hp: number
+  timer: number
+  attacks: number
+}
+
+export type SimEvent =
+  | { type: 'shot'; weapon: WeaponId }
+  | { type: 'hit'; x: number; z: number }
+  | { type: 'blast'; x: number; z: number; radius: number }
+  | { type: 'zombieKilled'; x: number; z: number; kind: ZombieId }
+  | { type: 'survivorKilled'; x: number; z: number }
+  | { type: 'gatePassed'; op: GateOp; value: number; gained: number; lane: number; at: number }
+  | { type: 'gateCharged'; id: number }
+  | { type: 'crateBroken'; x: number; z: number; opened: boolean }
+  | { type: 'weaponTaken'; weapon: WeaponId }
+  | { type: 'spat'; x: number; z: number }
+  | { type: 'bossWarned' }
+  | { type: 'bossStruck'; blow: Blow }
+  | { type: 'bossKilled'; x: number; z: number }
+  | { type: 'won' }
+  | { type: 'lost' }
+
+export interface World {
+  level: Level
+  bonus: Bonus
+  random: Random
+  nextId: number
+  time: number
+  status: 'running' | 'won' | 'lost'
+  x: number
+  z: number
+  // Half width and half depth of the formation.
+  half: number
+  depth: number
+  survivors: Survivor[]
+  overflow: number
+  weapon: WeaponId
+  cooldown: number
+  volley: number
+  bullets: Bullet[]
+  zombies: Zombie[]
+  rows: GateRow[]
+  crates: Crate[]
+  pickups: Pickup[]
+  spits: Spit[]
+  blows: Blow[]
+  boss: Boss | null
+  events: SimEvent[]
+}
