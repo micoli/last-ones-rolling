@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { CRATE_SIZE } from '../content/rules.ts'
 import type { WeaponId } from '../content/types.ts'
 import type { World } from '../sim/world.ts'
-import { Label } from './labels.ts'
+import type { Labels } from './labels.ts'
 import { WEAPON_PARTS } from './models/weapons.ts'
 import { assemble, box, ring } from './shapes.ts'
 
@@ -31,7 +31,6 @@ interface View {
   group: THREE.Group
   weapon: THREE.Mesh
   crate: THREE.Mesh | null
-  label: Label | null
 }
 
 // Crates with their weapon turning on top, and weapons left on the road.
@@ -41,6 +40,14 @@ export class Crates {
   private readonly halo = assemble([ring(0.75, 0.05, { at: [0, 0, 0], color: '#ffe45c', turn: [Math.PI / 2, 0, 0] })])
   private readonly weapons = new Map<WeaponId, THREE.BufferGeometry>()
   private readonly views = new Map<number, View>()
+  private readonly labels: Labels
+
+  constructor(labels: Labels) {
+    this.labels = labels
+    // Never shown: it gets the shaders ready before the first crate comes into sight.
+    const sample = this.build('pistol', true)
+    sample.group.visible = false
+  }
 
   sync(world: World, time: number) {
     const seen = new Set<number>()
@@ -49,7 +56,7 @@ export class Crates {
       seen.add(crate.id)
       const view = this.viewOf(crate.id, crate.weapon, true)
       view.group.position.set(crate.x, 0, -crate.z)
-      view.label!.write(String(Math.ceil(crate.hp)))
+      this.labels.write(String(Math.ceil(crate.hp)), crate.x, 0.72, HALF + 0.06 - crate.z, 1.9)
       view.crate!.scale.setScalar(0.92 + 0.08 * (crate.hp / crate.full))
       this.spin(view, time, 2.05)
     }
@@ -74,21 +81,24 @@ export class Crates {
   private viewOf(id: number, weapon: WeaponId, closed: boolean) {
     const known = this.views.get(id)
     if (known) return known
+    const view = this.build(weapon, closed)
+    this.views.set(id, view)
+    return view
+  }
+
+  private build(weapon: WeaponId, closed: boolean) {
     const group = new THREE.Group()
     const mesh = new THREE.Mesh(this.weaponGeometry(weapon), MATERIAL)
     mesh.scale.setScalar(2)
     const halo = new THREE.Mesh(this.halo, GLOW)
     halo.position.y = closed ? 1.5 : 0.15
     group.add(mesh, halo)
-    const view: View = { group, weapon: mesh, crate: null, label: null }
+    const view: View = { group, weapon: mesh, crate: null }
     if (closed) {
       view.crate = new THREE.Mesh(this.box, MATERIAL)
       view.crate.castShadow = true
-      view.label = new Label(1.9)
-      view.label.mesh.position.set(0, 0.72, HALF + 0.06)
-      group.add(view.crate, view.label.mesh)
+      group.add(view.crate)
     }
-    this.views.set(id, view)
     this.group.add(group)
     return view
   }
@@ -103,7 +113,6 @@ export class Crates {
 
   private remove(id: number, view: View) {
     this.group.remove(view.group)
-    view.label?.dispose()
     this.views.delete(id)
   }
 }

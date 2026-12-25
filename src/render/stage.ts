@@ -6,19 +6,25 @@ import { Crates } from './crates.ts'
 import { Crowd, clock } from './crowd.ts'
 import { Effects } from './effects.ts'
 import { Gates } from './gates.ts'
+import { Labels } from './labels.ts'
 import { BOSS_GEOMETRIES } from './models/bosses.ts'
 import { survivorGeometry } from './models/survivor.ts'
 import { ZOMBIE_GEOMETRIES } from './models/zombies.ts'
+import { Past } from './past.ts'
 import { Quality } from './quality.ts'
-import { buildScenery, discardScenery } from './scenery.ts'
+import { Scenery } from './scenery.ts'
 import { Shots } from './shots.ts'
 import { Warnings } from './warnings.ts'
 
 const ZOMBIES_DRAWN = 340
 const SIGHT = 80
+// Beyond, characters are outside the shadow map.
+const SHADED = 36
 const ZOMBIE_IDS = Object.keys(ZOMBIE_GEOMETRIES) as ZombieId[]
 const GOO: Record<ZombieId, string> = { walker: '#7ccf4a', runner: '#a5e04a', brute: '#4fae52', bloater: '#d8e83a', spitter: '#b07ae0' }
 const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloater: 6, spitter: 9 }
+
+const spot = new THREE.Vector3()
 
 export class Stage {
   private readonly renderer: THREE.WebGLRenderer
@@ -30,12 +36,14 @@ export class Stage {
   private readonly shapes = new Map<WeaponId, THREE.BufferGeometry>()
   private readonly squad: Crowd
   private readonly hordes = new Map<ZombieId, Crowd>()
-  private readonly gates = new Gates()
-  private readonly crates = new Crates()
+  private readonly past = new Past()
+  private readonly labels = new Labels()
+  private readonly gates = new Gates(this.labels)
+  private readonly crates = new Crates(this.labels)
   private readonly effects = new Effects()
   private readonly shots = new Shots()
   private readonly warnings = new Warnings()
-  private scenery: THREE.Group | null = null
+  private scenery: Scenery | null = null
   private boss: { kind: BossId; crowd: Crowd } | null = null
   private bossFlash = 0
   private worn: WeaponId = 'pistol'
@@ -57,14 +65,18 @@ export class Stage {
     for (const kind of ZOMBIE_IDS) this.hordes.set(kind, new Crowd(ZOMBIE_GEOMETRIES[kind](), ZOMBIES_DRAWN))
     this.scene.add(this.sun, this.sun.target, this.sky, this.squad.mesh)
     for (const crowd of this.hordes.values()) this.scene.add(crowd.mesh)
-    this.scene.add(this.gates.group, this.crates.group, this.effects.group, this.shots.group, this.warnings.group)
+    this.scene.add(this.gates.group, this.crates.group, this.effects.group, this.shots.group, this.warnings.group, this.labels.mesh)
   }
 
   open(world: World) {
     this.close()
-    const { group, mood } = buildScenery(world.level)
-    this.scenery = group
+    this.scenery = new Scenery(world.level)
+    const { group, mood } = this.scenery
     this.scene.add(group)
+    this.gates.open(world.level)
+    // The haze hides all that lies further; only numbers shine through it.
+    this.camera.far = mood.haze[1] + 12
+    this.camera.updateProjectionMatrix()
     this.scene.background = new THREE.Color(mood.sky)
     this.scene.fog = new THREE.Fog(mood.sky, ...mood.haze)
     this.sun.color.set(mood.sun)
@@ -80,12 +92,19 @@ export class Stage {
     this.cameraX = world.x
     this.healths.clear()
     this.wear(world.weapon)
+    this.warm()
+    this.sync(world, 0, false, 1)
+  }
+
+  // To call before each step of the simulation.
+  remember(world: World) {
+    this.past.remember(world)
   }
 
   resize(width: number, height: number) {
     this.width = width
     this.height = height
-    this.renderer.setSize(width, height, false)
+    this.quality.resize(width, height)
     const aspect = width / height
     this.camera.aspect = aspect
     // The whole road must fit at the feet of the squad, on a narrow phone as on a wide screen.
@@ -112,25 +131,35 @@ export class Stage {
     this.effects.flash(x, z, 3.2, good ? '#ffe45c' : '#ff4a36', true)
   }
 
-  sync(world: World, seconds: number, moving: boolean) {
+  // `share` tells where the picture stands between the step before, 0, and the last one, 1.
+  sync(world: World, seconds: number, moving: boolean, share: number) {
+    this.past.look(world, share)
     if (moving) clock.value += seconds
-    this.quality.measure(seconds * 1000)
+    if (moving) this.quality.measure(seconds * 1000)
     this.wear(world.weapon)
     this.drawSquad(world)
     this.drawHordes(world, seconds)
     this.drawBoss(world, seconds)
+    this.labels.begin()
     this.gates.sync(world, seconds)
     this.crates.sync(world, clock.value)
-    this.shots.sync(world)
-    this.warnings.sync(world)
-    this.effects.sync(seconds)
-    this.follow(world, seconds)
+    this.labels.end()
+    this.shots.sync(world, this.past)
+    this.warnings.sync(world, this.past.squadZ)
+    this.effects.sync(moving ? seconds : 0)
+    this.scenery?.sync(this.past.squadZ)
+    this.follow(seconds)
     this.renderer.render(this.scene, this.camera)
+  }
+
+  // Where the number of survivors goes on screen.
+  locateBadge(world: World) {
+    return this.locate(this.past.squadX, 2.1, this.past.squadZ + world.depth * 0.4)
   }
 
   // Where a point of the route is on screen, in pixels.
   locate(x: number, y: number, z: number) {
-    const point = new THREE.Vector3(x, y, -z).project(this.camera)
+    const point = spot.set(x, y, -z).project(this.camera)
     return { left: ((point.x + 1) / 2) * this.width, top: ((1 - point.y) / 2) * this.height }
   }
 
@@ -139,12 +168,35 @@ export class Stage {
     this.renderer.dispose()
   }
 
+  // Draws one of everything in a corner before the level starts: a shader built in the middle of the action freezes the picture.
+  private warm() {
+    const hidden: THREE.Object3D[] = []
+    const culled: THREE.Object3D[] = []
+    const counts = new Map<THREE.InstancedMesh, number>()
+    this.scene.traverse((object) => {
+      if (!object.visible) hidden.push(object)
+      if (object.frustumCulled) culled.push(object)
+      if (object instanceof THREE.InstancedMesh) counts.set(object, object.count)
+    })
+    for (const object of hidden) object.visible = true
+    for (const object of culled) object.frustumCulled = false
+    for (const mesh of counts.keys()) mesh.count = 1
+    this.renderer.setViewport(0, 0, 1, 1)
+    this.quality.prepare(() => this.renderer.compile(this.scene, this.camera))
+    // Twice: shaders of shadows depend on the lights of the picture before.
+    for (let pass = 0; pass < 2; pass++) this.renderer.render(this.scene, this.camera)
+    this.renderer.setViewport(0, 0, this.width, this.height)
+    for (const object of hidden) object.visible = false
+    for (const object of culled) object.frustumCulled = true
+    for (const [mesh, count] of counts) mesh.count = count
+  }
+
   private close() {
-    this.gates.clear()
+    this.past.forget()
     this.crates.clear()
     if (this.scenery) {
-      this.scene.remove(this.scenery)
-      discardScenery(this.scenery)
+      this.scene.remove(this.scenery.group)
+      this.scenery.dispose()
       this.scenery = null
     }
     if (!this.boss) return
@@ -171,7 +223,9 @@ export class Stage {
     const halted = world.boss !== null && world.z >= world.level.length
     this.squad.begin()
     for (const survivor of world.survivors) {
-      this.squad.add(survivor.x, 0, -(world.z + survivor.dz), 1, 0, survivor.id * 1.7, halted ? 0.001 : 12)
+      const x = this.past.x(survivor.id, survivor.x)
+      const z = this.past.z(survivor.id, world.z + survivor.dz)
+      this.squad.add(x, 0, -z, 1, 0, survivor.id * 1.7, halted ? 0.001 : 12)
     }
     this.squad.end()
   }
@@ -180,14 +234,20 @@ export class Stage {
     for (const crowd of this.hordes.values()) crowd.begin()
     for (const zombie of world.zombies) {
       if (zombie.z > world.z + SIGHT) continue
-      const health = this.healths.get(zombie.id) ?? { hp: zombie.hp, flash: 0 }
+      let health = this.healths.get(zombie.id)
+      if (!health) {
+        health = { hp: zombie.hp, flash: 0 }
+        this.healths.set(zombie.id, health)
+      }
       health.flash = zombie.hp < health.hp ? 1 : Math.max(0, health.flash - seconds * 7)
       health.hp = zombie.hp
-      this.healths.set(zombie.id, health)
       // The tougher, the bigger.
       const scale = 1 + Math.min(0.28, Math.max(0, zombie.tough - 1) * 0.02)
       const pace = zombie.awake ? PACE[zombie.kind] : 2
-      this.hordes.get(zombie.kind)!.add(zombie.x, 0, -zombie.z, scale, zombie.aim * 0.4, zombie.id * 2.3, pace, health.flash)
+      const x = this.past.x(zombie.id, zombie.x)
+      const z = this.past.z(zombie.id, zombie.z)
+      const shaded = zombie.z < world.z + SHADED
+      this.hordes.get(zombie.kind)!.add(x, 0, -z, scale, zombie.aim * 0.4, zombie.id * 2.3, pace, health.flash, shaded)
     }
     for (const crowd of this.hordes.values()) crowd.end()
   }
@@ -200,7 +260,16 @@ export class Stage {
       const hit = world.events.some((event) => event.type === 'hit' && event.z > world.boss!.z - 2)
       this.bossFlash = hit ? 0.22 : Math.max(0, this.bossFlash - seconds * 5)
       const striking = world.blows.length > 0
-      crowd.add(world.boss.x, 0, -world.boss.z, world.boss.spec.reinforced ? 1.35 : 1.15, 0, 0, striking ? 11 : 3, this.bossFlash)
+      crowd.add(
+        this.past.boss(world.boss.x),
+        0,
+        -world.boss.z,
+        world.boss.spec.reinforced ? 1.35 : 1.15,
+        0,
+        0,
+        striking ? 11 : 3,
+        this.bossFlash,
+      )
     }
     crowd.end()
   }
@@ -217,14 +286,15 @@ export class Stage {
     this.effects.flash(x, z, 5, '#ffe45c')
   }
 
-  private follow(world: World, seconds: number) {
-    this.cameraX += (world.x * 0.35 - this.cameraX) * Math.min(1, seconds * 5)
+  private follow(seconds: number) {
+    const { squadX, squadZ } = this.past
+    this.cameraX += (squadX * 0.35 - this.cameraX) * Math.min(1, seconds * 5)
     this.shake = Math.max(0, this.shake - seconds * 1.6)
     const jolt = this.shake * this.shake * 0.5
     const x = this.cameraX + (Math.random() - 0.5) * jolt
-    this.camera.position.set(x, 9.4 + (Math.random() - 0.5) * jolt, -world.z + 9.2)
-    this.camera.lookAt(x * 0.7, 0.6, -world.z - 7.5)
-    this.sun.position.set(-9, 20, -world.z + 6)
-    this.sun.target.position.set(0, 0, -world.z - 5)
+    this.camera.position.set(x, 9.4 + (Math.random() - 0.5) * jolt, -squadZ + 9.2)
+    this.camera.lookAt(x * 0.7, 0.6, -squadZ - 7.5)
+    this.sun.position.set(-9, 20, -squadZ + 6)
+    this.sun.target.position.set(0, 0, -squadZ - 5)
   }
 }

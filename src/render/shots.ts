@@ -2,79 +2,90 @@ import * as THREE from 'three'
 import { WEAPONS } from '../content/rules.ts'
 import type { WeaponId } from '../content/types.ts'
 import type { World } from '../sim/world.ts'
+import type { Past } from './past.ts'
+import { upload } from './upload.ts'
 
 const BULLETS = 900
 const FLAMES = 400
 const SPITS = 80
 
-const LOOKS: Record<WeaponId, { color: string; size: [number, number, number] }> = {
-  pistol: { color: '#ffe36b', size: [0.1, 0.1, 0.6] },
-  smg: { color: '#8fe3ff', size: [0.09, 0.09, 0.7] },
-  shotgun: { color: '#ffb347', size: [0.12, 0.12, 0.35] },
-  minigun: { color: '#ffef9e', size: [0.1, 0.1, 1] },
-  flamethrower: { color: '#ffa726', size: [0.2, 0.2, 0.2] },
-  rocket: { color: '#ff5a36', size: [0.2, 0.2, 0.7] },
+const look = (color: string, ...size: [number, number, number]) => ({ color: new THREE.Color(color), size })
+
+const LOOKS: Record<WeaponId, ReturnType<typeof look>> = {
+  pistol: look('#ffe36b', 0.1, 0.1, 0.6),
+  smg: look('#8fe3ff', 0.09, 0.09, 0.7),
+  shotgun: look('#ffb347', 0.12, 0.12, 0.35),
+  minigun: look('#ffef9e', 0.1, 0.1, 1),
+  flamethrower: look('#ffa726', 0.2, 0.2, 0.2),
+  rocket: look('#ff5a36', 0.2, 0.2, 0.7),
 }
 
+// Flames redden as they fly.
+const SHADES = 16
+const EMBER = new THREE.Color('#e8401a')
+const FIRE = Array.from({ length: SHADES + 1 }, (_, shade) => LOOKS.flamethrower.color.clone().lerp(EMBER, shade / SHADES))
+
 const matrix = new THREE.Matrix4()
-const tint = new THREE.Color()
+
+const instanced = (shape: THREE.BufferGeometry, material: THREE.Material, capacity: number) => {
+  const mesh = new THREE.InstancedMesh(shape, material, capacity)
+  mesh.frustumCulled = false
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  mesh.count = 0
+  return mesh
+}
 
 export class Shots {
   readonly group = new THREE.Group()
-  private readonly bullets = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BULLETS)
-  private readonly spits = new THREE.InstancedMesh(
-    new THREE.IcosahedronGeometry(0.28, 1),
-    new THREE.MeshBasicMaterial({ color: '#a8ff2e' }),
-    SPITS,
-  )
-
-  private readonly flames = new THREE.InstancedMesh(
+  private readonly bullets = instanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BULLETS)
+  private readonly spits = instanced(new THREE.IcosahedronGeometry(0.28, 1), new THREE.MeshBasicMaterial({ color: '#a8ff2e' }), SPITS)
+  private readonly flames = instanced(
     new THREE.IcosahedronGeometry(1, 1),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }),
     FLAMES,
   )
 
   constructor() {
-    for (const mesh of [this.bullets, this.flames, this.spits]) {
-      mesh.frustumCulled = false
-      this.group.add(mesh)
-    }
-    this.bullets.setColorAt(0, tint.set('#ffffff'))
-    this.flames.setColorAt(0, tint)
+    this.group.add(this.bullets, this.flames, this.spits)
+    this.bullets.setColorAt(0, FIRE[0]!)
+    this.flames.setColorAt(0, FIRE[0]!)
   }
 
-  sync(world: World) {
+  sync(world: World, past: Past) {
     let straight = 0
     let burning = 0
+    const lag = past.bulletLag()
     for (const bullet of world.bullets) {
       const { color, size } = LOOKS[bullet.weapon]
-      const flown = 1 - bullet.left / WEAPONS[bullet.weapon].range
+      const x = bullet.x - bullet.slope * lag
+      const z = lag - bullet.z
       if (bullet.weapon === 'flamethrower') {
         if (burning >= FLAMES) continue
-        // Flames grow, rise and redden as they fly, each in its own way.
+        const flown = Math.min(1, Math.max(0, 1 - (bullet.left + lag) / WEAPONS.flamethrower.range))
+        // Flames grow and rise too, each in its own way.
         const puff = size[0] * (0.7 + flown * 2.2) * (0.7 + ((bullet.id * 7) % 10) / 14)
-        matrix.makeScale(puff, puff, puff).setPosition(bullet.x, 0.7 + flown * 0.5, -bullet.z)
-        this.flames.setMatrixAt(burning, matrix)
-        this.flames.setColorAt(burning++, tint.set(color).offsetHSL(-0.08 * flown, 0, -0.08 * flown))
+        this.flames.setMatrixAt(burning, matrix.makeScale(puff, puff, puff).setPosition(x, 0.7 + flown * 0.5, z))
+        this.flames.setColorAt(burning++, FIRE[Math.round(flown * SHADES)]!)
         continue
       }
       if (straight >= BULLETS) continue
-      matrix.makeScale(...size).setPosition(bullet.x, 0.75, -bullet.z)
-      this.bullets.setMatrixAt(straight, matrix)
-      this.bullets.setColorAt(straight++, tint.set(color))
-    }
-    this.bullets.count = straight
-    this.flames.count = burning
-    for (const mesh of [this.bullets, this.flames]) {
-      mesh.instanceMatrix.needsUpdate = true
-      mesh.instanceColor!.needsUpdate = true
+      this.bullets.setMatrixAt(straight, matrix.makeScale(size[0], size[1], size[2]).setPosition(x, 0.75, z))
+      this.bullets.setColorAt(straight++, color)
     }
     const drops = Math.min(SPITS, world.spits.length)
     for (let index = 0; index < drops; index++) {
       const spit = world.spits[index]!
-      this.spits.setMatrixAt(index, matrix.makeTranslation(spit.x, 0.8, -spit.z))
+      this.spits.setMatrixAt(index, matrix.makeTranslation(past.x(spit.id, spit.x), 0.8, -past.z(spit.id, spit.z)))
     }
-    this.spits.count = drops
-    this.spits.instanceMatrix.needsUpdate = true
+    this.show(this.bullets, straight)
+    this.show(this.flames, burning)
+    this.show(this.spits, drops)
+  }
+
+  private show(mesh: THREE.InstancedMesh, count: number) {
+    mesh.count = count
+    mesh.visible = count > 0
+    upload(mesh.instanceMatrix, count)
+    if (mesh.instanceColor) upload(mesh.instanceColor, count)
   }
 }

@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { upload } from './upload.ts'
 
 export const clock = { value: 0 }
 
@@ -53,6 +54,7 @@ export class Crowd {
   private motion: THREE.InstancedBufferAttribute
   private readonly capacity: number
   private count = 0
+  private shaded = 1
 
   constructor(geometry: THREE.BufferGeometry, capacity: number) {
     this.capacity = capacity
@@ -63,6 +65,15 @@ export class Crowd {
     this.mesh.customDepthMaterial = DEPTH
     this.mesh.castShadow = true
     this.mesh.frustumCulled = false
+    // The far end of a horde is outside the shadow map.
+    let all = 0
+    this.mesh.onBeforeShadow = () => {
+      all = this.mesh.count
+      this.mesh.count = this.shaded
+    }
+    this.mesh.onAfterShadow = () => {
+      this.mesh.count = all
+    }
     this.wear(geometry)
   }
 
@@ -73,22 +84,24 @@ export class Crowd {
 
   begin() {
     this.count = 0
+    this.shaded = 0
   }
 
-  add(x: number, y: number, z: number, scale: number, facing: number, phase: number, pace: number, flash = 0) {
+  add(x: number, y: number, z: number, scale: number, facing: number, phase: number, pace: number, flash = 0, shaded = true) {
     if (this.count >= this.capacity) return
     turn.setFromAxisAngle(UP, facing)
     matrix.compose(place.set(x, y, z), turn, size.setScalar(scale))
     this.mesh.setMatrixAt(this.count, matrix)
     this.motion.setXYZ(this.count, phase, pace, flash)
     this.count++
+    if (shaded) this.shaded = this.count
   }
 
   end() {
     this.mesh.count = this.count
     this.mesh.visible = this.count > 0
-    this.mesh.instanceMatrix.needsUpdate = true
-    this.motion.needsUpdate = true
+    upload(this.mesh.instanceMatrix, this.count)
+    upload(this.motion, this.count)
   }
 
   dispose() {

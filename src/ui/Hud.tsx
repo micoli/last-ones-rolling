@@ -1,17 +1,21 @@
 import { useEffect } from 'react'
+import { useShallow } from 'zustand/react/shallow'
 import { levelAt } from '../content/levels.ts'
 import { useI18n } from '../i18n/language.ts'
-import { useHud } from '../play/hud.ts'
+import { type Hud as HudState, useHud } from '../play/hud.ts'
 import { BossBar } from './BossBar.tsx'
 import { Icon } from './Icon.tsx'
 import { useNavigation } from './navigation.ts'
 import { PauseSheet } from './PauseSheet.tsx'
 import { ResultSheet } from './ResultSheet.tsx'
 
+// Without the number of survivors, which changes all the time and shows elsewhere.
+const pickShown = ({ phase, countdown, weapon, progress, boss, hint }: HudState) => ({ phase, countdown, weapon, progress, boss, hint })
+
 export const Hud = () => {
   const { t } = useI18n()
   const { level, session } = useNavigation()
-  const { phase, countdown, weapon, progress, boss, hint } = useHud()
+  const { phase, countdown, weapon, progress, boss, hint } = useHud(useShallow(pickShown))
   const advice = levelAt(level).hint
 
   useEffect(() => {

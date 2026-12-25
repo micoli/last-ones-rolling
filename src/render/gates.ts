@@ -1,13 +1,21 @@
 import * as THREE from 'three'
+import type { Level } from '../content/types.ts'
 import { laneCentre, laneWidth } from '../sim/route.ts'
 import type { Gate, World } from '../sim/world.ts'
-import { Label } from './labels.ts'
+import type { Labels } from './labels.ts'
+import { assemble, box } from './shapes.ts'
+import { upload } from './upload.ts'
 
 const SIGHT = 75
 const HEIGHT = 2.1
+const CAPACITY = 60
 const GOOD = new THREE.Color('#1c86ee')
 const BEST = new THREE.Color('#ffb300')
 const BAD = new THREE.Color('#e8352b')
+const WHITE = new THREE.Color('#ffffff')
+
+const matrix = new THREE.Matrix4()
+const tint = new THREE.Color()
 
 const colorOf = ({ op, value }: Gate) => {
   if (op === 'mul') return BEST
@@ -20,96 +28,86 @@ const textOf = ({ op, value }: Gate) => {
   return value < 0 ? `−${-value}` : `+${value}`
 }
 
-class GateView {
-  readonly group = new THREE.Group()
-  private readonly label = new Label(2.5)
-  private readonly panel: THREE.Mesh<THREE.BoxGeometry, THREE.MeshBasicMaterial>
-  private readonly frame: THREE.MeshLambertMaterial
-  private pulse = 0
+const frameGeometry = (inner: number) =>
+  assemble([
+    ...[-1, 1].map((side) => box(0.14, HEIGHT + 0.15, 0.14, { at: [(side * inner) / 2, HEIGHT / 2, 0], color: '#ffffff' })),
+    box(inner + 0.14, 0.16, 0.16, { at: [0, HEIGHT + 0.08, 0], color: '#ffffff' }),
+  ])
 
-  constructor(width: number) {
-    const inner = width - 0.3
-    this.panel = new THREE.Mesh(
-      new THREE.BoxGeometry(inner, HEIGHT - 0.35, 0.06),
-      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false }),
+// Frames shine a little in their own colour, even in the shade.
+const frameMaterial = () => {
+  const material = new THREE.MeshLambertMaterial()
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vColor.rgb * 0.35;',
     )
-    this.panel.position.y = HEIGHT / 2 + 0.1
-    this.frame = new THREE.MeshLambertMaterial({ emissiveIntensity: 0.35 })
-    const post = new THREE.BoxGeometry(0.14, HEIGHT + 0.15, 0.14)
-    for (const side of [-1, 1]) {
-      const mesh = new THREE.Mesh(post, this.frame)
-      mesh.position.set((side * inner) / 2, HEIGHT / 2, 0)
-      mesh.castShadow = true
-      this.group.add(mesh)
-    }
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(inner + 0.14, 0.16, 0.16), this.frame)
-    beam.position.y = HEIGHT + 0.08
-    this.label.mesh.position.set(0, HEIGHT / 2 + 0.1, 0.08)
-    this.group.add(this.panel, beam, this.label.mesh)
   }
+  return material
+}
 
-  show(gate: Gate, x: number, seconds: number) {
-    const color = colorOf(gate)
-    this.panel.material.color.copy(color)
-    this.frame.color.copy(color)
-    this.frame.emissive.copy(color)
-    this.label.write(textOf(gate))
-    this.group.position.set(x, 0, -gate.at)
-    this.pulse = Math.max(0, this.pulse - seconds * 5)
-    this.label.mesh.scale.setScalar(1 + this.pulse * 0.25)
-    this.panel.material.opacity = 0.55 + this.pulse * 0.25
-  }
-
-  beat() {
-    this.pulse = 1
-  }
-
-  dispose() {
-    this.label.dispose()
-    this.group.traverse((child) => {
-      if (child instanceof THREE.Mesh) child.geometry.dispose()
-    })
-    this.panel.material.dispose()
-    this.frame.dispose()
-  }
+const instanced = (material: THREE.Material) => {
+  const mesh = new THREE.InstancedMesh(new THREE.BufferGeometry(), material, CAPACITY)
+  mesh.frustumCulled = false
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  mesh.setColorAt(0, WHITE)
+  mesh.instanceColor!.setUsage(THREE.DynamicDrawUsage)
+  mesh.count = 0
+  return mesh
 }
 
 export class Gates {
   readonly group = new THREE.Group()
-  private readonly views = new Map<number, GateView>()
+  private readonly frames = instanced(frameMaterial())
+  private readonly panels = instanced(new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.55, depthWrite: false }))
+  private readonly pulses = new Map<number, number>()
+  private readonly labels: Labels
+
+  constructor(labels: Labels) {
+    this.labels = labels
+    this.frames.castShadow = true
+    this.group.add(this.frames, this.panels)
+  }
+
+  open(level: Level) {
+    const inner = laneWidth(level) - 0.3
+    this.frames.geometry.dispose()
+    this.panels.geometry.dispose()
+    this.frames.geometry = frameGeometry(inner)
+    this.panels.geometry = new THREE.BoxGeometry(inner, HEIGHT - 0.35, 0.06)
+    this.pulses.clear()
+  }
 
   sync(world: World, seconds: number) {
-    const seen = new Set<number>()
-    for (const row of world.rows) {
-      if (row.at > world.z + SIGHT) break
-      for (const gate of row.gates) {
-        seen.add(gate.id)
-        this.viewOf(gate, world).show(gate, laneCentre(world.level, gate.lane), seconds)
+    let count = 0
+    let last = 0
+    while (last < world.rows.length && world.rows[last]!.at <= world.z + SIGHT) last++
+    // The farthest first: panels are see-through.
+    for (let index = last - 1; index >= 0; index--) {
+      for (const gate of world.rows[index]!.gates) {
+        if (count < CAPACITY) this.show(count++, gate, laneCentre(world.level, gate.lane), seconds)
       }
     }
-    for (const [id, view] of this.views) if (!seen.has(id)) this.remove(id, view)
+    for (const mesh of [this.frames, this.panels]) {
+      mesh.count = count
+      mesh.visible = count > 0
+      upload(mesh.instanceMatrix, count)
+      upload(mesh.instanceColor!, count)
+    }
   }
 
   beat(id: number) {
-    this.views.get(id)?.beat()
+    this.pulses.set(id, 1)
   }
 
-  clear() {
-    for (const [id, view] of this.views) this.remove(id, view)
-  }
-
-  private viewOf(gate: Gate, world: World) {
-    const known = this.views.get(gate.id)
-    if (known) return known
-    const view = new GateView(laneWidth(world.level))
-    this.views.set(gate.id, view)
-    this.group.add(view.group)
-    return view
-  }
-
-  private remove(id: number, view: GateView) {
-    this.group.remove(view.group)
-    view.dispose()
-    this.views.delete(id)
+  private show(index: number, gate: Gate, x: number, seconds: number) {
+    const pulse = this.pulses.get(gate.id) ?? 0
+    if (pulse > 0) this.pulses.set(gate.id, Math.max(0, pulse - seconds * 5))
+    const color = colorOf(gate)
+    this.frames.setMatrixAt(index, matrix.makeTranslation(x, 0, -gate.at))
+    this.frames.setColorAt(index, color)
+    this.panels.setMatrixAt(index, matrix.makeTranslation(x, HEIGHT / 2 + 0.1, -gate.at))
+    this.panels.setColorAt(index, tint.copy(color).lerp(WHITE, pulse * 0.3))
+    this.labels.write(textOf(gate), x, HEIGHT / 2 + 0.1, 0.08 - gate.at, 2.5 * (1 + pulse * 0.25))
   }
 }

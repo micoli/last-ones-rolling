@@ -5,10 +5,16 @@ import type { Level } from '../content/types.ts'
 import { between, type Random } from '../sim/random.ts'
 import { dividers, laneStart } from '../sim/route.ts'
 import { PROPS, type PropKind } from './models/props.ts'
+import { PropRow } from './props.ts'
 import { assemble, box } from './shapes.ts'
 
 const BEHIND = 30
 const BEYOND = 90
+// The road is cut in pieces, so that those out of sight are not drawn.
+const PIECE = 40
+// Distance from the squad back to the camera, and half the length of the longest prop.
+const CAMERA_BACK = 9.2
+const LONGEST = 13
 
 export interface Mood {
   sky: string
@@ -81,11 +87,12 @@ export const MOODS: Record<SettingId, Mood> = {
   },
 }
 
-const MATERIAL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+// One for each way of drawing: switching a material between the two makes Three.js look for its shader at each picture.
+const STILL = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
+const COPIED = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true })
 
 const slab = (width: number, length: number, color: string, y: number, middle: number) => {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(width, length).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color }))
-  mesh.position.set(0, y, -middle)
+  const mesh = new THREE.Mesh(assemble([box(width, 0.02, length, { at: [0, y - 0.01, -middle], color })]), STILL)
   mesh.receiveShadow = true
   return mesh
 }
@@ -105,8 +112,11 @@ const markings = (level: Level, mood: Mood, end: number) => {
   const parts: THREE.BufferGeometry[] = []
   const edge = ROUTE_WIDTH / 2 + 0.15
   for (const x of [-edge, edge]) {
-    parts.push(box(0.12, 0.02, end + BEHIND, { at: [x, 0.012, -(end - BEHIND) / 2], color: mood.line }))
-    parts.push(box(0.16, 0.22, end + BEHIND, { at: [x * 1.09, 0.72, -(end - BEHIND) / 2], color: mood.rail }))
+    for (let from = -BEHIND; from < end; from += PIECE) {
+      const length = Math.min(PIECE, end - from)
+      parts.push(box(0.12, 0.02, length, { at: [x, 0.012, -from - length / 2], color: mood.line }))
+      parts.push(box(0.16, 0.22, length, { at: [x * 1.09, 0.72, -from - length / 2], color: mood.rail }))
+    }
     for (let z = -BEHIND; z < end; z += 5) parts.push(box(0.12, 0.7, 0.12, { at: [x * 1.09, 0.35, -z], color: '#8a929e' }))
   }
   for (let lane = 1; lane < level.lanes; lane++) {
@@ -133,6 +143,29 @@ const finishLine = (level: Level) => {
   return parts
 }
 
+const pieces = (parts: THREE.BufferGeometry[]) => {
+  const byPiece = new Map<number, THREE.BufferGeometry[]>()
+  for (const part of parts) {
+    part.computeBoundingBox()
+    const { min, max } = part.boundingBox!
+    const piece = Math.floor((BEHIND - (min.z + max.z) / 2) / PIECE)
+    byPiece.set(piece, [...(byPiece.get(piece) ?? []), part])
+  }
+  return [...byPiece.values()].map((group) => {
+    const mesh = new THREE.Mesh(assemble(group), STILL)
+    mesh.receiveShadow = true
+    return mesh
+  })
+}
+
+// Kept from one level to the next.
+const models = new Map<PropKind, THREE.BufferGeometry>()
+const modelOf = (kind: PropKind) => {
+  const model = models.get(kind) ?? kind.build()
+  models.set(kind, model)
+  return model
+}
+
 const spread = (kind: PropKind, luck: Random, end: number) => {
   const { every, aside, jitter, offset = 0 } = kind
   const spots: THREE.Matrix4[] = []
@@ -146,36 +179,46 @@ const spread = (kind: PropKind, luck: Random, end: number) => {
       spots.push(matrix)
     }
   }
-  const mesh = new THREE.InstancedMesh(kind.build(), MATERIAL, spots.length)
-  for (const [index, matrix] of spots.entries()) mesh.setMatrixAt(index, matrix)
-  mesh.frustumCulled = false
-  return mesh
+  return new PropRow(modelOf(kind), COPIED, spots)
 }
 
 // Everything that stands still along a level.
-export const buildScenery = (level: Level) => {
-  const setting = settingOf(level.id)
-  const mood = MOODS[setting]
-  const end = level.length + BEYOND
-  const group = new THREE.Group()
-  const middle = (end - BEHIND) / 2
-  const parts = markings(level, mood, end)
-  if (!level.boss) parts.push(...finishLine(level))
-  const still = new THREE.Mesh(assemble(parts), MATERIAL)
-  still.receiveShadow = true
-  group.add(slab(ROUTE_WIDTH + 1.4, end + BEHIND, mood.road, 0, middle))
-  group.add(slab(260, end + BEHIND + 100, mood.ground, setting === 'bridge' ? -9 : -0.06, middle))
-  group.add(still)
-  const luck = { seed: level.id * 31 }
-  for (const kind of PROPS[setting]) group.add(spread(kind, luck, end))
-  return { group, mood }
-}
+export class Scenery {
+  readonly group = new THREE.Group()
+  readonly mood: Mood
+  private readonly rows: PropRow[]
 
-export const discardScenery = (group: THREE.Group) => {
-  group.traverse((child) => {
-    if (!(child instanceof THREE.Mesh)) return
-    child.geometry.dispose()
-    if (child.material !== MATERIAL) child.material.dispose()
-    if (child instanceof THREE.InstancedMesh) child.dispose()
-  })
+  constructor(level: Level) {
+    const setting = settingOf(level.id)
+    this.mood = MOODS[setting]
+    const end = level.length + BEYOND
+    const middle = (end - BEHIND) / 2
+    const parts = markings(level, this.mood, end)
+    if (!level.boss) parts.push(...finishLine(level))
+    const luck = { seed: level.id * 31 }
+    this.rows = PROPS[setting].map((kind) => spread(kind, luck, end))
+    this.group.add(
+      slab(ROUTE_WIDTH + 1.4, end + BEHIND, this.mood.road, 0, middle),
+      slab(260, end + BEHIND + 100, this.mood.ground, setting === 'bridge' ? -9 : -0.06, middle),
+      ...pieces(parts),
+      ...this.rows.map(({ mesh }) => mesh),
+    )
+    for (const child of this.group.children) {
+      child.updateMatrix()
+      child.matrixAutoUpdate = false
+    }
+  }
+
+  // Shows what lies between the camera and the end of the haze.
+  sync(squadZ: number) {
+    const camera = squadZ - CAMERA_BACK
+    for (const row of this.rows) row.show(camera - LONGEST, camera + this.mood.haze[1] + LONGEST)
+  }
+
+  dispose() {
+    for (const child of this.group.children) {
+      if (child instanceof THREE.InstancedMesh) child.dispose()
+      else if (child instanceof THREE.Mesh) child.geometry.dispose()
+    }
+  }
 }

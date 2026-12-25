@@ -97,6 +97,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
   box-shadow: 0 3px 0 #a87c00;
   pointer-events: none;
+  will-change: transform;
 }
 
 .badge[data-playing="false"] {

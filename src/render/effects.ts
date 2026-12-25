@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { upload } from './upload.ts'
 
 const CHUNKS = 420
 const RINGS = 14
@@ -13,6 +14,9 @@ interface Chunk {
   vz: number
   life: number
   size: number
+  r: number
+  g: number
+  b: number
 }
 
 const matrix = new THREE.Matrix4()
@@ -41,10 +45,10 @@ export class Effects {
     this.cubes = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), CHUNKS)
     this.cubes.frustumCulled = false
     for (let index = 0; index < CHUNKS; index++) {
-      this.chunks.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, size: 0 })
-      this.cubes.setColorAt(index, tint.set('#ffffff'))
-      this.cubes.setMatrixAt(index, matrix.makeScale(0, 0, 0))
+      this.chunks.push({ x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, size: 0, r: 1, g: 1, b: 1 })
     }
+    this.cubes.setColorAt(0, tint.set('#ffffff'))
+    this.cubes.count = 0
     this.group.add(this.cubes)
     const disc = new THREE.SphereGeometry(1, 14, 8)
     for (let index = 0; index < RINGS; index++) {
@@ -57,8 +61,8 @@ export class Effects {
 
   burst(x: number, y: number, z: number, color: string, count: number, force = 3, chunk = 0.14) {
     for (let index = 0; index < count; index++) {
-      const slot = this.next++ % CHUNKS
-      Object.assign(this.chunks[slot]!, {
+      const { r, g, b } = tint.set(color).offsetHSL(0, 0, scatter(0.06))
+      Object.assign(this.chunks[this.next++ % CHUNKS]!, {
         x: x + scatter(0.2),
         y: y + scatter(0.3),
         z: -z + scatter(0.2),
@@ -67,10 +71,11 @@ export class Effects {
         vz: scatter(force),
         life: 0.5 + Math.random() * 0.35,
         size: chunk * (0.6 + Math.random() * 0.8),
+        r,
+        g,
+        b,
       })
-      this.cubes.setColorAt(slot, tint.set(color).offsetHSL(0, 0, scatter(0.06)))
     }
-    this.cubes.instanceColor!.needsUpdate = true
   }
 
   flash(x: number, z: number, radius: number, color: string, flat = false) {
@@ -84,21 +89,28 @@ export class Effects {
   }
 
   sync(seconds: number) {
-    for (let index = 0; index < CHUNKS; index++) {
-      const chunk = this.chunks[index]!
+    let alive = 0
+    for (const chunk of this.chunks) {
       if (chunk.size === 0) continue
       chunk.life -= seconds
       chunk.vy -= GRAVITY * seconds
       chunk.x += chunk.vx * seconds
       chunk.y = Math.max(0.05, chunk.y + chunk.vy * seconds)
       chunk.z += chunk.vz * seconds
-      if (chunk.life <= 0) chunk.size = 0
+      if (chunk.life <= 0) {
+        chunk.size = 0
+        continue
+      }
       const scale = chunk.size * Math.min(1, chunk.life * 4)
       turn.setFromAxisAngle(axis, chunk.life * 14)
-      matrix.compose(place.set(chunk.x, chunk.y, chunk.z), turn, size.setScalar(Math.max(0, scale)))
-      this.cubes.setMatrixAt(index, matrix)
+      matrix.compose(place.set(chunk.x, chunk.y, chunk.z), turn, size.setScalar(scale))
+      this.cubes.setMatrixAt(alive, matrix)
+      this.cubes.setColorAt(alive++, tint.setRGB(chunk.r, chunk.g, chunk.b))
     }
-    this.cubes.instanceMatrix.needsUpdate = true
+    this.cubes.count = alive
+    this.cubes.visible = alive > 0
+    upload(this.cubes.instanceMatrix, alive)
+    upload(this.cubes.instanceColor!, alive)
     for (const ring of this.rings) {
       if (ring.life <= 0) continue
       ring.life -= seconds * 3.4

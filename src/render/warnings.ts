@@ -34,16 +34,16 @@ export class Warnings {
     }
   }
 
-  sync(world: World) {
-    for (let index = 0; index < POOL; index++) this.show(this.views[index]!, world.blows[index], world)
+  sync(world: World, squadZ: number) {
+    for (let index = 0; index < POOL; index++) this.show(this.views[index]!, world.blows[index], squadZ)
   }
 
-  private show({ area, fill }: View, blow: Blow | undefined, world: World) {
+  private show({ area, fill }: View, blow: Blow | undefined, squadZ: number) {
     area.visible = fill.visible = blow !== undefined
     if (!blow) return
     const share = Math.min(1, Math.max(0, 1 - blow.left / WARNING))
     const depth = blow.radius || LENGTH
-    const z = blow.radius ? blow.z : world.z + 5
+    const z = blow.radius ? blow.z : squadZ + 5
     area.geometry = fill.geometry = blow.radius ? this.disc : this.strip
     const width = blow.radius || blow.half * 2
     area.position.set(blow.x, 0.03, -z)

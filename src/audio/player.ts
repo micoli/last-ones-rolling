@@ -22,18 +22,32 @@ const bufferOf = (audio: AudioContext, id: SoundId) => {
   return buffer
 }
 
+// One at a time, between two pictures: computing a sound when it first plays would freeze the game.
+const prepare = (audio: AudioContext, ids: SoundId[]) => {
+  const [id, ...others] = ids
+  if (!id) return
+  bufferOf(audio, id)
+  setTimeout(() => prepare(audio, others), 30)
+}
+
+const open = () => {
+  if (context) return
+  context = new AudioContext()
+  output = context.createGain()
+  output.gain.value = VOLUME
+  output.connect(context.destination)
+  prepare(context, Object.keys(SOUNDS) as SoundId[])
+}
+
 // Browsers only let sound out after a gesture.
 const unlock = () => {
-  if (!context) {
-    context = new AudioContext()
-    output = context.createGain()
-    output.gain.value = VOLUME
-    output.connect(context.destination)
-  }
-  if (context.state !== 'running') void context.resume().catch(() => {})
+  open()
+  if (context!.state !== 'running') void context!.resume().catch(() => {})
 }
 
 export const initAudio = () => {
+  // Opening the sound card takes a quarter of a second on some machines: not when the player presses Play.
+  setTimeout(open, 600)
   for (const type of ['pointerdown', 'pointerup', 'keydown']) addEventListener(type, unlock, { passive: true })
 }
 

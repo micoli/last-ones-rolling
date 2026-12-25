@@ -96,7 +96,7 @@ export class Session {
     const moving = phase === 'running' || phase === 'over'
     if (moving && this.world.status === 'running') this.advance(seconds)
     else if (moving) this.conclude(seconds)
-    this.options.stage.sync(this.world, seconds, moving)
+    this.options.stage.sync(this.world, seconds, moving, Math.min(1, this.owed / STEP))
     this.placeBadge()
   }
 
@@ -110,9 +110,8 @@ export class Session {
   }
 
   private advance(seconds: number) {
-    // Frames that last about one step take exactly one: the picture would jerk between none and two.
-    this.owed += Math.abs(seconds - STEP) < 0.004 ? STEP : seconds
-    while (this.owed >= STEP - 1e-6 && this.world.status === 'running') {
+    this.owed += seconds
+    while (this.owed >= STEP && this.world.status === 'running') {
       this.owed -= STEP
       this.step()
     }
@@ -122,6 +121,7 @@ export class Session {
   private step() {
     const { world } = this
     const { stage } = this.options
+    stage.remember(world)
     step(world, this.pilot ? this.pilot.steer(world) : this.steering.read(world.x))
     stage.react(world.events)
     for (const event of world.events) {
@@ -151,6 +151,7 @@ export class Session {
   private conclude(seconds: number) {
     if (this.ending <= 0) return
     this.ending -= seconds
+    this.owed = Math.min(STEP, this.owed + seconds)
     this.world.events.length = 0
     if (this.ending > 0) return
     const { world } = this
@@ -168,8 +169,8 @@ export class Session {
     const { badge, stage } = this.options
     const { world } = this
     const count = world.survivors.length
-    badge.hidden = count === 0
-    const { left, top } = stage.locate(world.x, 2.1, world.z + world.depth * 0.4)
+    if (badge.hidden !== (count === 0)) badge.hidden = count === 0
+    const { left, top } = stage.locateBadge(world)
     badge.style.transform = `translate(${left.toFixed(1)}px, ${top.toFixed(1)}px) translate(-50%, -100%)`
     if (badge.textContent !== String(count)) badge.textContent = String(count)
   }
