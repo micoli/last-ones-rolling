@@ -126,3 +126,11 @@ _Avoid_: Skin, costume, uniform
 **Wardrobe**:
 All the outfits the player owns, any of which can be worn at no cost.
 _Avoid_: Inventory, collection
+
+**Leaderboard**:
+The best players of each difficulty, ranked by stars. Every player who joins it keeps a copy.
+_Avoid_: High scores, hall of fame
+
+**Entry**:
+What the leaderboard holds of one player: nickname, stars and levels won, signed by that player.
+_Avoid_: Score, record

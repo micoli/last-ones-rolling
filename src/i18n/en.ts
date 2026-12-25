@@ -44,6 +44,12 @@ export const en: Messages = {
   sound: 'Sound',
   vibration: 'Vibration',
   language: 'Language',
+  leaderboard: 'Leaderboard',
+  playerName: 'Nickname',
+  leaderboardRule:
+    'Your nickname and stars are sent to the other players, who keep a copy even if you leave the leaderboard. The connection is direct: they can see your IP address.',
+  leaderboardEmpty: 'Nobody yet. Win a level to open the leaderboard.',
+  nameMissing: 'Choose a nickname in the settings to join the leaderboard.',
   on: 'On',
   off: 'Off',
   erase: 'Erase my progress',

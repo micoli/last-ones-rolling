@@ -56,6 +56,7 @@ Every push to `main` is tested, then published on GitHub Pages. Errors, and the 
 - `src/render`: Three.js scene; every model is built by code
 - `src/play`: the loop that ties engine, scene, controls and sounds together
 - `src/progress`: stars, coins, upgrades, wardrobe
+- `src/leaderboard`: ranking replicated between players, without a server
 - `src/ui`: React screens
 - `tools/levels`: generator, hand-written levels and calibration
 

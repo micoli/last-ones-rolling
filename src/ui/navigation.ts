@@ -2,7 +2,7 @@ import { create } from 'zustand'
 import { playSound } from '../audio/player.ts'
 import type { Session } from '../play/session.ts'
 
-export type Screen = 'home' | 'levels' | 'workshop' | 'options' | 'play'
+export type Screen = 'home' | 'levels' | 'workshop' | 'options' | 'leaderboard' | 'play'
 
 interface Navigation {
   screen: Screen

@@ -1,6 +1,7 @@
 import { settingOf } from '../content/settings.ts'
 import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
+import { useLeaderboardPreferences } from '../leaderboard/preferences.ts'
 import { nextLevel, useProgress } from '../progress/store.ts'
 import { Coins } from './Coins.tsx'
 import { DifficultyChoice } from './DifficultyChoice.tsx'
@@ -12,9 +13,15 @@ import { UpdateNotice } from './UpdateNotice.tsx'
 export const Home = () => {
   const { t } = useI18n()
   const level = useProgress(nextLevel)
+  const joined = useLeaderboardPreferences((preferences) => preferences.joined)
   return (
     <main className="home">
       <header>
+        {joined && (
+          <button className="round" aria-label={t.leaderboard} onClick={() => goTo('leaderboard')}>
+            <Icon name="trophy" />
+          </button>
+        )}
         <Coins />
       </header>
       <h1 className="sign">
