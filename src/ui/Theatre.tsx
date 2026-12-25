@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { levelAt } from '../content/levels.ts'
 import { bonusOf } from '../content/upgrades.ts'
 import { useI18n } from '../i18n/language.ts'
+import { countLevel } from '../monitoring/metrics.ts'
 import { Session } from '../play/session.ts'
 import { nextLevel, recordOutcome, useProgress, wornOutfit } from '../progress/store.ts'
 import { Stage } from '../render/stage.ts'
@@ -47,24 +48,29 @@ export const Theatre = () => {
     if (!stage || !shown) return
     const progress = useProgress.getState()
     const chosen = levelAt(playing ? level : nextLevel(progress))
+    const { difficulty } = progress
     stage.dress(wornOutfit(progress))
     const session = new Session({
       stage,
       level: chosen,
       bonus: bonusOf(progress.upgrades),
-      difficulty: playing ? progress.difficulty : 'easy',
+      difficulty: playing ? difficulty : 'easy',
       surface: surface.current!,
       badge: badge.current!,
       demo: !playing,
       piloted,
       from,
       onEnd: (outcome) => {
-        if (playing) return recordOutcome(chosen, outcome)
-        setRound((count) => count + 1)
-        return null
+        if (!playing) {
+          setRound((count) => count + 1)
+          return null
+        }
+        if (outcome.won) void countLevel('level.won', chosen.id, difficulty)
+        return recordOutcome(chosen, outcome)
       },
     })
     useNavigation.setState({ session })
+    if (playing) void countLevel('level.started', chosen.id, difficulty)
     return () => {
       session.dispose()
       useNavigation.setState({ session: null })

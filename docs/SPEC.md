@@ -122,4 +122,4 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 - Models are built by code, about 300 triangles each, in a bright toy style. Zombies burst into green chunks: no blood.
 - Sound effects are synthesized. No music in the first version. Vibrations where the device has them.
 - The game pauses when it leaves the foreground and resumes after a countdown of three seconds. Progress stays on the device; a level left midway starts over.
-- Sentry runs only when `VITE_SENTRY_DSN` is set.
+- Sentry runs only when `VITE_SENTRY_DSN` is set. Besides errors, it counts the levels started (`level.started`) and won (`level.won`), each with its `level` and `difficulty`. Starting over counts as a new start; the simulated player of the home page does not count.
