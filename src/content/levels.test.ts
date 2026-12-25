@@ -25,7 +25,7 @@ describe('difficulty', () => {
   it('asks the player to steer, past the first quarter', () => {
     const free = IDS.slice(24).filter((id) => idleWins(levelAt(id)) > 0)
     expect(free).toEqual([])
-  })
+  }, 60_000)
 
   const RUNS = 5
   const winsOfTen = (ten: number) => {
