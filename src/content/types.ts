@@ -1,8 +1,12 @@
 export type WeaponId = 'pistol' | 'smg' | 'shotgun' | 'minigun' | 'flamethrower' | 'rocket'
-export type ZombieId = 'walker' | 'runner' | 'brute' | 'bloater' | 'spitter'
-export type BossId = 'towman' | 'boilerman' | 'anchor' | 'mole' | 'snowplough'
+export type VehicleId = 'truck'
+// What a crate can hold.
+export type Load = WeaponId | VehicleId
+export type ZombieId = 'walker' | 'runner' | 'brute' | 'bloater' | 'spitter' | 'gunner'
+export type BossId = 'towman' | 'boilerman' | 'anchor' | 'mole' | 'snowplough' | 'driller' | 'crane' | 'logger' | 'sergeant' | 'wrecker'
+export type TrapId = 'spikes' | 'mine'
 export type GateOp = 'add' | 'sub' | 'mul' | 'div'
-export type HintId = 'steer' | 'charge' | 'crate' | 'divider' | 'multiply' | 'boss'
+export type HintId = 'steer' | 'charge' | 'crate' | 'divider' | 'multiply' | 'boss' | 'trap' | 'gunner' | 'vehicle' | 'roadblock'
 
 export interface GateSpec {
   lane: number
@@ -23,11 +27,13 @@ export interface GatesItem {
   charge: Charge
 }
 
+// Holds either a weapon or a vehicle.
 export interface CrateItem {
   type: 'crate'
   at: number
   lane: number
-  weapon: WeaponId
+  weapon?: WeaponId
+  vehicle?: VehicleId
   hp: number
 }
 
@@ -50,7 +56,22 @@ export interface DividerItem {
   lane: number
 }
 
-export type LevelItem = GatesItem | CrateItem | HordeItem | DividerItem
+// Lies on the road, its middle `x` metres from the middle of the route.
+export interface TrapItem {
+  type: 'trap'
+  at: number
+  x: number
+  kind: TrapId
+}
+
+// Spans the whole route.
+export interface RoadblockItem {
+  type: 'roadblock'
+  at: number
+  hp: number
+}
+
+export type LevelItem = GatesItem | CrateItem | HordeItem | DividerItem | TrapItem | RoadblockItem
 
 export interface BossSpec {
   kind: BossId

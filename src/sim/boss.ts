@@ -1,4 +1,5 @@
 import { BOSS_DISTANCE, BOSSES, LEAST_KILLS, ROUTE_WIDTH, STEP, WARNING, ZOMBIES } from '../content/rules.ts'
+import type { ZombieId } from '../content/types.ts'
 import { killSurvivor } from './formation.ts'
 import { between, random } from './random.ts'
 import type { Blow, Boss, World } from './world.ts'
@@ -14,14 +15,28 @@ const pool = (world: World, x: number, z: number, radius: number, left = WARNING
   world.blows.push({ id: world.nextId++, x, z, half: radius, radius, left })
 }
 
-const callWalkers = (world: World, boss: Boss, count: number) => {
+const call = (world: World, boss: Boss, kind: ZombieId, count: number) => {
   const tough = Math.max(1, boss.spec.hp / 1500)
   for (let index = 0; index < count; index++) {
     const x = between(world.random, -EDGE + 0.6, EDGE - 0.6)
     const z = world.z + BOSS_DISTANCE + between(world.random, 0, 3)
-    world.zombies.push({ id: world.nextId++, kind: 'walker', x, z, hp: ZOMBIES.walker.hp * tough, tough, aim: 0, timer: 0, awake: true })
+    world.zombies.push({
+      id: world.nextId++,
+      kind,
+      x,
+      z,
+      hp: ZOMBIES[kind].hp * tough,
+      tough,
+      aim: 0,
+      timer: 0,
+      awake: true,
+      burst: null,
+    })
   }
 }
+
+// The side of the road where the squad stands.
+const home = (x: number) => (x > 0 ? 1 : -1)
 
 const attack = (world: World, boss: Boss) => {
   const { kind, reinforced } = boss.spec
@@ -45,12 +60,46 @@ const attack = (world: World, boss: Boss) => {
   }
   if (kind === 'mole') {
     strip(world, x - 1.5, x + 1.5)
-    if (boss.attacks % 3 === 1) callWalkers(world, boss, reinforced ? 14 : 8)
+    if (boss.attacks % 3 === 1) call(world, boss, 'walker', reinforced ? 14 : 8)
   }
   if (kind === 'snowplough') {
     const side = x < 0 ? -1 : 1
     strip(world, Math.min(0, side * EDGE), Math.max(0, side * EDGE))
     strip(world, Math.min(0, -side * EDGE), Math.max(0, -side * EDGE), WARNING + (reinforced ? 1 : 1.2))
+  }
+  if (kind === 'driller') {
+    // Bores where the squad stands, then where it flees.
+    const way = x > 0 ? -1 : 1
+    pool(world, x, world.z, 1.8)
+    pool(world, x + way * 3.2, world.z, 1.7, WARNING + 0.8)
+    if (reinforced) pool(world, x, world.z, 1.8, WARNING + 1.6)
+  }
+  if (kind === 'crane') {
+    // Containers on all of the road but the far wall, then a last one there.
+    const inner = -home(x) * (EDGE - GAP)
+    strip(world, Math.min(inner, home(x) * EDGE), Math.max(inner, home(x) * EDGE))
+    strip(world, Math.min(inner, -home(x) * EDGE), Math.max(inner, -home(x) * EDGE), WARNING + (reinforced ? 1 : 1.2))
+  }
+  if (kind === 'logger') {
+    // Three logs, one third of the road after the other, from the side of the squad.
+    const side = home(x)
+    for (let log = 0; log < 3; log++) {
+      const middle = side * (1 - log) * 3
+      strip(world, middle - 1.5, middle + 1.5, WARNING + log * (reinforced ? 0.65 : 0.8))
+    }
+  }
+  if (kind === 'sergeant') {
+    strip(world, x - 1.4, x + 1.4)
+    if (reinforced) strip(world, -x - 1.4, -x + 1.4, WARNING + 1)
+    if (boss.attacks % 3 === 1) call(world, boss, 'gunner', reinforced ? 2 : 1)
+  }
+  if (kind === 'wrecker') {
+    const inner = EDGE - GAP
+    if (boss.attacks % 2 === 0) {
+      strip(world, -inner, inner)
+      // The ball swings back on the side where the squad stood.
+      if (reinforced) strip(world, Math.min(home(x) * inner, home(x) * EDGE), Math.max(home(x) * inner, home(x) * EDGE), WARNING + 0.8)
+    } else strip(world, Math.min(-home(x) * inner, home(x) * EDGE), Math.max(-home(x) * inner, home(x) * EDGE))
   }
   boss.attacks++
   world.events.push({ type: 'bossWarned' })

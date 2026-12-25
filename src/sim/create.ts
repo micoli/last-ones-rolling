@@ -1,3 +1,4 @@
+import { DIFFICULTIES, type DifficultyId, harden } from '../content/difficulty.ts'
 import { BOSS_DISTANCE, STEP, SURVIVOR_SPACING, ZOMBIES } from '../content/rules.ts'
 import type { HordeItem, Level } from '../content/types.ts'
 import { type Bonus, NO_BONUS } from '../content/upgrades.ts'
@@ -30,6 +31,7 @@ const spawnHorde = (world: World, horde: HordeItem) => {
       aim: between(world.random, -0.7, 0.7),
       timer: between(world.random, 0.3, 2),
       awake: false,
+      burst: null,
     })
   }
 }
@@ -38,6 +40,8 @@ const populate = (world: World, from: number) => {
   for (const item of world.level.items) {
     if (item.type === 'divider' || item.at < from) continue
     if (item.type === 'horde') spawnHorde(world, item)
+    if (item.type === 'trap') world.traps.push({ id: world.nextId++, kind: item.kind, x: item.x, z: item.at })
+    if (item.type === 'roadblock') world.roadblocks.push({ id: world.nextId++, z: item.at, hp: item.hp, full: item.hp })
     if (item.type === 'crate') {
       world.crates.push({
         id: world.nextId++,
@@ -45,7 +49,7 @@ const populate = (world: World, from: number) => {
         z: item.at,
         hp: item.hp,
         full: item.hp,
-        weapon: item.weapon,
+        holds: item.vehicle ?? item.weapon!,
       })
     }
     if (item.type === 'gates') {
@@ -59,10 +63,12 @@ const populate = (world: World, from: number) => {
   world.rows.sort((a, b) => a.at - b.at)
 }
 
-export const createWorld = (level: Level, bonus: Bonus = NO_BONUS, seed = level.id, from = 0): World => {
+export const createWorld = (plan: Level, bonus: Bonus = NO_BONUS, seed = plan.id, from = 0, difficulty: DifficultyId = 'easy'): World => {
+  const level = harden(plan, difficulty)
   const world: World = {
     level,
     bonus,
+    force: DIFFICULTIES[difficulty].force,
     random: { seed: seed * 7919 },
     nextId: 1,
     time: 0,
@@ -82,6 +88,10 @@ export const createWorld = (level: Level, bonus: Bonus = NO_BONUS, seed = level.
     crates: [],
     pickups: [],
     spits: [],
+    traps: [],
+    roadblocks: [],
+    vehicle: null,
+    crashed: false,
     blows: [],
     boss: null,
     events: [],

@@ -147,6 +147,126 @@ const tower = (wall: string, height: number) =>
     ),
   ])
 
+const cactus = () =>
+  assemble([
+    tube(0.32, 0.36, 3, { at: [0, 1.5, 0], color: '#4f7f5a' }, 7),
+    ball(0.32, { at: [0, 3, 0], color: '#4f7f5a' }),
+    box(0.8, 0.3, 0.3, { at: [0.6, 1.5, 0], color: '#4f7f5a' }),
+    tube(0.2, 0.22, 1.1, { at: [0.95, 2, 0], color: '#4f7f5a' }, 6),
+    box(0.7, 0.28, 0.28, { at: [-0.55, 1.1, 0], color: '#4f7f5a' }),
+    tube(0.18, 0.2, 0.8, { at: [-0.85, 1.45, 0], color: '#4f7f5a' }, 6),
+  ])
+
+const mesa = () =>
+  assemble([
+    box(8, 4, 9, { at: [0, 2, 0], color: '#c9763a', taper: 0.82 }),
+    box(6, 2.4, 7, { at: [0.2, 5.2, 0], color: '#b5622f', taper: 0.9 }),
+    box(5.2, 0.4, 6.2, { at: [0.2, 6.5, 0], color: '#dd9a5a' }),
+  ])
+
+const derrick = () =>
+  assemble([
+    ...[-1, 1].flatMap((x) =>
+      [-1, 1].map((z) => box(0.18, 7, 0.18, { at: [x * 0.7, 3.5, z * 0.7], color: '#5b4a3c', turn: [-z * 0.13, 0, x * 0.13] })),
+    ),
+    ...[1.4, 3.2, 5].map((y) => box(2 - y * 0.24, 0.12, 2 - y * 0.24, { at: [0, y, 0], color: '#8a6a4c' })),
+    box(0.9, 0.5, 0.9, { at: [0, 7, 0], color: '#c2321f' }),
+  ])
+
+const rock = (color: string) => assemble([ball(1, { at: [0, 0.5, 0], color }, 0), ball(0.6, { at: [0.9, 0.3, 0.5], color }, 0)])
+
+const gantry = () =>
+  assemble([
+    ...[-1.8, 1.8].map((x) => box(0.5, 9, 0.6, { at: [x, 4.5, 0], color: '#e2a12b' })),
+    box(4.4, 0.7, 0.8, { at: [0, 9, 0], color: '#e2a12b' }),
+    box(0.6, 0.6, 9, { at: [0, 9.6, 0], color: '#e2a12b' }),
+    box(1.2, 1, 1.2, { at: [0, 8.4, 2.4], color: '#2f3a4a' }),
+    tube(0.04, 0.04, 3, { at: [0, 7.8, -3], color: '#23272e' }, 4),
+    box(1.8, 0.9, 2.6, { at: [0, 5.9, -3], color: '#3f9d8f' }),
+  ])
+
+const bollard = () =>
+  assemble([
+    tube(0.22, 0.3, 0.8, { at: [0, 0.4, 0], color: '#23272e' }, 8),
+    tube(0.34, 0.34, 0.14, { at: [0, 0.82, 0], color: '#ffc61a' }, 8),
+  ])
+
+const palm = () =>
+  assemble([
+    tube(0.16, 0.28, 4.6, { at: [0, 2.3, 0], color: '#7a5636', turn: [0, 0, 0.08] }, 6),
+    ...Array.from({ length: 6 }, (_, leaf) => {
+      const angle = (leaf * Math.PI) / 3
+      return box(2, 0.08, 0.55, {
+        at: [Math.cos(angle) * 0.9 - 0.2, 4.55, -Math.sin(angle) * 0.9],
+        color: leaf % 2 ? '#2f7a48' : '#3f9156',
+        turn: [0, angle, 0],
+      })
+    }),
+  ])
+
+const canopy = () =>
+  assemble([
+    tube(0.35, 0.6, 5.5, { at: [0, 2.75, 0], color: '#5a4029' }, 7),
+    ball(2.4, { at: [0, 6.3, 0], color: '#2c6b41' }),
+    ball(1.7, { at: [1.6, 5.4, 0.8], color: '#377d4c' }),
+    ball(1.5, { at: [-1.5, 5.6, -0.6], color: '#245a37' }),
+    box(0.09, 3.2, 0.09, { at: [1.4, 3.2, 0.9], color: '#4f8f54' }),
+  ])
+
+const temple = () =>
+  assemble([
+    ...[0, 1, 2, 3].map((tier) =>
+      box(6 - tier * 1.3, 1.2, 6 - tier * 1.3, { at: [0, 0.6 + tier * 1.2, 0], color: tier % 2 ? '#8d917c' : '#7c806b' }),
+    ),
+    box(1.2, 1.5, 1.2, { at: [0, 5.4, 0], color: '#6a6e5b' }),
+  ])
+
+const hangar = () =>
+  assemble([
+    box(6, 2.4, 9, { at: [0, 1.2, 0], color: '#7d8265' }),
+    tube(3, 3, 9, { at: [0, 2.4, 0], color: '#6a7054', turn: [Math.PI / 2, 0, 0] }, 14),
+    box(0.1, 2.6, 5, { at: [-3.05, 1.3, 0], color: '#3b4032' }),
+    box(0.1, 2.6, 5, { at: [3.05, 1.3, 0], color: '#3b4032' }),
+  ])
+
+const watchtower = () =>
+  assemble([
+    ...[-1, 1].flatMap((x) => [-1, 1].map((z) => box(0.2, 5, 0.2, { at: [x * 0.9, 2.5, z * 0.9], color: '#5a4a34' }))),
+    box(2.6, 0.2, 2.6, { at: [0, 5, 0], color: '#6f5c40' }),
+    box(2.4, 0.9, 2.4, { at: [0, 5.5, 0], color: '#7d8265' }),
+    box(3, 0.7, 3, { at: [0, 7.1, 0], color: '#4a4f3a', taper: 0.3 }),
+    ...[-1, 1].map((x) => box(0.14, 1, 0.14, { at: [x, 6.4, 1], color: '#5a4a34' })),
+  ])
+
+const sandbags = () =>
+  assemble(
+    [0, 1, 2].flatMap((tier) =>
+      Array.from({ length: 4 - tier }, (_, bag) =>
+        box(0.5, 0.3, 0.9, {
+          at: [0, 0.15 + tier * 0.3, (bag - (3 - tier) / 2) * 0.92],
+          color: (bag + tier) % 2 ? '#c4b184' : '#b39f72',
+          taper: 0.88,
+        }),
+      ),
+    ),
+  )
+
+const ruin = (wall: string, height: number) =>
+  assemble([
+    box(5, height, 5, { at: [0, height / 2, 0], color: wall }),
+    box(2.4, 2.6, 2.6, { at: [-1.2, height + 1.2, -1.1], color: wall, taper: 0.5 }),
+    box(1.4, 1.6, 1.8, { at: [1.6, height + 0.6, 1.4], color: wall, taper: 0.4 }),
+    ...Array.from({ length: Math.floor(height / 2) }, (_, floor) =>
+      [-1.4, 0, 1.4].flatMap((place) =>
+        [-1, 1].map((side) =>
+          box(0.1, 1.1, 0.8, { at: [side * 2.52, 1.4 + floor * 2, place], color: (floor + place) % 2 ? '#2a2226' : '#3c3034' }),
+        ),
+      ),
+    ).flat(),
+    ball(0.8, { at: [2.9, 0.3, 1.6], color: '#8d7d78' }, 0),
+    ball(0.6, { at: [-2.9, 0.2, -1], color: '#7a6c68' }, 0),
+  ])
+
 export interface PropKind {
   build: () => ReturnType<typeof assemble>
   // Metres between two of them, along the route.
@@ -185,5 +305,33 @@ export const PROPS: Record<SettingId, PropKind[]> = {
     { build: pine, every: 14, aside: 7.4, jitter: 0.6, offset: 6 },
     { build: () => wreck('#4f86b5', true), every: 38, aside: 6.4, jitter: 0.3, offset: 20 },
     { build: () => tree('#cfe0ea', true), every: 31, aside: 7.8, jitter: 0.6, offset: 16 },
+  ],
+  desert: [
+    { build: mesa, every: 44, aside: 17, jitter: 3 },
+    { build: cactus, every: 15, aside: 7.4, jitter: 1.6, offset: 4 },
+    { build: () => rock('#b87a48'), every: 19, aside: 7, jitter: 1.2, offset: 11 },
+    { build: derrick, every: 52, aside: 10.5, jitter: 1, offset: 26 },
+  ],
+  harbour: [
+    { build: containers, every: 15, aside: 8, jitter: 0.8 },
+    { build: gantry, every: 46, aside: 12.5, jitter: 1, offset: 12 },
+    { build: bollard, every: 9, aside: 5.8, jitter: 0, offset: 4 },
+  ],
+  jungle: [
+    { build: canopy, every: 13, aside: 10, jitter: 1.6 },
+    { build: palm, every: 11, aside: 7.3, jitter: 0.8, offset: 5 },
+    { build: () => rock('#6d7362'), every: 23, aside: 6.7, jitter: 0.4, offset: 9 },
+    { build: temple, every: 88, aside: 13.5, jitter: 1, offset: 40 },
+  ],
+  base: [
+    { build: hangar, every: 27, aside: 12.5, jitter: 1 },
+    { build: watchtower, every: 41, aside: 7.8, jitter: 0.4, offset: 15 },
+    { build: sandbags, every: 12, aside: 5.9, jitter: 0.2, offset: 6 },
+  ],
+  ruins: [
+    { build: () => ruin('#8f7a72', 7), every: 24, aside: 11.5, jitter: 1 },
+    { build: () => ruin('#75686a', 12), every: 24, aside: 12, jitter: 1.4, offset: 12 },
+    { build: () => wreck('#7a4a3a'), every: 21, aside: 6.6, jitter: 0.5, offset: 7 },
+    { build: () => rock('#8d7d78'), every: 13, aside: 6.6, jitter: 0.8, offset: 3 },
   ],
 }

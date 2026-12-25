@@ -1,5 +1,5 @@
-import { BLOAT, BOSSES, BULLET_SPEED, CRATE_SIZE, MAX_SHOOTERS, STEP, WEAPONS, ZOMBIES } from '../content/rules.ts'
-import { killAround } from './formation.ts'
+import { BLOAT, BOSSES, BULLET_SPEED, CRATE_SIZE, MAX_SHOOTERS, ROADBLOCK, STEP, WEAPONS, ZOMBIES } from '../content/rules.ts'
+import { killAround, toll } from './formation.ts'
 import { laneStart, laneWidth } from './route.ts'
 import type { Bullet, Crate, Gate, World, Zombie } from './world.ts'
 
@@ -8,7 +8,7 @@ const STRIDE = BULLET_SPEED * STEP
 export const explodeBloater = (world: World, x: number, z: number) => {
   world.events.push({ type: 'blast', x, z, radius: BLOAT.radius })
   hurtAround(world, x, z, BLOAT.radius, BLOAT.damage)
-  killAround(world, x, z, BLOAT.radius, ZOMBIES.bloater.kills)
+  killAround(world, x, z, BLOAT.radius, toll(world, ZOMBIES.bloater.kills))
 }
 
 export const hurtZombie = (world: World, zombie: Zombie, damage: number) => {
@@ -19,7 +19,7 @@ export const hurtZombie = (world: World, zombie: Zombie, damage: number) => {
   if (zombie.kind === 'bloater') explodeBloater(world, zombie.x, zombie.z)
 }
 
-const hurtAround = (world: World, x: number, z: number, radius: number, damage: number) => {
+export const hurtAround = (world: World, x: number, z: number, radius: number, damage: number) => {
   for (const zombie of world.zombies) {
     if (zombie.hp <= 0 || Math.abs(zombie.z - z) > radius + 1) continue
     const reach = radius + ZOMBIES[zombie.kind].radius
@@ -31,7 +31,7 @@ const hurtCrate = (world: World, crate: Crate, damage: number) => {
   crate.hp -= damage
   if (crate.hp > 0) return
   world.events.push({ type: 'crateBroken', x: crate.x, z: crate.z, opened: true })
-  world.pickups.push({ id: world.nextId++, x: crate.x, z: crate.z, weapon: crate.weapon })
+  world.pickups.push({ id: world.nextId++, x: crate.x, z: crate.z, holds: crate.holds })
 }
 
 export const chargeable = (gate: Gate) => (gate.op === 'add' || gate.op === 'sub') && gate.value - gate.base < gate.charge.limit
@@ -122,6 +122,15 @@ const hitCrates = (world: World, bullet: Bullet, before: number) => {
   return false
 }
 
+const hitRoadblock = (world: World, bullet: Bullet) => {
+  const [block] = world.roadblocks
+  const front = block ? block.z - ROADBLOCK.depth : Number.POSITIVE_INFINITY
+  if (!block || block.hp <= 0 || bullet.z < front) return false
+  block.hp -= bullet.damage
+  hitSomething(world, bullet, bullet.x, front)
+  return true
+}
+
 const hitZombies = (world: World, bullet: Bullet, before: number, base: number) => {
   const first = Math.max(0, Math.floor(before) - base - 1)
   const last = Math.min(CELLS - 1, Math.floor(bullet.z) - base + 1)
@@ -173,6 +182,7 @@ export const flyBullets = (world: World) => {
       hitGates(world, bullet, before) ||
       hitCrates(world, bullet, before) ||
       hitZombies(world, bullet, before, base) ||
+      hitRoadblock(world, bullet) ||
       hitBoss(world, bullet) ||
       bullet.left <= 0
     if (!spent) world.bullets[kept++] = bullet

@@ -4,7 +4,7 @@ import { renderPcm, SAMPLE_RATE } from './synth.ts'
 
 const VOLUME = 0.55
 // A sound does not start again before this gap, in milliseconds: hordes die by the dozen.
-const GAPS: Partial<Record<SoundId, number>> = { splat: 55, fallen: 70, charge: 60, blast: 90, minigun: 70 }
+const GAPS: Partial<Record<SoundId, number>> = { splat: 55, fallen: 70, charge: 60, blast: 90, minigun: 70, clang: 90, aim: 120 }
 const DEFAULT_GAP = 40
 
 let context: AudioContext | null = null

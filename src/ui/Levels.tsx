@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { LEVELS_PER_SETTING, SETTING_IDS } from '../content/settings.ts'
 import { useI18n } from '../i18n/language.ts'
+import { DifficultyChoice } from './DifficultyChoice.tsx'
 import { LevelPlate } from './LevelPlate.tsx'
 import { Page } from './Page.tsx'
 
@@ -14,6 +15,9 @@ export const Levels = () => {
 
   return (
     <Page title={t.levels}>
+      <div className="shelves">
+        <DifficultyChoice />
+      </div>
       <div ref={list}>
         {SETTING_IDS.map((setting, index) => (
           <section key={setting} className="setting" data-setting={setting}>

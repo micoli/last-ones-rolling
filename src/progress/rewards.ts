@@ -1,3 +1,4 @@
+import { DIFFICULTIES, type DifficultyId } from '../content/difficulty.ts'
 import type { Level } from '../content/types.ts'
 import { coinFactor, type Upgrades } from '../content/upgrades.ts'
 
@@ -12,6 +13,8 @@ export interface Outcome {
   // Share of the route covered.
   share: number
   overflow: number
+  // Lost against a roadblock, with survivors left.
+  crashed?: boolean
 }
 
 export const starsFor = (level: Pick<Level, 'stars'>, outcome: Pick<Outcome, 'won' | 'survivors'>) => {
@@ -21,8 +24,10 @@ export const starsFor = (level: Pick<Level, 'stars'>, outcome: Pick<Outcome, 'wo
   return outcome.survivors >= two ? 2 : 1
 }
 
-export const coinsFor = (id: number, outcome: Outcome, wonBefore: boolean, upgrades: Upgrades) => {
+export const coinsFor = (id: number, outcome: Outcome, wonBefore: boolean, upgrades: Upgrades, difficulty: DifficultyId = 'easy') => {
   const reached = outcome.won ? 1 : outcome.share * LOSS
   const base = payout(id) * reached * (wonBefore ? AGAIN : 1)
-  return Math.round((base + outcome.overflow * (wonBefore ? AGAIN : 1)) * coinFactor(upgrades))
+  // A loss pays the same everywhere, or losing at the hardest would beat winning at the easiest.
+  const pay = outcome.won ? DIFFICULTIES[difficulty].pay : 1
+  return Math.round((base + outcome.overflow * (wonBefore ? AGAIN : 1)) * pay * coinFactor(upgrades))
 }

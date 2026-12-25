@@ -3,7 +3,9 @@ import { fightBoss } from './boss.ts'
 import { fire, flyBullets } from './fire.ts'
 import { arrange, clampSteering, squadCorridor } from './formation.ts'
 import { flySpits, moveHorde } from './horde.ts'
-import { passGates, takePickups, touchCrates } from './pass.ts'
+import { passGates, takePickups, touchCrates, touchRoadblock } from './pass.ts'
+import { springTraps } from './traps.ts'
+import { parkVehicle } from './vehicle.ts'
 import type { World } from './world.ts'
 
 const advance = (world: World, targetX: number) => {
@@ -17,7 +19,7 @@ const advance = (world: World, targetX: number) => {
 }
 
 const settle = (world: World) => {
-  if (world.survivors.length === 0) world.status = 'lost'
+  if (world.survivors.length === 0 || world.crashed) world.status = 'lost'
   else if (!world.boss && world.z >= world.level.length) world.status = 'won'
   if (world.status !== 'running') world.events.push({ type: world.status })
 }
@@ -34,7 +36,10 @@ export const step = (world: World, targetX: number) => {
   moveHorde(world)
   flySpits(world)
   touchCrates(world)
+  touchRoadblock(world)
+  springTraps(world)
   takePickups(world)
+  parkVehicle(world)
   fightBoss(world)
   settle(world)
 }

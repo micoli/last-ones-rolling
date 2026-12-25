@@ -4,6 +4,7 @@ import type { World } from '../sim/world.ts'
 import { dodge } from './dodge.ts'
 import { forecast } from './forecast.ts'
 import type { Profile } from './profile.ts'
+import { sidestep } from './sidestep.ts'
 
 const LOYALTY = 0.4
 
@@ -68,7 +69,7 @@ export const createPlayer = (profile: Profile, seed: number): Player => {
       choiceAt = upcoming
       whim = random(luck) < profile.blunders ? Math.floor(random(luck) * world.level.lanes) : null
     }
-    return lineUp(world, whim ?? bestLane(world))
+    return sidestep(world, lineUp(world, whim ?? bestLane(world)))
   }
 
   const steer = (world: World) => {

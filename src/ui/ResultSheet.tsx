@@ -12,17 +12,18 @@ export const ResultSheet = () => {
   const ending = useHud((hud) => hud.ending)
   if (!ending) return null
   const { outcome, reward } = ending
-  const { won, survivors, share } = outcome
+  const { won, survivors, share, crashed } = outcome
+  const title = won ? t.won : crashed ? t.crashed : t.lost
   const target = reward.stars < 3 ? levelAt(level).stars[reward.stars - 1] : undefined
   const last = level === LEVEL_COUNT
   return (
     <div className="veil">
-      <section className="sheet" role="dialog" aria-label={won ? t.won : t.lost} data-won={won}>
-        <h2>{won ? t.won : t.lost}</h2>
+      <section className="sheet" role="dialog" aria-label={title} data-won={won}>
+        <h2>{title}</h2>
         {won && <Stars count={reward.stars} />}
         <p>{won ? fill(t.home, { count: survivors }) : fill(t.lostAt, { share: Math.floor(share * 100) })}</p>
         {won && target !== undefined && <p className="target">{fill(t.nextStar, { count: target - survivors })}</p>}
-        {won && last && <p className="target">{t.campaignOver}</p>}
+        {won && last && <p className="target">{fill(t.campaignOver, { count: LEVEL_COUNT })}</p>}
         <p className="earned">
           <i className="coin" /> {fill(t.earned, { count: reward.coins })}
         </p>

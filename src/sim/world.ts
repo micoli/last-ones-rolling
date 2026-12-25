@@ -1,4 +1,4 @@
-import type { BossSpec, Charge, GateOp, Level, WeaponId, ZombieId } from '../content/types.ts'
+import type { BossSpec, Charge, GateOp, Level, Load, TrapId, WeaponId, ZombieId } from '../content/types.ts'
 import type { Bonus } from '../content/upgrades.ts'
 import type { Random } from './random.ts'
 
@@ -20,6 +20,14 @@ export interface Bullet {
   hit: number[] | null
 }
 
+// A burst being prepared, then fired, along a line that no longer moves.
+export interface Burst {
+  slope: number
+  // Seconds before the next round.
+  left: number
+  rounds: number
+}
+
 export interface Zombie {
   id: number
   kind: ZombieId
@@ -31,6 +39,7 @@ export interface Zombie {
   aim: number
   timer: number
   awake: boolean
+  burst: Burst | null
 }
 
 export interface Gate {
@@ -56,18 +65,37 @@ export interface Crate {
   z: number
   hp: number
   full: number
-  weapon: WeaponId
+  holds: Load
 }
 
 export interface Pickup {
   id: number
   x: number
   z: number
-  weapon: WeaponId
+  holds: Load
+}
+
+export interface Vehicle {
+  hp: number
+}
+
+export interface Roadblock {
+  id: number
+  z: number
+  hp: number
+  full: number
+}
+
+export interface Trap {
+  id: number
+  kind: TrapId
+  x: number
+  z: number
 }
 
 export interface Spit {
   id: number
+  kind: 'spit' | 'round'
   x: number
   z: number
   slope: number
@@ -103,7 +131,14 @@ export type SimEvent =
   | { type: 'gateCharged'; id: number }
   | { type: 'crateBroken'; x: number; z: number; opened: boolean }
   | { type: 'weaponTaken'; weapon: WeaponId }
+  | { type: 'vehicleTaken' }
+  | { type: 'vehicleHit' }
+  | { type: 'vehicleBroken' }
+  | { type: 'roadblockBroken'; z: number }
+  | { type: 'crashed' }
   | { type: 'spat'; x: number; z: number }
+  | { type: 'aimed' }
+  | { type: 'roundFired'; x: number; z: number }
   | { type: 'bossWarned' }
   | { type: 'bossStruck'; blow: Blow }
   | { type: 'bossKilled'; x: number; z: number }
@@ -113,6 +148,8 @@ export type SimEvent =
 export interface World {
   level: Level
   bonus: Bonus
+  // Multiplies what zombies kill.
+  force: number
   random: Random
   nextId: number
   time: number
@@ -133,6 +170,11 @@ export interface World {
   crates: Crate[]
   pickups: Pickup[]
   spits: Spit[]
+  traps: Trap[]
+  roadblocks: Roadblock[]
+  vehicle: Vehicle | null
+  // Ran into a roadblock: the level is lost whatever the number of survivors.
+  crashed: boolean
   blows: Blow[]
   boss: Boss | null
   events: SimEvent[]

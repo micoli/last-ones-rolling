@@ -2,7 +2,7 @@
 
 *The road is long, the squad is short.*
 
-Open-source lane shooter in the browser. Steer a squad of road workers through gates, crates and hordes of zombies, over 100 levels and ten boss fights. Solo, free, no account, no advertising, and it plays offline.
+Open-source lane shooter in the browser. Steer a squad of road workers through gates, crates and hordes of zombies, over 200 levels and twenty boss fights. Solo, free, no account, no advertising, and it plays offline.
 
 **Play: https://micoli.github.io/last-ones-rolling/**
 
@@ -34,10 +34,11 @@ npm run dev
 
 | Command | |
 | --- | --- |
-| `npm test` | Rules, progress, and the 100 levels won by a simulated player |
+| `npm test` | Rules, progress, and the 200 levels won by simulated players at each difficulty |
 | `npm run test:e2e` | Playwright on the production build |
 | `npm run levels` | Generates and balances the levels again; `npm run levels 12 40` for some of them |
 | `npm run balance` | Length, survivors and share of wins of each level; `npm run balance 20 30` for some of them |
+| `npm run difficulty` | Tries needed to win each level at each difficulty, with every upgrade; `npm run difficulty 20 30` for some of them |
 | `npm run icons` | Rebuilds the icons of the app |
 | `npm run lan` | Serves the game over HTTPS on the local network, for phones |
 
@@ -54,7 +55,7 @@ Every push to `main` is tested, then published on GitHub Pages. Errors are repor
 - `src/bots`: simulated players, used to balance and check the levels
 - `src/render`: Three.js scene; every model is built by code
 - `src/play`: the loop that ties engine, scene, controls and sounds together
-- `src/progress`: stars, coins, upgrades
+- `src/progress`: stars, coins, upgrades, wardrobe
 - `src/ui`: React screens
 - `tools/levels`: generator, hand-written levels and calibration
 

@@ -1,5 +1,5 @@
 import { MAX_SURVIVORS, WEAPONS, ZOMBIES } from '../../src/content/rules.ts'
-import type { BossSpec, GateOp, GateSpec, HintId, Level, LevelItem, WeaponId, ZombieId } from '../../src/content/types.ts'
+import type { BossSpec, GateOp, GateSpec, HintId, Level, LevelItem, Load, TrapId, WeaponId, ZombieId } from '../../src/content/types.ts'
 
 export interface Plan {
   id: number
@@ -58,9 +58,9 @@ export class Builder {
     return this
   }
 
-  crate(weapon: WeaponId, lane: number, seconds = 1.5) {
+  crate(holds: Load, lane: number, seconds = 1.5) {
     const hp = Math.max(4, Math.round(Math.min(1.5, 0.6 + this.plan.threat * 0.4) * this.power * seconds))
-    this.items.push({ type: 'crate', at: tidy(this.at), lane, weapon, hp })
+    this.items.push({ type: 'crate', at: tidy(this.at), lane, ...(holds === 'truck' ? { vehicle: holds } : { weapon: holds }), hp })
     return this
   }
 
@@ -71,6 +71,17 @@ export class Builder {
 
   divider(lane: number, metres: number, back = 0) {
     this.items.push({ type: 'divider', at: tidy(this.at - back), to: tidy(this.at - back + metres), lane })
+    return this
+  }
+
+  trap(kind: TrapId, x: number, back = 0) {
+    this.items.push({ type: 'trap', at: tidy(this.at - back), x: tidy(x), kind })
+    return this
+  }
+
+  // The calibration replaces its hit points, once it knows who gets there.
+  roadblock() {
+    this.items.push({ type: 'roadblock', at: tidy(this.at), hp: 1 })
     return this
   }
 

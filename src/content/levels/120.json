@@ -1,0 +1,20 @@
+{
+  "id": 120,
+  "length": 258,
+  "lanes": 3,
+  "start": 8,
+  "boss": {"kind":"crane","hp":16006,"pace":3,"share":0.2,"reinforced":false},
+  "stars": [71,133],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"sub","value":3}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"shotgun","hp":72},
+    {"type":"horde","at":68,"kind":"walker","count":27,"tough":2.8},
+    {"type":"gates","at":90,"charge":{"damage":41,"limit":6},"gates":[{"lane":0,"op":"add","value":13},{"lane":1,"op":"add","value":9},{"lane":2,"op":"mul","value":2}]},
+    {"type":"crate","at":109,"lane":2,"vehicle":"truck","hp":400},
+    {"type":"horde","at":134,"kind":"runner","count":45,"tough":4.6},
+    {"type":"roadblock","at":168,"hp":604},
+    {"type":"gates","at":184,"charge":{"damage":41,"limit":12},"gates":[{"lane":0,"op":"sub","value":11},{"lane":2,"op":"add","value":96}]},
+    {"type":"horde","at":209,"kind":"walker","count":84,"tough":4.5},
+    {"type":"horde","at":214,"kind":"gunner","count":10,"tough":6}
+  ]
+}

@@ -51,6 +51,18 @@ test('opens only the levels reached', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Niveau 4, verrouillé' })).toBeDisabled()
 })
 
+test('keeps a separate progress for each difficulty', async ({ page }) => {
+  await withProgress(page, { stars: { easy: [3, 2, 1], medium: [1] }, coins: 0, upgrades: NONE })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 4')
+  await page.getByRole('button', { name: 'Moyen' }).click()
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 2')
+  await page.getByRole('button', { name: 'Niveaux' }).click()
+  await expect(page.getByRole('button', { name: 'Niveau 3, verrouillé' })).toBeDisabled()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 2')
+})
+
 test('buys an upgrade and remembers it', async ({ page }) => {
   await withProgress(page, { stars: [], coins: 100, upgrades: NONE })
   await page.goto('/')
@@ -60,6 +72,24 @@ test('buys an upgrade and remembers it', async ({ page }) => {
   await page.reload()
   await page.getByRole('button', { name: 'Atelier' }).click()
   await expect(page.getByText('+1 au départ')).toBeVisible()
+})
+
+test('tries an outfit for free, buys it after a confirmation, and keeps it', async ({ page }) => {
+  await withProgress(page, { stars: [], coins: 10_500, upgrades: NONE })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Atelier' }).click()
+  await page.getByRole('button', { name: 'Tenues' }).click()
+  await page.getByRole('button', { name: /Forces spéciales/ }).click()
+  await expect(page.getByRole('button', { name: 'Il manque 9500 pièces' })).toBeDisabled()
+  await page.getByRole('button', { name: /Fantassin/ }).click()
+  await page.getByRole('group', { name: 'Casque' }).getByRole('button', { name: 'Azur' }).click()
+  await page.getByRole('button', { name: 'Acheter pour 10000 pièces' }).click()
+  await page.getByRole('button', { name: 'Toucher encore pour payer 10000 pièces' }).click()
+  await expect(page.getByLabel('500 pièces')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Atelier' }).click()
+  await page.getByRole('button', { name: 'Tenues' }).click()
+  await expect(page.getByLabel('Garde-robe').getByRole('button', { name: 'Fantassin' })).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('speaks English on demand', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { playSound } from '../audio/player.ts'
 import { createPlayer, type Player } from '../bots/player.ts'
 import { STEADY } from '../bots/profile.ts'
+import type { DifficultyId } from '../content/difficulty.ts'
 import { ROUTE_WIDTH, STEP } from '../content/rules.ts'
 import type { Level } from '../content/types.ts'
 import type { Bonus } from '../content/upgrades.ts'
@@ -23,6 +24,7 @@ interface Options {
   stage: Stage
   level: Level
   bonus: Bonus
+  difficulty: DifficultyId
   surface: HTMLElement
   // Follows the squad on screen with the number of survivors.
   badge: HTMLElement
@@ -47,8 +49,8 @@ export class Session {
 
   constructor(options: Options) {
     this.options = options
-    const { level, bonus, stage, surface, demo, piloted, from } = options
-    this.world = createWorld(level, bonus, level.id, from)
+    const { level, bonus, difficulty, stage, surface, demo, piloted, from } = options
+    this.world = createWorld(level, bonus, level.id, from, difficulty)
     this.pilot = demo || piloted ? createPlayer(STEADY, 1) : null
     this.steering = new Steering(surface, () => this.metresPerPixel())
     stage.open(this.world)
@@ -160,6 +162,7 @@ export class Session {
       survivors: world.survivors.length,
       share: Math.min(1, world.z / world.level.length),
       overflow: world.overflow,
+      crashed: world.crashed,
     }
     const reward = this.options.onEnd(outcome)
     if (reward) useHud.setState({ phase: 'over', ending: { outcome, reward } })

@@ -3,7 +3,7 @@ import { levelAt } from '../content/levels.ts'
 import { bonusOf } from '../content/upgrades.ts'
 import { useI18n } from '../i18n/language.ts'
 import { Session } from '../play/session.ts'
-import { nextLevel, recordOutcome, useProgress } from '../progress/store.ts'
+import { nextLevel, recordOutcome, useProgress, wornOutfit } from '../progress/store.ts'
 import { Stage } from '../render/stage.ts'
 import { useNavigation } from './navigation.ts'
 
@@ -47,10 +47,12 @@ export const Theatre = () => {
     if (!stage || !shown) return
     const progress = useProgress.getState()
     const chosen = levelAt(playing ? level : nextLevel(progress))
+    stage.dress(wornOutfit(progress))
     const session = new Session({
       stage,
       level: chosen,
       bonus: bonusOf(progress.upgrades),
+      difficulty: playing ? progress.difficulty : 'easy',
       surface: surface.current!,
       badge: badge.current!,
       demo: !playing,
