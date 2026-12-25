@@ -1,4 +1,4 @@
-import type { BossSpec, Charge, GateOp, Level, WeaponId, ZombieId } from '../content/types.ts'
+import type { BossSpec, Charge, GateOp, Level, TrapId, WeaponId, ZombieId } from '../content/types.ts'
 import type { Bonus } from '../content/upgrades.ts'
 import type { Random } from './random.ts'
 
@@ -20,6 +20,14 @@ export interface Bullet {
   hit: number[] | null
 }
 
+// A burst being prepared, then fired, along a line that no longer moves.
+export interface Burst {
+  slope: number
+  // Seconds before the next round.
+  left: number
+  rounds: number
+}
+
 export interface Zombie {
   id: number
   kind: ZombieId
@@ -31,6 +39,7 @@ export interface Zombie {
   aim: number
   timer: number
   awake: boolean
+  burst: Burst | null
 }
 
 export interface Gate {
@@ -66,8 +75,16 @@ export interface Pickup {
   weapon: WeaponId
 }
 
+export interface Trap {
+  id: number
+  kind: TrapId
+  x: number
+  z: number
+}
+
 export interface Spit {
   id: number
+  kind: 'spit' | 'round'
   x: number
   z: number
   slope: number
@@ -104,6 +121,8 @@ export type SimEvent =
   | { type: 'crateBroken'; x: number; z: number; opened: boolean }
   | { type: 'weaponTaken'; weapon: WeaponId }
   | { type: 'spat'; x: number; z: number }
+  | { type: 'aimed' }
+  | { type: 'roundFired'; x: number; z: number }
   | { type: 'bossWarned' }
   | { type: 'bossStruck'; blow: Blow }
   | { type: 'bossKilled'; x: number; z: number }
@@ -135,6 +154,7 @@ export interface World {
   crates: Crate[]
   pickups: Pickup[]
   spits: Spit[]
+  traps: Trap[]
   blows: Blow[]
   boss: Boss | null
   events: SimEvent[]

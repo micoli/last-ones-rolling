@@ -3,6 +3,7 @@ import { COLORS, type Outfit } from '../content/outfits.ts'
 import { MAX_SURVIVORS } from '../content/rules.ts'
 import type { BossId, WeaponId, ZombieId } from '../content/types.ts'
 import type { SimEvent, World } from '../sim/world.ts'
+import { Aims } from './aims.ts'
 import { Crates } from './crates.ts'
 import { Crowd, clock } from './crowd.ts'
 import { Effects } from './effects.ts'
@@ -16,6 +17,7 @@ import { Past } from './past.ts'
 import { Quality } from './quality.ts'
 import { Scenery } from './scenery.ts'
 import { Shots } from './shots.ts'
+import { Traps } from './traps.ts'
 import { Warnings } from './warnings.ts'
 
 const ZOMBIES_DRAWN = 340
@@ -23,8 +25,15 @@ const SIGHT = 80
 // Beyond, characters are outside the shadow map.
 const SHADED = 36
 const ZOMBIE_IDS = Object.keys(ZOMBIE_GEOMETRIES) as ZombieId[]
-const GOO: Record<ZombieId, string> = { walker: '#7ccf4a', runner: '#a5e04a', brute: '#4fae52', bloater: '#d8e83a', spitter: '#b07ae0' }
-const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloater: 6, spitter: 9 }
+const GOO: Record<ZombieId, string> = {
+  walker: '#7ccf4a',
+  runner: '#a5e04a',
+  brute: '#4fae52',
+  bloater: '#d8e83a',
+  spitter: '#b07ae0',
+  gunner: '#8fae5a',
+}
+const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloater: 6, spitter: 9, gunner: 5 }
 
 const WORK_CHUNKS: [string, string] = ['#ff7a1a', '#ffd21f']
 
@@ -47,6 +56,8 @@ export class Stage {
   private readonly effects = new Effects()
   private readonly shots = new Shots()
   private readonly warnings = new Warnings()
+  private readonly traps = new Traps()
+  private readonly aims = new Aims()
   private scenery: Scenery | null = null
   private boss: { kind: BossId; crowd: Crowd } | null = null
   private bossFlash = 0
@@ -72,6 +83,7 @@ export class Stage {
     this.scene.add(this.sun, this.sun.target, this.sky, this.squad.mesh)
     for (const crowd of this.hordes.values()) this.scene.add(crowd.mesh)
     this.scene.add(this.gates.group, this.crates.group, this.effects.group, this.shots.group, this.warnings.group, this.labels.mesh)
+    this.scene.add(this.traps.group, this.aims.mesh)
   }
 
   open(world: World) {
@@ -138,6 +150,7 @@ export class Stage {
       if (event.type === 'crateBroken') this.effects.burst(event.x, 0.9, event.z, '#b9793c', 18, 4, 0.24)
       if (event.type === 'gateCharged') this.gates.beat(event.id)
       if (event.type === 'spat') this.effects.burst(event.x, 1.2, event.z, '#a8ff2e', 3, 1.5, 0.1)
+      if (event.type === 'roundFired') this.effects.burst(event.x, 0.9, event.z - 0.6, '#ffe36b', 2, 1.5, 0.09)
       if (event.type === 'bossStruck') this.strike(event.blow.x, event.blow.z, event.blow.radius)
       if (event.type === 'bossKilled') this.fell(event.x, event.z)
     }
@@ -162,6 +175,8 @@ export class Stage {
     this.labels.end()
     this.shots.sync(world, this.past)
     this.warnings.sync(world, this.past.squadZ)
+    this.traps.sync(world, clock.value)
+    this.aims.sync(world)
     this.effects.sync(moving ? seconds : 0)
     this.scenery?.sync(this.past.squadZ)
     this.follow(seconds)

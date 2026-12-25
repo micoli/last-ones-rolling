@@ -1,6 +1,8 @@
 import { idleWins, play } from '../../src/bots/play.ts'
 import { createPlayer } from '../../src/bots/player.ts'
 import { CLUMSY, STEADY } from '../../src/bots/profile.ts'
+import { triesToWin } from '../../src/bots/prove.ts'
+import { DIFFICULTY_IDS } from '../../src/content/difficulty.ts'
 import { LEVEL_COUNT } from '../../src/content/rules.ts'
 import type { Level } from '../../src/content/types.ts'
 import { createWorld } from '../../src/sim/create.ts'
@@ -97,6 +99,8 @@ const tuneBoss = (build: (threat: number) => Level, expected: number): Draft | n
   return best
 }
 
+const winnableAnywhere = ({ level }: Draft) => DIFFICULTY_IDS.every((difficulty) => triesToWin(level, difficulty) !== null)
+
 export const calibrate = (id: number): Draft => {
   const expected = expectedWins(id)
   const author = AUTHORED[id]
@@ -108,7 +112,7 @@ export const calibrate = (id: number): Draft => {
   let best: Draft | null = null
   for (let seed = 1; seed <= (author ? 1 : DRAFTS * 3); seed++) {
     const draft = tune(author ?? ((threat) => generate(id, seed, threat)), expected)
-    if (draft && (!best || draft.miss < best.miss)) best = draft
+    if (draft && (!best || draft.miss < best.miss) && winnableAnywhere(draft)) best = draft
     if (best && (best.miss <= 0.05 || seed >= DRAFTS)) break
   }
   if (!best) throw new Error(`Level ${id} cannot be won`)

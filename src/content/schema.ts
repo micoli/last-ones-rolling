@@ -27,12 +27,14 @@ const horde = z.strictObject({
   type: z.literal('horde'),
   at,
   lane: lane.optional(),
-  kind: z.enum(['walker', 'runner', 'brute', 'bloater', 'spitter']),
+  kind: z.enum(['walker', 'runner', 'brute', 'bloater', 'spitter', 'gunner']),
   count: z.number().int().min(1).max(160),
   tough: z.number().positive(),
 })
 
 const divider = z.strictObject({ type: z.literal('divider'), at, to: at, lane: z.number().int().min(0).max(1) })
+
+const trap = z.strictObject({ type: z.literal('trap'), at, x: z.number().min(-4).max(4), kind: z.enum(['spikes', 'mine']) })
 
 const boss = z.strictObject({
   kind: z.enum(['towman', 'boilerman', 'anchor', 'mole', 'snowplough']),
@@ -48,9 +50,9 @@ export const levelSchema: z.ZodType<Level> = z
     length: at,
     lanes: z.union([z.literal(2), z.literal(3)]),
     start: z.number().int().min(1),
-    items: z.array(z.discriminatedUnion('type', [gates, crate, horde, divider])),
+    items: z.array(z.discriminatedUnion('type', [gates, crate, horde, divider, trap])),
     boss: boss.optional(),
-    hint: z.enum(['steer', 'charge', 'crate', 'divider', 'multiply', 'boss']).optional(),
+    hint: z.enum(['steer', 'charge', 'crate', 'divider', 'multiply', 'boss', 'trap', 'gunner']).optional(),
     stars: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
     locked: z.boolean().optional(),
   })
@@ -63,6 +65,7 @@ export const levelSchema: z.ZodType<Level> = z
             new Set(item.gates.map((gate) => gate.lane)).size === item.gates.length && item.gates.every((gate) => gate.lane < level.lanes)
           )
         if (item.type === 'divider') return item.lane < level.lanes - 1 && item.to > item.at
+        if (item.type === 'trap') return true
         return (item.lane ?? 0) < level.lanes
       }),
     'an item stands outside the lanes',

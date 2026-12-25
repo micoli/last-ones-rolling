@@ -13,6 +13,8 @@ export const giveFeedback = (events: SimEvent[]) => {
     if (event.type === 'shot') playSound(event.weapon, 0.35)
     if (event.type === 'zombieKilled') playSound('splat', 0.5)
     if (event.type === 'blast') playSound('blast', 0.5)
+    if (event.type === 'aimed') playSound('aim', 0.6)
+    if (event.type === 'roundFired') playSound('round', 0.5)
     if (event.type === 'gateCharged') playSound('charge', 0.6)
     if (event.type === 'crateBroken') playSound('crate')
     if (event.type === 'weaponTaken') playSound('weapon')

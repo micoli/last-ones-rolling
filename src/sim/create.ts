@@ -31,6 +31,7 @@ const spawnHorde = (world: World, horde: HordeItem) => {
       aim: between(world.random, -0.7, 0.7),
       timer: between(world.random, 0.3, 2),
       awake: false,
+      burst: null,
     })
   }
 }
@@ -39,6 +40,7 @@ const populate = (world: World, from: number) => {
   for (const item of world.level.items) {
     if (item.type === 'divider' || item.at < from) continue
     if (item.type === 'horde') spawnHorde(world, item)
+    if (item.type === 'trap') world.traps.push({ id: world.nextId++, kind: item.kind, x: item.x, z: item.at })
     if (item.type === 'crate') {
       world.crates.push({
         id: world.nextId++,
@@ -85,6 +87,7 @@ export const createWorld = (plan: Level, bonus: Bonus = NO_BONUS, seed = plan.id
     crates: [],
     pickups: [],
     spits: [],
+    traps: [],
     blows: [],
     boss: null,
     events: [],

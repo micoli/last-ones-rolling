@@ -36,6 +36,8 @@ const hints: Record<HintId, string> = {
   divider: 'Choisis ton côté avant le muret.',
   multiply: '×2 ou +8 ? Compte tes survivants.',
   boss: 'Quitte les zones rouges avant l’impact !',
+  trap: 'Contourne les pièges : ils tuent ceux qui marchent dessus.',
+  gunner: 'Quitte la ligne rouge avant la rafale !',
 }
 
 const upgrades: Record<UpgradeId, { name: string; effect: string }> = {

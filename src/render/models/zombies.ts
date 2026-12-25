@@ -76,10 +76,20 @@ const spitter = () => [
   ...eyes(1.42, 0.27, 0.1),
 ]
 
+const gunner = () => [
+  ...shambler({ skin: '#a9c46a', shirt: '#6b6248', trousers: '#4a4436' }),
+  box(0.38, 0.16, 0.34, { at: [0, 1.2, 0], color: '#565e45', taper: 0.75 }),
+  box(0.42, 0.04, 0.38, { at: [0, 1.12, 0.02], color: '#565e45' }),
+  box(0.09, 0.13, 0.72, { at: [0, 0.8, 0.62], color: '#23272e' }),
+  tube(0.03, 0.03, 0.36, { at: [0, 0.83, 1.14], color: '#565e69', turn: [Math.PI / 2, 0, 0] }, 6),
+  box(0.06, 0.2, 0.09, { at: [0, 0.68, 0.62], color: '#8a4b23' }),
+]
+
 export const ZOMBIE_GEOMETRIES: Record<ZombieId, () => ReturnType<typeof assemble>> = {
   walker: () => assemble(shambler({ skin: '#93d864', shirt: '#7d93c4', trousers: '#4b4238' })),
   runner: () => assemble(shambler({ skin: '#9ccf5c', shirt: '#c8323c', trousers: '#2f3a4a', hair: '#c8323c' }, 1)),
   brute: () => assemble(brute()),
   bloater: () => assemble(bloater()),
   spitter: () => assemble(spitter()),
+  gunner: () => assemble(gunner()),
 }

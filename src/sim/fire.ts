@@ -19,7 +19,7 @@ export const hurtZombie = (world: World, zombie: Zombie, damage: number) => {
   if (zombie.kind === 'bloater') explodeBloater(world, zombie.x, zombie.z)
 }
 
-const hurtAround = (world: World, x: number, z: number, radius: number, damage: number) => {
+export const hurtAround = (world: World, x: number, z: number, radius: number, damage: number) => {
   for (const zombie of world.zombies) {
     if (zombie.hp <= 0 || Math.abs(zombie.z - z) > radius + 1) continue
     const reach = radius + ZOMBIES[zombie.kind].radius

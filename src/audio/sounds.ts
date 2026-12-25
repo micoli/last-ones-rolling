@@ -29,6 +29,8 @@ export const SOUNDS = {
   splat: [noise(0.06, 0.16), slide(300, 90, 0.08, 0.22)],
   blast: [noise(0.35, 0.34), slide(140, 38, 0.4, 0.55)],
   fallen: [slide(480, 170, 0.16, 0.26)],
+  aim: [slide(1200, 1500, 0.09, 0.12, 'square')],
+  round: [noise(0.05, 0.22), slide(340, 90, 0.08, 0.26)],
   charge: [slide(880, 1320, 0.06, 0.12)],
   gain: [note(587, 0.14, 0.24), note(880, 0.3, 0.26, 0.35)],
   multiply: [note(587, 0.14, 0.22), note(880, 0.26, 0.24, 0.3), note(1175, 0.45, 0.24, 0.45)],

@@ -1,8 +1,9 @@
 export type WeaponId = 'pistol' | 'smg' | 'shotgun' | 'minigun' | 'flamethrower' | 'rocket'
-export type ZombieId = 'walker' | 'runner' | 'brute' | 'bloater' | 'spitter'
+export type ZombieId = 'walker' | 'runner' | 'brute' | 'bloater' | 'spitter' | 'gunner'
 export type BossId = 'towman' | 'boilerman' | 'anchor' | 'mole' | 'snowplough'
+export type TrapId = 'spikes' | 'mine'
 export type GateOp = 'add' | 'sub' | 'mul' | 'div'
-export type HintId = 'steer' | 'charge' | 'crate' | 'divider' | 'multiply' | 'boss'
+export type HintId = 'steer' | 'charge' | 'crate' | 'divider' | 'multiply' | 'boss' | 'trap' | 'gunner'
 
 export interface GateSpec {
   lane: number
@@ -50,7 +51,15 @@ export interface DividerItem {
   lane: number
 }
 
-export type LevelItem = GatesItem | CrateItem | HordeItem | DividerItem
+// Lies on the road, its middle `x` metres from the middle of the route.
+export interface TrapItem {
+  type: 'trap'
+  at: number
+  x: number
+  kind: TrapId
+}
+
+export type LevelItem = GatesItem | CrateItem | HordeItem | DividerItem | TrapItem
 
 export interface BossSpec {
   kind: BossId

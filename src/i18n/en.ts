@@ -82,6 +82,8 @@ export const en: Messages = {
     divider: 'Pick your side before the wall.',
     multiply: '×2 or +8? Count your survivors.',
     boss: 'Leave the red areas before the blow lands!',
+    trap: 'Steer around the traps: they kill whoever steps on them.',
+    gunner: 'Leave the red line before the burst!',
   },
   upgrades: {
     survivors: { name: 'Reinforcements', effect: '+{value} at the start' },

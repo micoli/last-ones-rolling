@@ -1,5 +1,5 @@
 import { MAX_SURVIVORS, WEAPONS, ZOMBIES } from '../../src/content/rules.ts'
-import type { BossSpec, GateOp, GateSpec, HintId, Level, LevelItem, WeaponId, ZombieId } from '../../src/content/types.ts'
+import type { BossSpec, GateOp, GateSpec, HintId, Level, LevelItem, TrapId, WeaponId, ZombieId } from '../../src/content/types.ts'
 
 export interface Plan {
   id: number
@@ -71,6 +71,11 @@ export class Builder {
 
   divider(lane: number, metres: number, back = 0) {
     this.items.push({ type: 'divider', at: tidy(this.at - back), to: tidy(this.at - back + metres), lane })
+    return this
+  }
+
+  trap(kind: TrapId, x: number, back = 0) {
+    this.items.push({ type: 'trap', at: tidy(this.at - back), x: tidy(x), kind })
     return this
   }
 

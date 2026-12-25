@@ -4,6 +4,7 @@ import { fire, flyBullets } from './fire.ts'
 import { arrange, clampSteering, squadCorridor } from './formation.ts'
 import { flySpits, moveHorde } from './horde.ts'
 import { passGates, takePickups, touchCrates } from './pass.ts'
+import { springTraps } from './traps.ts'
 import type { World } from './world.ts'
 
 const advance = (world: World, targetX: number) => {
@@ -34,6 +35,7 @@ export const step = (world: World, targetX: number) => {
   moveHorde(world)
   flySpits(world)
   touchCrates(world)
+  springTraps(world)
   takePickups(world)
   fightBoss(world)
   settle(world)

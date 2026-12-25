@@ -19,7 +19,18 @@ const callWalkers = (world: World, boss: Boss, count: number) => {
   for (let index = 0; index < count; index++) {
     const x = between(world.random, -EDGE + 0.6, EDGE - 0.6)
     const z = world.z + BOSS_DISTANCE + between(world.random, 0, 3)
-    world.zombies.push({ id: world.nextId++, kind: 'walker', x, z, hp: ZOMBIES.walker.hp * tough, tough, aim: 0, timer: 0, awake: true })
+    world.zombies.push({
+      id: world.nextId++,
+      kind: 'walker',
+      x,
+      z,
+      hp: ZOMBIES.walker.hp * tough,
+      tough,
+      aim: 0,
+      timer: 0,
+      awake: true,
+      burst: null,
+    })
   }
 }
 

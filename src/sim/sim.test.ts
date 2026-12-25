@@ -127,6 +127,73 @@ describe('zombies', () => {
   })
 })
 
+describe('gunners', () => {
+  const plan = level({ start: 30, length: 80, items: [{ type: 'horde', at: 30, kind: 'gunner', count: 1, tough: 1000, lane: 0 }] })
+
+  it('shows its line of fire, then hits those who stay on it', () => {
+    const world = createWorld(plan)
+    const seen: SimEvent[] = []
+    while (!seen.some((event) => event.type === 'aimed')) {
+      step(world, 0)
+      seen.push(...world.events)
+    }
+    const aimedAt = world.time
+    expect(world.survivors).toHaveLength(30)
+    while (!seen.some((event) => event.type === 'survivorKilled')) {
+      step(world, 0)
+      seen.push(...world.events)
+    }
+    expect(world.time - aimedAt).toBeGreaterThan(1)
+  })
+
+  it('misses those who leave it', () => {
+    const world = createWorld({ ...plan, start: 6 })
+    let target = 0
+    let killed = 0
+    while (world.z < 22) {
+      step(world, target)
+      if (world.events.some((event) => event.type === 'aimed')) target = 3.4
+      killed += world.events.filter((event) => event.type === 'survivorKilled').length
+    }
+    expect(killed).toBe(0)
+  })
+})
+
+describe('traps', () => {
+  it('kills only those who step on the spikes', () => {
+    const items: Level['items'] = [{ type: 'trap', at: 30, x: 3, kind: 'spikes' }]
+    const through = createWorld(level({ start: 100, items }))
+    run(through, 1.5)
+    expect(through.survivors.length).toBeGreaterThan(20)
+    expect(through.survivors.length).toBeLessThan(90)
+    const aside = createWorld(level({ start: 20, items }))
+    run(aside, -2)
+    expect(aside.survivors).toHaveLength(20)
+  })
+
+  it('sets a mine off once, zombies included', () => {
+    const items: Level['items'] = [
+      { type: 'trap', at: 30, x: 0, kind: 'mine' },
+      { type: 'horde', at: 36, kind: 'brute', count: 1, tough: 1 },
+    ]
+    const world = createWorld(level({ start: 40, items }), { survivors: 0, damage: 0, rate: 1 })
+    const brute = world.zombies[0]!
+    const seen = run(world, 0, 5.2)
+    expect(seen.filter((event) => event.type === 'blast')).toHaveLength(1)
+    expect(world.traps).toHaveLength(0)
+    expect(world.survivors.length).toBeLessThan(40)
+    expect(brute.hp).toBeLessThan(26)
+  })
+
+  it('is seen by a careful player', () => {
+    const items: Level['items'] = [
+      { type: 'trap', at: 30, x: 0, kind: 'spikes' },
+      { type: 'trap', at: 30, x: 3, kind: 'spikes' },
+    ]
+    expect(play(level({ start: 30, items }), STEADY).survivors).toBe(30)
+  })
+})
+
 describe('dividers', () => {
   it('keeps the squad in its lane, even a large one', () => {
     const world = createWorld(level({ start: 150, items: [{ type: 'divider', at: 10, to: 50, lane: 0 }] }))

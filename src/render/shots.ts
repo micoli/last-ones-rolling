@@ -8,6 +8,7 @@ import { upload } from './upload.ts'
 const BULLETS = 900
 const FLAMES = 400
 const SPITS = 80
+const ROUNDS = 120
 
 const look = (color: string, ...size: [number, number, number]) => ({ color: new THREE.Color(color), size })
 
@@ -39,6 +40,7 @@ export class Shots {
   readonly group = new THREE.Group()
   private readonly bullets = instanced(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), BULLETS)
   private readonly spits = instanced(new THREE.IcosahedronGeometry(0.28, 1), new THREE.MeshBasicMaterial({ color: '#a8ff2e' }), SPITS)
+  private readonly rounds = instanced(new THREE.BoxGeometry(0.14, 0.14, 0.8), new THREE.MeshBasicMaterial({ color: '#ff5a36' }), ROUNDS)
   private readonly flames = instanced(
     new THREE.IcosahedronGeometry(1, 1),
     new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.8, depthWrite: false }),
@@ -46,7 +48,7 @@ export class Shots {
   )
 
   constructor() {
-    this.group.add(this.bullets, this.flames, this.spits)
+    this.group.add(this.bullets, this.flames, this.spits, this.rounds)
     this.bullets.setColorAt(0, FIRE[0]!)
     this.flames.setColorAt(0, FIRE[0]!)
   }
@@ -72,14 +74,18 @@ export class Shots {
       this.bullets.setMatrixAt(straight, matrix.makeScale(size[0], size[1], size[2]).setPosition(x, 0.75, z))
       this.bullets.setColorAt(straight++, color)
     }
-    const drops = Math.min(SPITS, world.spits.length)
-    for (let index = 0; index < drops; index++) {
-      const spit = world.spits[index]!
-      this.spits.setMatrixAt(index, matrix.makeTranslation(past.x(spit.id, spit.x), 0.8, -past.z(spit.id, spit.z)))
+    let drops = 0
+    let rounds = 0
+    for (const spit of world.spits) {
+      matrix.makeTranslation(past.x(spit.id, spit.x), 0.8, -past.z(spit.id, spit.z))
+      if (spit.kind === 'round') {
+        if (rounds < ROUNDS) this.rounds.setMatrixAt(rounds++, matrix)
+      } else if (drops < SPITS) this.spits.setMatrixAt(drops++, matrix)
     }
     this.show(this.bullets, straight)
     this.show(this.flames, burning)
     this.show(this.spits, drops)
+    this.show(this.rounds, rounds)
   }
 
   private show(mesh: THREE.InstancedMesh, count: number) {
