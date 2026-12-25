@@ -92,7 +92,7 @@ _Avoid_: Shooter, sniper, soldier
 ### Between levels
 
 **Campaign**:
-The two hundred levels in order, each one unlocked by winning the one before.
+The two hundred levels in order, each one unlocked by winning the one before at the same difficulty.
 _Avoid_: Story, world
 
 **Setting**:

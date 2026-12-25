@@ -9,9 +9,7 @@ import { coinsFor, type Outcome, starsFor } from './rewards.ts'
 const KEY = 'last-ones-rolling.progress'
 
 export interface Progress {
-  // Levels won, from the first one, whatever the difficulty.
-  won: number
-  // Stars by level, 0 for those not won at that difficulty.
+  // Each difficulty has its own progress: the stars of the levels won, from the first one.
   stars: Record<DifficultyId, number[]>
   difficulty: DifficultyId
   coins: number
@@ -23,7 +21,7 @@ export interface Progress {
 
 const NO_STARS: Progress['stars'] = { easy: [], medium: [], hard: [], inferno: [] }
 
-const FRESH: Progress = { won: 0, stars: NO_STARS, difficulty: 'easy', coins: 0, upgrades: NO_UPGRADES, wardrobe: [], worn: null }
+const FRESH: Progress = { stars: NO_STARS, difficulty: 'easy', coins: 0, upgrades: NO_UPGRADES, wardrobe: [], worn: null }
 
 const whole = (value: unknown, most: number) => {
   const number = Math.floor(Number(value))
@@ -42,7 +40,10 @@ const parseStars = (stored: unknown): Progress['stars'] => {
   const stars = { ...NO_STARS }
   for (const id of DIFFICULTY_IDS) {
     const list = lists[id]
-    if (Array.isArray(list)) stars[id] = list.slice(0, LEVEL_COUNT).map((count: unknown) => whole(count, 3))
+    if (!Array.isArray(list)) continue
+    const counts = list.slice(0, LEVEL_COUNT).map((count: unknown) => whole(count, 3))
+    const gap = counts.indexOf(0)
+    stars[id] = gap < 0 ? counts : counts.slice(0, gap)
   }
   return stars
 }
@@ -54,10 +55,8 @@ export const parseProgress = (text: string | null): Progress => {
     const upgrades = { ...NO_UPGRADES }
     for (const id of UPGRADE_IDS) upgrades[id] = whole(stored.upgrades?.[id], UPGRADE_STEPS)
     const wardrobe = parseWardrobe(stored.wardrobe)
-    const stars = parseStars(stored.stars)
     return {
-      won: Math.max(whole(stored.won, LEVEL_COUNT), ...Object.values(stars).map((list) => list.length)),
-      stars,
+      stars: parseStars(stored.stars),
       difficulty: DIFFICULTY_IDS.includes(stored.difficulty) ? stored.difficulty : 'easy',
       coins: whole(stored.coins, 1e9),
       upgrades,
@@ -87,8 +86,15 @@ useProgress.subscribe((progress) => {
   }
 })
 
-export const nextLevel = ({ won }: Pick<Progress, 'won'>) => Math.min(LEVEL_COUNT, won + 1)
-export const isUnlocked = ({ won }: Pick<Progress, 'won'>, id: number) => id <= won + 1
+type Reached = Pick<Progress, 'stars' | 'difficulty'>
+
+const wonAt = ({ stars, difficulty }: Reached) => stars[difficulty].length
+
+export const nextLevel = (progress: Reached) => Math.min(LEVEL_COUNT, wonAt(progress) + 1)
+export const isUnlocked = (progress: Reached, id: number) => id <= wonAt(progress) + 1
+
+// Whatever the difficulty: a level pays in full only once.
+const wonAnywhere = ({ stars }: Pick<Progress, 'stars'>, id: number) => Object.values(stars).some((list) => list.length >= id)
 
 export const chooseDifficulty = (difficulty: DifficultyId) => useProgress.setState({ difficulty })
 
@@ -99,8 +105,8 @@ export interface Reward {
 
 export const recordOutcome = (level: Level, outcome: Outcome): Reward => {
   const progress = useProgress.getState()
-  const { won, difficulty } = progress
-  const coins = progress.coins + coinsFor(level.id, outcome, level.id <= won, progress.upgrades, difficulty)
+  const { difficulty } = progress
+  const coins = progress.coins + coinsFor(level.id, outcome, wonAnywhere(progress, level.id), progress.upgrades, difficulty)
   const stars = starsFor(level, outcome)
   const reward = { stars, coins: coins - progress.coins }
   // A level opened with a development link may skip the ones before it: it then leaves no trace.
@@ -108,12 +114,9 @@ export const recordOutcome = (level: Level, outcome: Outcome): Reward => {
     useProgress.setState({ coins })
     return reward
   }
-  const list = Array.from(
-    { length: Math.max(progress.stars[difficulty].length, level.id) },
-    (_, place) => progress.stars[difficulty][place] ?? 0,
-  )
-  list[level.id - 1] = Math.max(stars, list[level.id - 1]!)
-  useProgress.setState({ won: Math.max(won, level.id), stars: { ...progress.stars, [difficulty]: list }, coins })
+  const list = [...progress.stars[difficulty]]
+  list[level.id - 1] = Math.max(stars, list[level.id - 1] ?? 0)
+  useProgress.setState({ stars: { ...progress.stars, [difficulty]: list }, coins })
   return reward
 }
 

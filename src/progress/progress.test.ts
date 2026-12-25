@@ -9,6 +9,7 @@ import {
   chooseDifficulty,
   eraseProgress,
   isUnlocked,
+  nextLevel,
   parseProgress,
   recordOutcome,
   useProgress,
@@ -33,13 +34,24 @@ it('keeps the best stars', () => {
   expect(useProgress.getState().stars.easy).toEqual([3])
 })
 
-it('keeps the stars of each difficulty apart, and unlocks levels for all of them', () => {
+it('keeps a separate progress for each difficulty', () => {
   recordOutcome(levelAt(1), win)
-  chooseDifficulty('hard')
-  recordOutcome(levelAt(2), { ...win, survivors: 1 })
-  expect(useProgress.getState()).toMatchObject({ won: 2, stars: { easy: [3], hard: [0, 1], inferno: [] } })
+  recordOutcome(levelAt(2), win)
+  chooseDifficulty('medium')
+  expect(nextLevel(useProgress.getState())).toBe(1)
+  expect(isUnlocked(useProgress.getState(), 2)).toBe(false)
+  recordOutcome(levelAt(1), { ...win, survivors: 1 })
+  expect(useProgress.getState().stars).toEqual({ easy: [3, 3], medium: [1], hard: [], inferno: [] })
+  chooseDifficulty('easy')
+  expect(nextLevel(useProgress.getState())).toBe(3)
+})
+
+it('shares coins, upgrades and outfits between difficulties', () => {
+  useProgress.setState({ coins: 10_090 })
+  buyUpgrade('damage')
+  buyOutfit(FIRST_OUTFIT)
   chooseDifficulty('inferno')
-  expect(isUnlocked(useProgress.getState(), 3)).toBe(true)
+  expect(useProgress.getState()).toMatchObject({ coins: 0, upgrades: { damage: 1 }, wardrobe: [FIRST_OUTFIT], worn: 0 })
 })
 
 it('pays a harder win more, but in full only once', () => {
@@ -53,7 +65,6 @@ it('pays a harder win more, but in full only once', () => {
 
 it('reads a save made before there were difficulties', () => {
   expect(parseProgress(JSON.stringify({ stars: [3, 2], coins: 7 }))).toMatchObject({
-    won: 2,
     coins: 7,
     difficulty: 'easy',
     stars: { easy: [3, 2], hard: [] },
@@ -79,7 +90,7 @@ it('sells upgrades only to those who can pay', () => {
   expect(useProgress.getState()).toMatchObject({ coins: 10, upgrades: { damage: 1 } })
 })
 
-it('prices all the upgrades at about what the campaign pays', () => {
+it('prices all the upgrades at about what the first hundred levels pay', () => {
   const income = Array.from({ length: 100 }, (_, index) => payout(index + 1)).reduce((sum, coins) => sum + coins, 0)
   const cost = 4 * Array.from({ length: UPGRADE_STEPS }, (_, owned) => upgradePrice(owned)).reduce((sum, price) => sum + price, 0)
   expect(cost / income).toBeGreaterThan(0.85)
@@ -112,9 +123,8 @@ it('drops unknown and repeated outfits from a save', () => {
 })
 
 it('starts afresh from an unreadable save, and repairs a damaged one', () => {
-  expect(parseProgress('{oops').won).toBe(0)
+  expect(parseProgress('{oops').stars.easy).toEqual([])
   expect(parseProgress(JSON.stringify({ stars: [9, null], coins: -5, upgrades: { damage: 99 } }))).toEqual({
-    won: 2,
     stars: { easy: [3, 1], medium: [], hard: [], inferno: [] },
     difficulty: 'easy',
     coins: 0,

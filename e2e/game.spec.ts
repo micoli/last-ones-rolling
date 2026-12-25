@@ -51,6 +51,18 @@ test('opens only the levels reached', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Niveau 4, verrouillé' })).toBeDisabled()
 })
 
+test('keeps a separate progress for each difficulty', async ({ page }) => {
+  await withProgress(page, { stars: { easy: [3, 2, 1], medium: [1] }, coins: 0, upgrades: NONE })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 4')
+  await page.getByRole('button', { name: 'Moyen' }).click()
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 2')
+  await page.getByRole('button', { name: 'Niveaux' }).click()
+  await expect(page.getByRole('button', { name: 'Niveau 3, verrouillé' })).toBeDisabled()
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Jouer/ })).toContainText('Niveau 2')
+})
+
 test('buys an upgrade and remembers it', async ({ page }) => {
   await withProgress(page, { stars: [], coins: 100, upgrades: NONE })
   await page.goto('/')
