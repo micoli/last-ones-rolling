@@ -122,3 +122,21 @@ test('starts without a network once visited', async ({ page, context }) => {
   await page.getByRole('button', { name: /Jouer/ }).click()
   await expect(page.locator('.badge')).toBeVisible()
 })
+
+test('joins the leaderboard from the settings', async ({ page }) => {
+  // The players of the real leaderboard must not meet this one.
+  await page.routeWebSocket(/.*/, () => {})
+  await withProgress(page, { stars: { easy: [3, 2] }, coins: 0, upgrades: NONE })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Classement' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Réglages' }).click()
+  await page.getByRole('group', { name: 'Classement' }).getByRole('button', { name: 'Oui' }).click()
+  await page.getByLabel('Pseudo').fill('Ada')
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await page.getByRole('button', { name: 'Classement' }).click()
+  await expect(page.getByRole('listitem')).toContainText(['Ada'])
+  await expect(page.getByRole('listitem')).toContainText(['5'])
+  await page.reload()
+  await page.getByRole('button', { name: 'Classement' }).click()
+  await expect(page.getByRole('listitem')).toHaveCount(1)
+})

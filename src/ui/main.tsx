@@ -6,6 +6,7 @@ import './styles.css'
 import { createRoot } from 'react-dom/client'
 import { initAudio } from '../audio/player.ts'
 import { LanguageProvider } from '../i18n/LanguageProvider.tsx'
+import { watchLeaderboard } from '../leaderboard/sync.ts'
 import { watchInstall } from '../pwa/install.ts'
 import { watchVersions } from '../pwa/update.ts'
 import { App } from './App.tsx'
@@ -14,6 +15,7 @@ import { playLevel } from './navigation.ts'
 initAudio()
 watchInstall()
 watchVersions()
+watchLeaderboard()
 
 if (import.meta.env.DEV) {
   const query = new URLSearchParams(location.search)

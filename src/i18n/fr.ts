@@ -131,6 +131,12 @@ export const fr = {
   sound: 'Sons',
   vibration: 'Vibrations',
   language: 'Langue',
+  leaderboard: 'Classement',
+  playerName: 'Pseudo',
+  leaderboardRule:
+    'Ton pseudo et tes étoiles sont envoyés aux autres joueurs, qui en gardent une copie même si tu quittes le classement. La connexion est directe : ils peuvent voir ton adresse IP.',
+  leaderboardEmpty: 'Personne pour l’instant. Gagne un niveau pour ouvrir le classement.',
+  nameMissing: 'Choisis un pseudo dans les réglages pour rejoindre le classement.',
   on: 'Oui',
   off: 'Non',
   erase: 'Effacer ma progression',

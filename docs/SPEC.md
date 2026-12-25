@@ -4,7 +4,7 @@ The vocabulary is in [GLOSSARY.md](../GLOSSARY.md). The numbers live in `src/con
 
 ## Scope
 
-A solo lane shooter in the browser, inspired by the "gates and crates" genre. No server, account, purchase, advertising, audience measurement or waiting time. Nothing is taken from another game but the mechanics: names, texts, characters and visuals are our own.
+A solo lane shooter in the browser, inspired by the "gates and crates" genre. No server of our own, account, purchase, advertising, audience measurement or waiting time. Nothing is taken from another game but the mechanics: names, texts, characters and visuals are our own.
 
 ## Playing a level
 
@@ -105,6 +105,13 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 - Three models of soldiers, sold in the workshop: infantry (10,000 coins), paratrooper (15,000), special forces (20,000). Each is customised by gender and by the colours of the skin, the jacket, the trousers and the helmet.
 - Trying on is free. Each outfit bought costs the full price of its model, cannot be altered or sold afterwards, and joins the wardrobe, where changing is free. The same outfit is never sold twice.
 - The whole squad wears the same one. Outfits never change the rules, and no colour comes close to the green of the zombies.
+
+### Leaderboard
+
+- Off until the player turns it on in the settings and chooses a nickname of at most 16 characters. Until then nothing is sent, and the network code is not run.
+- One ranking for each difficulty: total of stars, then levels won. A player without a star is not ranked.
+- No server holds it. Each device keeps the 100 best players of each difficulty, plus its own player, and exchanges them with every player it meets. See [ADR 0004](adr/0004-every-player-keeps-the-leaderboard.md).
+- Leaving stops the exchanges; the copies held by other players stay. It can still be read offline.
 
 ## Levels
 
