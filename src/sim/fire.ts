@@ -1,5 +1,5 @@
 import { BLOAT, BOSSES, BULLET_SPEED, CRATE_SIZE, MAX_SHOOTERS, STEP, WEAPONS, ZOMBIES } from '../content/rules.ts'
-import { killAround } from './formation.ts'
+import { killAround, toll } from './formation.ts'
 import { laneStart, laneWidth } from './route.ts'
 import type { Bullet, Crate, Gate, World, Zombie } from './world.ts'
 
@@ -8,7 +8,7 @@ const STRIDE = BULLET_SPEED * STEP
 export const explodeBloater = (world: World, x: number, z: number) => {
   world.events.push({ type: 'blast', x, z, radius: BLOAT.radius })
   hurtAround(world, x, z, BLOAT.radius, BLOAT.damage)
-  killAround(world, x, z, BLOAT.radius, ZOMBIES.bloater.kills)
+  killAround(world, x, z, BLOAT.radius, toll(world, ZOMBIES.bloater.kills))
 }
 
 export const hurtZombie = (world: World, zombie: Zombie, damage: number) => {

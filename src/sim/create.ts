@@ -1,3 +1,4 @@
+import { DIFFICULTIES, type DifficultyId, harden } from '../content/difficulty.ts'
 import { BOSS_DISTANCE, STEP, SURVIVOR_SPACING, ZOMBIES } from '../content/rules.ts'
 import type { HordeItem, Level } from '../content/types.ts'
 import { type Bonus, NO_BONUS } from '../content/upgrades.ts'
@@ -59,10 +60,12 @@ const populate = (world: World, from: number) => {
   world.rows.sort((a, b) => a.at - b.at)
 }
 
-export const createWorld = (level: Level, bonus: Bonus = NO_BONUS, seed = level.id, from = 0): World => {
+export const createWorld = (plan: Level, bonus: Bonus = NO_BONUS, seed = plan.id, from = 0, difficulty: DifficultyId = 'easy'): World => {
+  const level = harden(plan, difficulty)
   const world: World = {
     level,
     bonus,
+    force: DIFFICULTIES[difficulty].force,
     random: { seed: seed * 7919 },
     nextId: 1,
     time: 0,

@@ -7,7 +7,7 @@ import { Stars } from './Stars.tsx'
 
 export const LevelPlate = ({ id }: { id: number }) => {
   const { t } = useI18n()
-  const stars = useProgress((progress) => progress.stars[id - 1])
+  const stars = useProgress((progress) => progress.stars[progress.difficulty][id - 1])
   const unlocked = useProgress((progress) => isUnlocked(progress, id))
   const current = useProgress((progress) => nextLevel(progress) === id)
   const name = fill(unlocked ? t.level : t.locked, { id })
@@ -22,7 +22,7 @@ export const LevelPlate = ({ id }: { id: number }) => {
     >
       {id % 10 === 0 && <Icon name="skull" />}
       <b>{id}</b>
-      {stars !== undefined && <Stars count={stars} />}
+      {stars ? <Stars count={stars} /> : null}
     </button>
   )
 }

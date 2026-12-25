@@ -1,4 +1,5 @@
 import { MAX_SURVIVORS, STEP, SURVIVOR_SPACING } from '../content/rules.ts'
+import { random } from './random.ts'
 import { type Corridor, corridorAt } from './route.ts'
 import type { World } from './world.ts'
 
@@ -56,6 +57,13 @@ export const killSurvivor = (world: World, index: number) => {
   world.events.push({ type: 'survivorKilled', x: survivor.x, z: world.z + survivor.dz })
   const last = survivors.pop()!
   if (index < survivors.length) survivors[index] = last
+}
+
+// What a blow takes at this difficulty. Fractions become a chance; at the base difficulty nothing is drawn.
+export const toll = (world: World, kills: number) => {
+  if (world.force === 1) return kills
+  const exact = kills * world.force
+  return Math.floor(exact) + (random(world.random) < exact % 1 ? 1 : 0)
 }
 
 export const nearestSurvivor = (world: World, x: number, z: number, reach: number) => {

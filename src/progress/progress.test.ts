@@ -6,6 +6,7 @@ import { coinsFor, payout, starsFor } from './rewards.ts'
 import {
   buyOutfit,
   buyUpgrade,
+  chooseDifficulty,
   eraseProgress,
   isUnlocked,
   parseProgress,
@@ -29,7 +30,34 @@ it('unlocks a level by winning the one before', () => {
 it('keeps the best stars', () => {
   recordOutcome(levelAt(1), win)
   recordOutcome(levelAt(1), { ...win, survivors: 1 })
-  expect(useProgress.getState().stars).toEqual([3])
+  expect(useProgress.getState().stars.easy).toEqual([3])
+})
+
+it('keeps the stars of each difficulty apart, and unlocks levels for all of them', () => {
+  recordOutcome(levelAt(1), win)
+  chooseDifficulty('hard')
+  recordOutcome(levelAt(2), { ...win, survivors: 1 })
+  expect(useProgress.getState()).toMatchObject({ won: 2, stars: { easy: [3], hard: [0, 1], inferno: [] } })
+  chooseDifficulty('inferno')
+  expect(isUnlocked(useProgress.getState(), 3)).toBe(true)
+})
+
+it('pays a harder win more, but in full only once', () => {
+  expect(coinsFor(10, win, false, NO_UPGRADES, 'inferno')).toBe(240)
+  const lost = { won: false, survivors: 0, share: 0.5, overflow: 0 }
+  expect(coinsFor(10, lost, false, NO_UPGRADES, 'inferno')).toBe(coinsFor(10, lost, false, NO_UPGRADES))
+  recordOutcome(levelAt(1), win)
+  chooseDifficulty('medium')
+  expect(recordOutcome(levelAt(1), win).coins).toBe(Math.round(payout(1) * 0.25 * 1.5))
+})
+
+it('reads a save made before there were difficulties', () => {
+  expect(parseProgress(JSON.stringify({ stars: [3, 2], coins: 7 }))).toMatchObject({
+    won: 2,
+    coins: 7,
+    difficulty: 'easy',
+    stars: { easy: [3, 2], hard: [] },
+  })
 })
 
 it('gives stars by survivors, and none for a loss', () => {
@@ -84,9 +112,11 @@ it('drops unknown and repeated outfits from a save', () => {
 })
 
 it('starts afresh from an unreadable save, and repairs a damaged one', () => {
-  expect(parseProgress('{oops').stars).toEqual([])
+  expect(parseProgress('{oops').won).toBe(0)
   expect(parseProgress(JSON.stringify({ stars: [9, null], coins: -5, upgrades: { damage: 99 } }))).toEqual({
-    stars: [3, 1],
+    won: 2,
+    stars: { easy: [3, 1], medium: [], hard: [], inferno: [] },
+    difficulty: 'easy',
     coins: 0,
     upgrades: { ...NO_UPGRADES, damage: UPGRADE_STEPS },
     wardrobe: [],

@@ -1,3 +1,4 @@
+import type { DifficultyId } from '../content/difficulty.ts'
 import type { Level } from '../content/types.ts'
 import { type Bonus, NO_BONUS } from '../content/upgrades.ts'
 import { createWorld } from '../sim/create.ts'
@@ -15,8 +16,8 @@ export interface Result {
 
 const MAX_SECONDS = 240
 
-const run = (level: Level, player: Player, bonus: Bonus): Result => {
-  const world = createWorld(level, bonus)
+const run = (level: Level, player: Player, bonus: Bonus, difficulty?: DifficultyId): Result => {
+  const world = createWorld(level, bonus, level.id, 0, difficulty)
   while (world.status === 'running' && world.time < MAX_SECONDS) step(world, player.steer(world))
   return {
     won: world.status === 'won',
@@ -26,7 +27,8 @@ const run = (level: Level, player: Player, bonus: Bonus): Result => {
   }
 }
 
-export const play = (level: Level, profile: Profile, seed = 1, bonus: Bonus = NO_BONUS) => run(level, createPlayer(profile, seed), bonus)
+export const play = (level: Level, profile: Profile, seed = 1, bonus: Bonus = NO_BONUS, difficulty?: DifficultyId) =>
+  run(level, createPlayer(profile, seed), bonus, difficulty)
 
 // Someone who never touches the wheel, from each lane and from the middle of the road.
 export const idleWins = (level: Level) => {

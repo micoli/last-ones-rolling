@@ -1,3 +1,4 @@
+import type { DifficultyId } from '../content/difficulty.ts'
 import type { ColorId, GenderId, ModelId, PartId } from '../content/outfits.ts'
 import type { SettingId } from '../content/settings.ts'
 import type { BossId, HintId, WeaponId } from '../content/types.ts'
@@ -43,6 +44,8 @@ const upgrades: Record<UpgradeId, { name: string; effect: string }> = {
   rate: { name: 'Mécanique', effect: '+{value} % de cadence' },
   coins: { name: 'Récupération', effect: '+{value} % de pièces' },
 }
+
+const difficulties: Record<DifficultyId, string> = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', inferno: 'Inferno' }
 
 const models: Record<ModelId, string> = { infantry: 'Fantassin', paratrooper: 'Parachutiste', commando: 'Forces spéciales' }
 
@@ -109,6 +112,7 @@ export const fr = {
   outfitOwned: 'Cette tenue est déjà dans ta garde-robe.',
   model: 'Modèle',
   gender: 'Genre',
+  difficulty: 'Difficulté',
   sound: 'Sons',
   vibration: 'Vibrations',
   language: 'Langue',
@@ -127,6 +131,7 @@ export const fr = {
   bosses,
   hints,
   upgrades,
+  difficulties,
   models,
   genders,
   parts,

@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { DIFFICULTY_IDS, type DifficultyId } from '../content/difficulty.ts'
 import { isOutfit, MODEL_PRICES, type Outfit, sameOutfit } from '../content/outfits.ts'
 import { LEVEL_COUNT } from '../content/rules.ts'
 import type { Level } from '../content/types.ts'
@@ -8,8 +9,11 @@ import { coinsFor, type Outcome, starsFor } from './rewards.ts'
 const KEY = 'last-ones-rolling.progress'
 
 export interface Progress {
-  // Stars of the levels won, from the first one.
-  stars: number[]
+  // Levels won, from the first one, whatever the difficulty.
+  won: number
+  // Stars by level, 0 for those not won at that difficulty.
+  stars: Record<DifficultyId, number[]>
+  difficulty: DifficultyId
   coins: number
   upgrades: Upgrades
   wardrobe: Outfit[]
@@ -17,7 +21,9 @@ export interface Progress {
   worn: number | null
 }
 
-const FRESH: Progress = { stars: [], coins: 0, upgrades: NO_UPGRADES, wardrobe: [], worn: null }
+const NO_STARS: Progress['stars'] = { easy: [], medium: [], hard: [], inferno: [] }
+
+const FRESH: Progress = { won: 0, stars: NO_STARS, difficulty: 'easy', coins: 0, upgrades: NO_UPGRADES, wardrobe: [], worn: null }
 
 const whole = (value: unknown, most: number) => {
   const number = Math.floor(Number(value))
@@ -30,15 +36,29 @@ const parseWardrobe = (stored: unknown): Outfit[] => {
   return outfits.filter((outfit, place) => outfits.findIndex((other) => sameOutfit(other, outfit)) === place)
 }
 
+// Before there were difficulties, a save held a single list: those levels were won at the easiest.
+const parseStars = (stored: unknown): Progress['stars'] => {
+  const lists: Record<string, unknown> = Array.isArray(stored) ? { easy: stored.map((stars) => whole(stars, 3) || 1) } : Object(stored)
+  const stars = { ...NO_STARS }
+  for (const id of DIFFICULTY_IDS) {
+    const list = lists[id]
+    if (Array.isArray(list)) stars[id] = list.slice(0, LEVEL_COUNT).map((count: unknown) => whole(count, 3))
+  }
+  return stars
+}
+
 export const parseProgress = (text: string | null): Progress => {
   try {
     const stored = JSON.parse(text ?? 'null')
-    if (!stored || !Array.isArray(stored.stars)) return FRESH
+    if (!stored?.stars) return FRESH
     const upgrades = { ...NO_UPGRADES }
     for (const id of UPGRADE_IDS) upgrades[id] = whole(stored.upgrades?.[id], UPGRADE_STEPS)
     const wardrobe = parseWardrobe(stored.wardrobe)
+    const stars = parseStars(stored.stars)
     return {
-      stars: stored.stars.slice(0, LEVEL_COUNT).map((stars: unknown) => Math.max(1, whole(stars, 3))),
+      won: Math.max(whole(stored.won, LEVEL_COUNT), ...Object.values(stars).map((list) => list.length)),
+      stars,
+      difficulty: DIFFICULTY_IDS.includes(stored.difficulty) ? stored.difficulty : 'easy',
       coins: whole(stored.coins, 1e9),
       upgrades,
       wardrobe,
@@ -67,8 +87,10 @@ useProgress.subscribe((progress) => {
   }
 })
 
-export const nextLevel = ({ stars }: Pick<Progress, 'stars'>) => Math.min(LEVEL_COUNT, stars.length + 1)
-export const isUnlocked = (progress: Pick<Progress, 'stars'>, id: number) => id <= progress.stars.length + 1
+export const nextLevel = ({ won }: Pick<Progress, 'won'>) => Math.min(LEVEL_COUNT, won + 1)
+export const isUnlocked = ({ won }: Pick<Progress, 'won'>, id: number) => id <= won + 1
+
+export const chooseDifficulty = (difficulty: DifficultyId) => useProgress.setState({ difficulty })
 
 export interface Reward {
   stars: number
@@ -77,14 +99,22 @@ export interface Reward {
 
 export const recordOutcome = (level: Level, outcome: Outcome): Reward => {
   const progress = useProgress.getState()
-  const before = progress.stars[level.id - 1]
-  const coins = coinsFor(level.id, outcome, before !== undefined, progress.upgrades)
+  const { won, difficulty } = progress
+  const coins = progress.coins + coinsFor(level.id, outcome, level.id <= won, progress.upgrades, difficulty)
   const stars = starsFor(level, outcome)
-  const next = [...progress.stars]
+  const reward = { stars, coins: coins - progress.coins }
   // A level opened with a development link may skip the ones before it: it then leaves no trace.
-  if (outcome.won && level.id <= next.length + 1) next[level.id - 1] = Math.max(stars, before ?? 0)
-  useProgress.setState({ stars: next, coins: progress.coins + coins })
-  return { stars, coins }
+  if (!outcome.won || !isUnlocked(progress, level.id)) {
+    useProgress.setState({ coins })
+    return reward
+  }
+  const list = Array.from(
+    { length: Math.max(progress.stars[difficulty].length, level.id) },
+    (_, place) => progress.stars[difficulty][place] ?? 0,
+  )
+  list[level.id - 1] = Math.max(stars, list[level.id - 1]!)
+  useProgress.setState({ won: Math.max(won, level.id), stars: { ...progress.stars, [difficulty]: list }, coins })
+  return reward
 }
 
 export const buyUpgrade = (id: UpgradeId) => {

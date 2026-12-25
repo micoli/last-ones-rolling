@@ -113,6 +113,8 @@ export type SimEvent =
 export interface World {
   level: Level
   bonus: Bonus
+  // Multiplies what zombies kill.
+  force: number
   random: Random
   nextId: number
   time: number

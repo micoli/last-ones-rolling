@@ -52,6 +52,7 @@ export const Theatre = () => {
       stage,
       level: chosen,
       bonus: bonusOf(progress.upgrades),
+      difficulty: playing ? progress.difficulty : 'easy',
       surface: surface.current!,
       badge: badge.current!,
       demo: !playing,

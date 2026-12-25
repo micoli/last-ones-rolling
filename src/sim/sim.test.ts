@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { play } from '../bots/play.ts'
 import { STEADY } from '../bots/profile.ts'
+import { DIFFICULTIES, type DifficultyId, harden } from '../content/difficulty.ts'
 import { MAX_SURVIVORS } from '../content/rules.ts'
 import type { Level } from '../content/types.ts'
 import { createWorld } from './create.ts'
@@ -146,6 +147,36 @@ describe('bosses', () => {
     expect(seen.some((event) => event.type === 'bossStruck')).toBe(true)
     expect(seen.some((event) => event.type === 'bossKilled')).toBe(true)
     expect(world.status).toBe('won')
+  })
+})
+
+describe('difficulties', () => {
+  const horde = (count: number, at = 20): Level['items'][number] => ({ type: 'horde', at, kind: 'walker', count, tough: 2 })
+
+  it('leaves the easiest untouched', () => {
+    const plan = level({ items: [horde(20)] })
+    expect(harden(plan, 'easy')).toBe(plan)
+  })
+
+  it('adds zombies, up to what a phone can draw, and turns the others into hit points', () => {
+    const { force } = DIFFICULTIES.inferno
+    const total = (plan: Level) => plan.items.reduce((sum, item) => sum + (item.type === 'horde' ? item.count * item.tough : 0), 0)
+    const count = (plan: Level) => plan.items.reduce((sum, item) => sum + (item.type === 'horde' ? item.count : 0), 0)
+    const small = level({ items: [horde(20)] })
+    expect(count(harden(small, 'inferno'))).toBe(Math.round(20 * force))
+    const crowded = level({ items: [horde(120), horde(120, 25)] })
+    expect(count(harden(crowded, 'inferno'))).toBeLessThanOrEqual(301)
+    for (const plan of [small, crowded]) expect(total(harden(plan, 'inferno')) / total(plan)).toBeCloseTo(force * force)
+  })
+
+  it('makes zombies deadlier', () => {
+    const plan = level({ start: 60, items: [horde(30)] })
+    const survivorsAt = (difficulty: DifficultyId) => {
+      const world = createWorld(plan, { survivors: 0, damage: 0, rate: 1 }, 1, 0, difficulty)
+      run(world)
+      return world.survivors.length
+    }
+    expect(survivorsAt('inferno')).toBeLessThan(survivorsAt('easy') - 8)
   })
 })
 

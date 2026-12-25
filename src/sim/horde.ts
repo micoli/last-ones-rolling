@@ -1,6 +1,6 @@
 import { RUN_SPEED, SPIT, STEP, SURVIVOR_RADIUS, WAKE_DISTANCE, ZOMBIES } from '../content/rules.ts'
 import { explodeBloater } from './fire.ts'
-import { killAround, killSurvivor, nearestSurvivor } from './formation.ts'
+import { killAround, killSurvivor, nearestSurvivor, toll } from './formation.ts'
 import { corridorAt } from './route.ts'
 import type { World, Zombie } from './world.ts'
 
@@ -36,7 +36,7 @@ const bite = (world: World, zombie: Zombie) => {
   world.events.push({ type: 'zombieKilled', x, z, kind })
   if (kind === 'bloater') return explodeBloater(world, x, z)
   killSurvivor(world, touched)
-  killAround(world, x, z, reach + 0.9, kills - 1)
+  killAround(world, x, z, reach + 0.9, toll(world, kills) - 1)
 }
 
 export const moveHorde = (world: World) => {
@@ -59,7 +59,7 @@ export const flySpits = (world: World) => {
     drop.z -= SPIT.speed * STEP
     drop.x += drop.slope * SPIT.speed * STEP
     const touched = nearestSurvivor(world, drop.x, drop.z, SPIT.radius)
-    if (touched >= 0) killSurvivor(world, touched)
+    if (touched >= 0) killAround(world, drop.x, drop.z, SPIT.radius + 0.6, toll(world, 1))
     else if (drop.z > world.z - 8) world.spits[kept++] = drop
   }
   world.spits.length = kept
