@@ -1,8 +1,19 @@
 import { beforeEach, expect, it } from 'vitest'
 import { levelAt } from '../content/levels.ts'
+import { FIRST_OUTFIT } from '../content/outfits.ts'
 import { NO_UPGRADES, UPGRADE_STEPS, upgradePrice } from '../content/upgrades.ts'
 import { coinsFor, payout, starsFor } from './rewards.ts'
-import { buyUpgrade, eraseProgress, isUnlocked, parseProgress, recordOutcome, useProgress } from './store.ts'
+import {
+  buyOutfit,
+  buyUpgrade,
+  eraseProgress,
+  isUnlocked,
+  parseProgress,
+  recordOutcome,
+  useProgress,
+  wearOutfit,
+  wornOutfit,
+} from './store.ts'
 
 const win = { won: true, survivors: 500, share: 1, overflow: 0 }
 
@@ -47,11 +58,38 @@ it('prices all the upgrades at about what the campaign pays', () => {
   expect(cost / income).toBeLessThan(1.15)
 })
 
+it('charges the full price for each outfit, and never sells the same one twice', () => {
+  expect(buyOutfit(FIRST_OUTFIT)).toBe(false)
+  useProgress.setState({ coins: 45_000 })
+  expect(buyOutfit(FIRST_OUTFIT)).toBe(true)
+  expect(buyOutfit(FIRST_OUTFIT)).toBe(false)
+  expect(buyOutfit({ ...FIRST_OUTFIT, top: 'navy' })).toBe(true)
+  expect(buyOutfit({ ...FIRST_OUTFIT, model: 'commando' })).toBe(true)
+  expect(useProgress.getState().coins).toBe(5_000)
+})
+
+it('wears what was just bought, and changes for nothing', () => {
+  useProgress.setState({ coins: 10_000 })
+  buyOutfit(FIRST_OUTFIT)
+  expect(wornOutfit(useProgress.getState())).toEqual(FIRST_OUTFIT)
+  wearOutfit(null)
+  expect(wornOutfit(useProgress.getState())).toBeNull()
+  wearOutfit(0)
+  expect(useProgress.getState()).toMatchObject({ coins: 0, worn: 0 })
+})
+
+it('drops unknown and repeated outfits from a save', () => {
+  const wardrobe = [{ ...FIRST_OUTFIT, top: 'plaid' }, FIRST_OUTFIT, FIRST_OUTFIT, null]
+  expect(parseProgress(JSON.stringify({ stars: [], wardrobe, worn: 3 }))).toMatchObject({ wardrobe: [FIRST_OUTFIT], worn: null })
+})
+
 it('starts afresh from an unreadable save, and repairs a damaged one', () => {
   expect(parseProgress('{oops').stars).toEqual([])
   expect(parseProgress(JSON.stringify({ stars: [9, null], coins: -5, upgrades: { damage: 99 } }))).toEqual({
     stars: [3, 1],
     coins: 0,
     upgrades: { ...NO_UPGRADES, damage: UPGRADE_STEPS },
+    wardrobe: [],
+    worn: null,
   })
 })

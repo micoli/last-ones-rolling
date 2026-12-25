@@ -36,6 +36,10 @@ _Avoid_: Soldier, unit, hero
 What every survivor of the squad fires, the same for all. It lasts until the squad picks up another one or the level ends.
 _Avoid_: Gun, power-up
 
+**Vehicle**:
+A temporary ride for the squad that takes damage in place of the survivors and crushes zombies, until it breaks.
+_Avoid_: Car, tank, mount
+
 ### What stands on the route
 
 **Gate**:
@@ -43,8 +47,16 @@ A panel across a lane that adds, removes, multiplies or divides survivors when t
 _Avoid_: Portal, door, bonus
 
 **Crate**:
-An obstacle with hit points that holds a weapon. It yields the weapon once destroyed, and costs survivors if the squad runs into it intact.
+An obstacle with hit points that holds a weapon or a vehicle. It yields what it holds once destroyed, and costs survivors if the squad runs into it intact.
 _Avoid_: Box, barrel, chest
+
+**Trap**:
+A visible and indestructible danger lying on the route, which kills only the survivors who step on it.
+_Avoid_: Hazard, obstacle
+
+**Roadblock**:
+An obstacle with hit points across the whole route. The level is lost if the squad reaches it while it still stands.
+_Avoid_: Barrier, barricade, wall
 
 **Horde**:
 A group of zombies placed together on the route.
@@ -73,10 +85,14 @@ A zombie that attacks from a distance.
 A zombie that explodes when it dies, hurting everything around it, zombies included.
 _Avoid_: Exploder, bomber
 
+**Gunner**:
+An armed zombie that stops, shows its line of fire on the ground, then fires a burst along it.
+_Avoid_: Shooter, sniper, soldier
+
 ### Between levels
 
 **Campaign**:
-The hundred levels in order, each one unlocked by winning the one before.
+The two hundred levels in order, each one unlocked by winning the one before.
 _Avoid_: Story, world
 
 **Setting**:
@@ -84,13 +100,29 @@ The look shared by twenty consecutive levels, with no effect on the rules.
 _Avoid_: Biome, world, theme
 
 **Star**:
-A mark from one to three given to a won level for the share of survivors brought home. It unlocks nothing.
+A mark from one to three given to a won level for the share of survivors brought home, kept separately for each difficulty. It unlocks nothing.
 _Avoid_: Score, medal
 
 **Coin**:
-What levels pay and upgrades cost.
+What levels pay, and what upgrades and outfits cost.
 _Avoid_: Gold, money, gem
 
 **Upgrade**:
 A permanent improvement bought with coins. No level ever requires one.
 _Avoid_: Perk, talent, skill
+
+**Difficulty**:
+How hard the zombies of a level are, chosen by the player before it starts: Easy, Medium, Hard or Inferno. The route stays the same.
+_Avoid_: Mode, rank
+
+**Model**:
+A kind of character the squad can look like, with its own silhouette and price.
+_Avoid_: Skin, class
+
+**Outfit**:
+A model with its chosen colours and gender, bought as a whole and never altered afterwards. It has no effect on the rules.
+_Avoid_: Skin, costume, uniform
+
+**Wardrobe**:
+All the outfits the player owns, any of which can be worn at no cost.
+_Avoid_: Inventory, collection

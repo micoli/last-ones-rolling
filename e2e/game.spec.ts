@@ -62,6 +62,24 @@ test('buys an upgrade and remembers it', async ({ page }) => {
   await expect(page.getByText('+1 au départ')).toBeVisible()
 })
 
+test('tries an outfit for free, buys it after a confirmation, and keeps it', async ({ page }) => {
+  await withProgress(page, { stars: [], coins: 10_500, upgrades: NONE })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Atelier' }).click()
+  await page.getByRole('button', { name: 'Tenues' }).click()
+  await page.getByRole('button', { name: /Forces spéciales/ }).click()
+  await expect(page.getByRole('button', { name: 'Il manque 9500 pièces' })).toBeDisabled()
+  await page.getByRole('button', { name: /Fantassin/ }).click()
+  await page.getByRole('group', { name: 'Casque' }).getByRole('button', { name: 'Azur' }).click()
+  await page.getByRole('button', { name: 'Acheter pour 10000 pièces' }).click()
+  await page.getByRole('button', { name: 'Toucher encore pour payer 10000 pièces' }).click()
+  await expect(page.getByLabel('500 pièces')).toBeVisible()
+  await page.reload()
+  await page.getByRole('button', { name: 'Atelier' }).click()
+  await page.getByRole('button', { name: 'Tenues' }).click()
+  await expect(page.getByLabel('Garde-robe').getByRole('button', { name: 'Fantassin' })).toHaveAttribute('aria-pressed', 'true')
+})
+
 test('speaks English on demand', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Réglages' }).click()

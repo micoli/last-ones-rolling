@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { COLORS, type Outfit } from '../content/outfits.ts'
 import { MAX_SURVIVORS } from '../content/rules.ts'
 import type { BossId, WeaponId, ZombieId } from '../content/types.ts'
 import type { SimEvent, World } from '../sim/world.ts'
@@ -8,6 +9,7 @@ import { Effects } from './effects.ts'
 import { Gates } from './gates.ts'
 import { Labels } from './labels.ts'
 import { BOSS_GEOMETRIES } from './models/bosses.ts'
+import { soldierGeometry } from './models/soldier.ts'
 import { survivorGeometry } from './models/survivor.ts'
 import { ZOMBIE_GEOMETRIES } from './models/zombies.ts'
 import { Past } from './past.ts'
@@ -23,6 +25,8 @@ const SHADED = 36
 const ZOMBIE_IDS = Object.keys(ZOMBIE_GEOMETRIES) as ZombieId[]
 const GOO: Record<ZombieId, string> = { walker: '#7ccf4a', runner: '#a5e04a', brute: '#4fae52', bloater: '#d8e83a', spitter: '#b07ae0' }
 const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloater: 6, spitter: 9 }
+
+const WORK_CHUNKS: [string, string] = ['#ff7a1a', '#ffd21f']
 
 const spot = new THREE.Vector3()
 
@@ -46,7 +50,9 @@ export class Stage {
   private scenery: Scenery | null = null
   private boss: { kind: BossId; crowd: Crowd } | null = null
   private bossFlash = 0
-  private worn: WeaponId = 'pistol'
+  private held: WeaponId = 'pistol'
+  private outfit: Outfit | null = null
+  private chunks = WORK_CHUNKS
   private shake = 0
   private width = 1
   private height = 1
@@ -91,9 +97,19 @@ export class Stage {
     }
     this.cameraX = world.x
     this.healths.clear()
-    this.wear(world.weapon)
+    this.arm(world.weapon)
     this.warm()
     this.sync(world, 0, false, 1)
+  }
+
+  dress(outfit: Outfit | null) {
+    if (outfit === this.outfit) return
+    this.outfit = outfit
+    this.chunks = outfit ? [COLORS[outfit.top], COLORS[outfit.helmet]] : WORK_CHUNKS
+    const old = [...this.shapes.values()]
+    this.shapes.clear()
+    this.squad.wear(this.survivorShape(this.held))
+    for (const shape of old) shape.dispose()
   }
 
   // To call before each step of the simulation.
@@ -117,7 +133,7 @@ export class Stage {
   react(events: SimEvent[]) {
     for (const event of events) {
       if (event.type === 'zombieKilled') this.effects.burst(event.x, 0.7, event.z, GOO[event.kind], event.kind === 'brute' ? 16 : 6)
-      if (event.type === 'survivorKilled') this.effects.burst(event.x, 0.7, event.z, Math.random() < 0.6 ? '#ff7a1a' : '#ffd21f', 5)
+      if (event.type === 'survivorKilled') this.effects.burst(event.x, 0.7, event.z, this.chunks[Math.random() < 0.6 ? 0 : 1], 5)
       if (event.type === 'blast') this.effects.flash(event.x, event.z, event.radius, '#ffb52e')
       if (event.type === 'crateBroken') this.effects.burst(event.x, 0.9, event.z, '#b9793c', 18, 4, 0.24)
       if (event.type === 'gateCharged') this.gates.beat(event.id)
@@ -136,7 +152,7 @@ export class Stage {
     this.past.look(world, share)
     if (moving) clock.value += seconds
     if (moving) this.quality.measure(seconds * 1000)
-    this.wear(world.weapon)
+    this.arm(world.weapon)
     this.drawSquad(world)
     this.drawHordes(world, seconds)
     this.drawBoss(world, seconds)
@@ -208,14 +224,14 @@ export class Stage {
   private survivorShape(weapon: WeaponId) {
     const known = this.shapes.get(weapon)
     if (known) return known
-    const shape = survivorGeometry(weapon)
+    const shape = this.outfit ? soldierGeometry(weapon, this.outfit) : survivorGeometry(weapon)
     this.shapes.set(weapon, shape)
     return shape
   }
 
-  private wear(weapon: WeaponId) {
-    if (weapon === this.worn) return
-    this.worn = weapon
+  private arm(weapon: WeaponId) {
+    if (weapon === this.held) return
+    this.held = weapon
     this.squad.wear(this.survivorShape(weapon))
   }
 

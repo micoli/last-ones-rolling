@@ -496,6 +496,131 @@ button:disabled {
   font-weight: 800;
 }
 
+.choice small {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.choice small .coin {
+  width: 12px;
+  height: 12px;
+  margin-top: -3px;
+  box-shadow: inset 0 0 0 2px #d99a00;
+}
+
+.shelves {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 18px 16px 0;
+}
+
+.wardrobe {
+  display: grid;
+  gap: 14px;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 18px 16px 24px;
+}
+
+.wardrobe h2 {
+  margin-top: 6px;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.wardrobe p {
+  color: var(--dust);
+}
+
+/* Stays in sight while the colours below change. */
+.fitting {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  width: 100%;
+  height: 210px;
+  border-radius: 14px;
+  background: linear-gradient(#5b616d, var(--slab));
+}
+
+.outfits {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 3px;
+}
+
+.outfit {
+  display: grid;
+  gap: 7px;
+  flex: none;
+  width: 104px;
+  padding: 9px 8px 7px;
+  border-radius: 12px;
+  background: var(--slab);
+  font-size: 14px;
+  line-height: 1.15;
+}
+
+.outfit[aria-pressed="true"] {
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+
+.stripes {
+  display: grid;
+  height: 42px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 0;
+  border: 0;
+}
+
+.swatches legend {
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.swatches button {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.25);
+}
+
+.swatches [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 3px var(--asphalt),
+    0 0 0 6px var(--yellow);
+}
+
+.buy-outfit {
+  position: sticky;
+  bottom: 12px;
+  min-height: 52px;
+  padding: 4px 14px 0;
+  border-radius: 12px;
+  background: var(--vest);
+  color: #241204;
+  font-weight: 900;
+}
+
+.buy-outfit:disabled {
+  background: var(--kerb);
+  color: var(--dust);
+}
+
+.buy-outfit[data-armed="true"] {
+  background: var(--yellow);
+}
+
 .erase {
   min-height: 48px;
   margin-top: 14px;

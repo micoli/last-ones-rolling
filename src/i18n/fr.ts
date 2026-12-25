@@ -1,3 +1,4 @@
+import type { ColorId, GenderId, ModelId, PartId } from '../content/outfits.ts'
 import type { SettingId } from '../content/settings.ts'
 import type { BossId, HintId, WeaponId } from '../content/types.ts'
 import type { UpgradeId } from '../content/upgrades.ts'
@@ -43,6 +44,32 @@ const upgrades: Record<UpgradeId, { name: string; effect: string }> = {
   coins: { name: 'Récupération', effect: '+{value} % de pièces' },
 }
 
+const models: Record<ModelId, string> = { infantry: 'Fantassin', paratrooper: 'Parachutiste', commando: 'Forces spéciales' }
+
+const genders: Record<GenderId, string> = { woman: 'Femme', man: 'Homme' }
+
+const parts: Record<PartId, string> = { skin: 'Peau', top: 'Haut du treillis', trousers: 'Bas du treillis', helmet: 'Casque' }
+
+const colors: Record<ColorId, string> = {
+  porcelain: 'Porcelaine',
+  peach: 'Pêche',
+  honey: 'Miel',
+  bronze: 'Bronze',
+  chestnut: 'Châtaigne',
+  ebony: 'Ébène',
+  sand: 'Sable',
+  khaki: 'Kaki',
+  drab: 'Olive',
+  slate: 'Ardoise',
+  navy: 'Bleu marine',
+  azure: 'Azur',
+  black: 'Noir',
+  grey: 'Gris',
+  white: 'Blanc',
+  rust: 'Rouille',
+  burgundy: 'Bordeaux',
+}
+
 export const fr = {
   title: 'Last Ones Rolling',
   play: 'Jouer',
@@ -72,6 +99,16 @@ export const fr = {
   buy: 'Acheter pour {price} pièces',
   full: 'Complet',
   tooDear: 'Il manque {count} pièces',
+  buyConfirm: 'Toucher encore pour payer {price} pièces',
+  upgradeShelf: 'Améliorations',
+  outfitShelf: 'Tenues',
+  wardrobe: 'Garde-robe',
+  workClothes: 'Tenue de chantier',
+  newOutfit: 'Nouvelle tenue',
+  outfitRule: 'L’essayage est gratuit. Chaque tenue se paie au prix de son modèle, et une tenue achetée ne se modifie plus.',
+  outfitOwned: 'Cette tenue est déjà dans ta garde-robe.',
+  model: 'Modèle',
+  gender: 'Genre',
   sound: 'Sons',
   vibration: 'Vibrations',
   language: 'Langue',
@@ -90,6 +127,10 @@ export const fr = {
   bosses,
   hints,
   upgrades,
+  models,
+  genders,
+  parts,
+  colors,
 }
 
 export type Messages = typeof fr
