@@ -7,7 +7,8 @@ const start = async (dsn: string) => {
     environment: import.meta.env.MODE,
     dataCollection: { userInfo: false, cookies: false, httpHeaders: false, urlQueryParams: false, httpBodies: [] },
   })
+  return Sentry
 }
 
 // Without an address to report to, nothing is even loaded.
-if (dsn) void start(dsn)
+export const sentry = dsn ? start(dsn) : null

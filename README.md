@@ -46,7 +46,7 @@ In development, `http://localhost:4191/?level=42&at=120` starts level 42 at 120 
 
 A level edited by hand must hold `"locked": true`, or the next `npm run levels` overwrites it.
 
-Every push to `main` is tested, then published on GitHub Pages. Errors are reported to Sentry only when the repository variable `VITE_SENTRY_DSN` is set.
+Every push to `main` is tested, then published on GitHub Pages. Errors, and the number of levels started and won, are reported to Sentry only when the repository variable `VITE_SENTRY_DSN` is set.
 
 ## Code
 
