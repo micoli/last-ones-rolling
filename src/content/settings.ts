@@ -1,4 +1,4 @@
-export const SETTING_IDS = ['suburb', 'industry', 'bridge', 'tunnel', 'snow'] as const
+export const SETTING_IDS = ['suburb', 'industry', 'bridge', 'tunnel', 'snow', 'desert', 'harbour', 'jungle', 'base', 'ruins'] as const
 export type SettingId = (typeof SETTING_IDS)[number]
 
 export const LEVELS_PER_SETTING = 20

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { COLORS, type Outfit } from '../content/outfits.ts'
-import { MAX_SURVIVORS } from '../content/rules.ts'
+import { MAX_SURVIVORS, ROUTE_WIDTH, TRUCK } from '../content/rules.ts'
 import type { BossId, WeaponId, ZombieId } from '../content/types.ts'
 import type { SimEvent, World } from '../sim/world.ts'
 import { Aims } from './aims.ts'
@@ -12,9 +12,11 @@ import { Labels } from './labels.ts'
 import { BOSS_GEOMETRIES } from './models/bosses.ts'
 import { soldierGeometry } from './models/soldier.ts'
 import { survivorGeometry } from './models/survivor.ts'
+import { truckGeometry } from './models/vehicles.ts'
 import { ZOMBIE_GEOMETRIES } from './models/zombies.ts'
 import { Past } from './past.ts'
 import { Quality } from './quality.ts'
+import { Roadblocks } from './roadblocks.ts'
 import { Scenery } from './scenery.ts'
 import { Shots } from './shots.ts'
 import { Traps } from './traps.ts'
@@ -37,6 +39,9 @@ const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloate
 
 const WORK_CHUNKS: [string, string] = ['#ff7a1a', '#ffd21f']
 
+// Where the survivors stand in the back of the truck.
+const BED = { height: 0.85, back: 0.6, scale: 0.85 }
+
 const spot = new THREE.Vector3()
 
 export class Stage {
@@ -58,6 +63,8 @@ export class Stage {
   private readonly warnings = new Warnings()
   private readonly traps = new Traps()
   private readonly aims = new Aims()
+  private readonly roadblocks = new Roadblocks(this.labels)
+  private readonly truck = new THREE.Mesh(truckGeometry(), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }))
   private scenery: Scenery | null = null
   private boss: { kind: BossId; crowd: Crowd } | null = null
   private bossFlash = 0
@@ -83,7 +90,8 @@ export class Stage {
     this.scene.add(this.sun, this.sun.target, this.sky, this.squad.mesh)
     for (const crowd of this.hordes.values()) this.scene.add(crowd.mesh)
     this.scene.add(this.gates.group, this.crates.group, this.effects.group, this.shots.group, this.warnings.group, this.labels.mesh)
-    this.scene.add(this.traps.group, this.aims.mesh)
+    this.scene.add(this.traps.group, this.aims.mesh, this.roadblocks.mesh, this.truck)
+    this.truck.castShadow = true
   }
 
   open(world: World) {
@@ -151,6 +159,10 @@ export class Stage {
       if (event.type === 'gateCharged') this.gates.beat(event.id)
       if (event.type === 'spat') this.effects.burst(event.x, 1.2, event.z, '#a8ff2e', 3, 1.5, 0.1)
       if (event.type === 'roundFired') this.effects.burst(event.x, 0.9, event.z - 0.6, '#ffe36b', 2, 1.5, 0.09)
+      if (event.type === 'vehicleHit') this.shake = Math.max(this.shake, 0.18)
+      if (event.type === 'vehicleBroken') this.wreck(this.past.squadX, this.past.squadZ)
+      if (event.type === 'roadblockBroken') this.demolish(event.z, 0.35)
+      if (event.type === 'crashed') this.demolish(this.past.squadZ + 2, 0.9)
       if (event.type === 'bossStruck') this.strike(event.blow.x, event.blow.z, event.blow.radius)
       if (event.type === 'bossKilled') this.fell(event.x, event.z)
     }
@@ -172,6 +184,8 @@ export class Stage {
     this.labels.begin()
     this.gates.sync(world, seconds)
     this.crates.sync(world, clock.value)
+    this.roadblocks.sync(world)
+    this.drawTruck(world)
     this.labels.end()
     this.shots.sync(world, this.past)
     this.warnings.sync(world, this.past.squadZ)
@@ -256,9 +270,18 @@ export class Stage {
     for (const survivor of world.survivors) {
       const x = this.past.x(survivor.id, survivor.x)
       const z = this.past.z(survivor.id, world.z + survivor.dz)
-      this.squad.add(x, 0, -z, 1, 0, survivor.id * 1.7, halted ? 0.001 : 12)
+      if (world.vehicle) this.squad.add(x, BED.height, BED.back - z, BED.scale, 0, survivor.id * 1.7, 0.001)
+      else this.squad.add(x, 0, -z, 1, 0, survivor.id * 1.7, halted ? 0.001 : 12)
     }
     this.squad.end()
+  }
+
+  private drawTruck(world: World) {
+    this.truck.visible = world.vehicle !== null
+    if (!world.vehicle) return
+    const { squadX, squadZ } = this.past
+    this.truck.position.set(squadX, Math.sin(clock.value * 22) * 0.015, -squadZ)
+    this.labels.write(String(Math.ceil(world.vehicle.hp)), squadX, 0.72, TRUCK.depth + 0.12 - squadZ, 1.5)
   }
 
   private drawHordes(world: World, seconds: number) {
@@ -309,6 +332,18 @@ export class Stage {
     this.shake = 0.5
     this.effects.flash(x, z, radius || 2.5, '#ff5a36')
     for (let step = 0; step < 5; step++) this.effects.burst(x + (Math.random() - 0.5) * 2, 0.2, z + step * 1.5 - 2, '#8d949e', 4, 4, 0.2)
+  }
+
+  private wreck(x: number, z: number) {
+    this.shake = 0.5
+    for (const color of ['#5d6a4a', '#23272e', '#c9ced6']) this.effects.burst(x, 0.8, z, color, 12, 5, 0.28)
+    this.effects.flash(x, z, 2.4, '#ffb52e')
+  }
+
+  private demolish(z: number, shake: number) {
+    this.shake = shake
+    for (let x = -ROUTE_WIDTH / 2 + 0.5; x < ROUTE_WIDTH / 2; x += 1)
+      this.effects.burst(x, 0.9, z, x % 2 > 0.4 ? '#e8352b' : '#d9dce0', 7, 4, 0.26)
   }
 
   private fell(x: number, z: number) {

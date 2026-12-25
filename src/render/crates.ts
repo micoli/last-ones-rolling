@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { CRATE_SIZE } from '../content/rules.ts'
-import type { WeaponId } from '../content/types.ts'
+import type { Load } from '../content/types.ts'
 import type { World } from '../sim/world.ts'
 import type { Labels } from './labels.ts'
+import { truckGeometry } from './models/vehicles.ts'
 import { WEAPON_PARTS } from './models/weapons.ts'
 import { assemble, box, ring } from './shapes.ts'
 
@@ -29,16 +30,16 @@ const crateGeometry = () =>
 
 interface View {
   group: THREE.Group
-  weapon: THREE.Mesh
+  load: THREE.Mesh
   crate: THREE.Mesh | null
 }
 
-// Crates with their weapon turning on top, and weapons left on the road.
+// Crates with what they hold turning on top, and what they left on the road.
 export class Crates {
   readonly group = new THREE.Group()
   private readonly box = crateGeometry()
   private readonly halo = assemble([ring(0.75, 0.05, { at: [0, 0, 0], color: '#ffe45c', turn: [Math.PI / 2, 0, 0] })])
-  private readonly weapons = new Map<WeaponId, THREE.BufferGeometry>()
+  private readonly loads = new Map<Load, THREE.BufferGeometry>()
   private readonly views = new Map<number, View>()
   private readonly labels: Labels
 
@@ -54,7 +55,7 @@ export class Crates {
     for (const crate of world.crates) {
       if (crate.hp <= 0 || crate.z > world.z + SIGHT) continue
       seen.add(crate.id)
-      const view = this.viewOf(crate.id, crate.weapon, true)
+      const view = this.viewOf(crate.id, crate.holds, true)
       view.group.position.set(crate.x, 0, -crate.z)
       this.labels.write(String(Math.ceil(crate.hp)), crate.x, 0.72, HALF + 0.06 - crate.z, 1.9)
       view.crate!.scale.setScalar(0.92 + 0.08 * (crate.hp / crate.full))
@@ -62,7 +63,7 @@ export class Crates {
     }
     for (const pickup of world.pickups) {
       seen.add(pickup.id)
-      const view = this.viewOf(pickup.id, pickup.weapon, false)
+      const view = this.viewOf(pickup.id, pickup.holds, false)
       view.group.position.set(pickup.x, 0, -pickup.z)
       this.spin(view, time, 0.9)
     }
@@ -74,26 +75,26 @@ export class Crates {
   }
 
   private spin(view: View, time: number, height: number) {
-    view.weapon.position.y = height + Math.sin(time * 3) * 0.08
-    view.weapon.rotation.y = time * 1.8
+    view.load.position.y = height + Math.sin(time * 3) * 0.08
+    view.load.rotation.y = time * 1.8
   }
 
-  private viewOf(id: number, weapon: WeaponId, closed: boolean) {
+  private viewOf(id: number, holds: Load, closed: boolean) {
     const known = this.views.get(id)
     if (known) return known
-    const view = this.build(weapon, closed)
+    const view = this.build(holds, closed)
     this.views.set(id, view)
     return view
   }
 
-  private build(weapon: WeaponId, closed: boolean) {
+  private build(holds: Load, closed: boolean) {
     const group = new THREE.Group()
-    const mesh = new THREE.Mesh(this.weaponGeometry(weapon), MATERIAL)
+    const mesh = new THREE.Mesh(this.loadGeometry(holds), MATERIAL)
     mesh.scale.setScalar(2)
     const halo = new THREE.Mesh(this.halo, GLOW)
     halo.position.y = closed ? 1.5 : 0.15
     group.add(mesh, halo)
-    const view: View = { group, weapon: mesh, crate: null }
+    const view: View = { group, load: mesh, crate: null }
     if (closed) {
       view.crate = new THREE.Mesh(this.box, MATERIAL)
       view.crate.castShadow = true
@@ -103,11 +104,11 @@ export class Crates {
     return view
   }
 
-  private weaponGeometry(weapon: WeaponId) {
-    const known = this.weapons.get(weapon)
+  private loadGeometry(holds: Load) {
+    const known = this.loads.get(holds)
     if (known) return known
-    const geometry = assemble(WEAPON_PARTS[weapon]())
-    this.weapons.set(weapon, geometry)
+    const geometry = holds === 'truck' ? truckGeometry().scale(0.2, 0.2, 0.2) : assemble(WEAPON_PARTS[holds]())
+    this.loads.set(holds, geometry)
     return geometry
   }
 

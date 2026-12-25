@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { play } from '../bots/play.ts'
 import { STEADY } from '../bots/profile.ts'
 import { DIFFICULTIES, type DifficultyId, harden } from '../content/difficulty.ts'
-import { MAX_SURVIVORS } from '../content/rules.ts'
-import type { Level } from '../content/types.ts'
+import { BOSSES, MAX_SURVIVORS, MINE, TRUCK } from '../content/rules.ts'
+import type { BossId, Level } from '../content/types.ts'
 import { createWorld } from './create.ts'
 import { outcome } from './pass.ts'
 import { laneCentre } from './route.ts'
@@ -194,6 +194,93 @@ describe('traps', () => {
   })
 })
 
+describe('roadblocks', () => {
+  it('ends the level when the squad runs into it, whatever its size', () => {
+    const world = createWorld(level({ start: 150, items: [{ type: 'roadblock', at: 30, hp: 1e6 }] }))
+    const seen = run(world)
+    expect(world.status).toBe('lost')
+    expect(world.survivors.length).toBe(150)
+    expect(seen.some((event) => event.type === 'crashed')).toBe(true)
+  })
+
+  it('lets the squad through once destroyed', () => {
+    const world = createWorld(level({ start: 20, items: [{ type: 'roadblock', at: 30, hp: 40 }] }))
+    run(world)
+    expect(world.status).toBe('won')
+    expect(world.survivors).toHaveLength(20)
+  })
+
+  it('holds back the zombies that stand behind it', () => {
+    const items: Level['items'] = [
+      { type: 'roadblock', at: 40, hp: 1e6 },
+      { type: 'horde', at: 50, kind: 'runner', count: 5, tough: 1 },
+    ]
+    const world = createWorld(level({ items }))
+    const seen = run(world)
+    expect(seen.some((event) => event.type === 'survivorKilled')).toBe(false)
+  })
+})
+
+describe('vehicles', () => {
+  const aboard = (changes: Partial<Level>) => {
+    const world = createWorld(level(changes), { survivors: 0, damage: 0, rate: 1 })
+    world.vehicle = { hp: TRUCK.hp }
+    return world
+  }
+
+  it('comes out of a crate', () => {
+    const world = createWorld(level({ start: 20, items: [{ type: 'crate', at: 30, lane: 0, vehicle: 'truck', hp: 20 }] }))
+    run(world, LEFT)
+    expect(world.vehicle).toEqual({ hp: TRUCK.hp })
+    expect(world.weapon).toBe('pistol')
+  })
+
+  it('takes the blows in place of the survivors', () => {
+    const world = aboard({
+      start: 30,
+      items: [
+        { type: 'horde', at: 20, kind: 'walker', count: 6, tough: 1 },
+        { type: 'trap', at: 40, x: 0, kind: 'spikes' },
+        { type: 'trap', at: 48, x: 0, kind: 'mine' },
+      ],
+    })
+    run(world)
+    expect(world.survivors).toHaveLength(30)
+    expect(world.vehicle!.hp).toBeLessThanOrEqual(TRUCK.hp - TRUCK.spikes - MINE.kills)
+  })
+
+  it('breaks without hurting anyone, and the squad goes on', () => {
+    const world = aboard({ start: 30, items: [{ type: 'trap', at: 20, x: 0, kind: 'spikes' }] })
+    world.vehicle!.hp = 1
+    const seen = run(world)
+    expect(seen.filter((event) => event.type === 'vehicleBroken')).toHaveLength(1)
+    expect(world.vehicle).toBeNull()
+    expect(world.survivors).toHaveLength(30)
+  })
+
+  it('still applies gates to the survivors', () => {
+    const world = aboard({
+      start: 30,
+      items: [{ type: 'gates', charge: { damage: 1e6, limit: 1 }, at: 20, gates: [{ lane: 0, op: 'sub', value: 10 }] }],
+    })
+    run(world, LEFT)
+    expect(world.survivors).toHaveLength(20)
+  })
+
+  it('does not go through a roadblock', () => {
+    const world = aboard({ items: [{ type: 'roadblock', at: 30, hp: 100 }] })
+    run(world)
+    expect(world.status).toBe('lost')
+  })
+
+  it('stays behind when a boss waits', () => {
+    const world = aboard({ start: 80, boss: { kind: 'towman', hp: 100, pace: 2.5, share: 0.2, reinforced: false } })
+    run(world, 0, 11)
+    expect(world.z).toBe(60)
+    expect(world.vehicle).toBeNull()
+  })
+})
+
 describe('dividers', () => {
   it('keeps the squad in its lane, even a large one', () => {
     const world = createWorld(level({ start: 150, items: [{ type: 'divider', at: 10, to: 50, lane: 0 }] }))
@@ -205,7 +292,7 @@ describe('dividers', () => {
 })
 
 describe('bosses', () => {
-  const kinds = ['towman', 'boilerman', 'anchor', 'mole', 'snowplough'] as const
+  const kinds = Object.keys(BOSSES) as BossId[]
 
   it.each(kinds)('%s stops the squad, strikes, and falls', (kind) => {
     const world = createWorld(level({ start: 80, boss: { kind, hp: 1200, pace: 2.5, share: 0.2, reinforced: false } }))

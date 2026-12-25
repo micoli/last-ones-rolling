@@ -1,4 +1,4 @@
-import type { GateSpec, HintId, Level, WeaponId, ZombieId } from '../../src/content/types.ts'
+import type { BossId, GateSpec, HintId, Level, WeaponId, ZombieId } from '../../src/content/types.ts'
 import { between, pick, type Random, random } from '../../src/sim/random.ts'
 import { applied, Builder, strengthOf } from './builder.ts'
 
@@ -12,7 +12,21 @@ const DEBUTS: [ZombieId, number][] = [
 ]
 const FIRST_TRAPS = 81
 // Each of these levels shows its novelty from the start.
-const LESSONS: Partial<Record<number, HintId>> = { 81: 'trap', 82: 'gunner' }
+const LESSONS: Partial<Record<number, HintId>> = { 81: 'trap', 82: 'gunner', 101: 'vehicle', 102: 'roadblock' }
+const SECOND_CAMPAIGN = 101
+// Seconds between two attacks, then seconds of fire to bring it down.
+const BOSS_RUNS: Partial<Record<number, [BossId, number, number]>> = {
+  110: ['driller', 3.2, 16],
+  120: ['crane', 3, 16],
+  130: ['logger', 3.6, 17],
+  140: ['sergeant', 3, 17],
+  150: ['wrecker', 2.9, 17],
+  160: ['driller', 3.1, 18],
+  170: ['crane', 2.7, 19],
+  180: ['logger', 3.3, 19],
+  190: ['sergeant', 2.6, 20],
+  200: ['wrecker', 2.7, 21],
+}
 const ARMOURY: [WeaponId, number][] = [
   ['smg', 1],
   ['shotgun', 6],
@@ -58,7 +72,7 @@ const addHorde = (builder: Builder, luck: Random, level: number, weight: number,
   const known = DEBUTS.filter(([, debut]) => debut <= level).map(([kind]) => kind)
   // A newcomer shows up often in the ten levels that introduce it.
   const latest = known.at(-1)!
-  const kind = imposed ?? (chance(luck, 0.35) ? latest : pick(luck, known))
+  const kind = imposed ?? (chance(luck, level > 100 ? 0.15 : 0.35) ? latest : pick(luck, known))
   const count = crowd(builder, luck)
   if (kind === 'walker') builder.horde('walker', count, 1.15 * weight)
   if (kind === 'runner') builder.horde('runner', count * 0.7, 0.85 * weight)
@@ -132,14 +146,16 @@ const addTraps = (builder: Builder, luck: Random, back: number) => {
 
 export const generate = (id: number, seed: number, threat: number): Level => {
   const luck: Random = { seed: id * 1000 + seed }
-  const progress = (id - 1) / 99
+  const progress = Math.min(1, (id - 1) / 99)
+  const boss = BOSS_RUNS[id]
+  const second = id >= SECOND_CAMPAIGN
   const lanes = id >= 25 && chance(luck, 0.4) ? 3 : 2
   const start = 4 + Math.floor(random(luck) * 4 + progress * 4)
   const hint = LESSONS[id]
   const builder = new Builder({ id, lanes, start, threat, ...(hint && { hint }) })
   const length = 175 + 215 * progress
   const goal = 35 + 125 * progress
-  const beats = Math.max(3, Math.round((length - 40) / 50))
+  const beats = Math.max(3, Math.round((length - 40) / 50) - (second ? 1 : 0) - (boss ? 3 : 0))
   for (let beat = 0; beat < beats; beat++) {
     const growth = Math.max(1.15, (goal / builder.count) ** (1 / (beats - beat)))
     const armed = beat > 0 || id > 12
@@ -148,13 +164,21 @@ export const generate = (id: number, seed: number, threat: number): Level => {
       addChoice(builder, luck, growth)
       if (armed && chance(luck, 0.5)) {
         builder.walk(19)
-        addArmoury(builder, luck, id)
+        if (second && chance(luck, 0.35)) builder.crate('truck', Math.floor(random(luck) * lanes), 1.3)
+        else addArmoury(builder, luck, id)
       }
     }
+    if (hint === 'vehicle' && beat === 0) builder.walk(19).crate('truck', 0, 1.1)
     builder.walk(25)
     addHorde(builder, luck, id, 0.85 + (0.3 * beat) / beats, hint === 'gunner' && beat === 0 ? hint : undefined)
     builder.walk(22)
+    if (second && ((hint === 'roadblock' && beat === 0) || chance(luck, 0.32))) {
+      builder.walk(12).roadblock().walk(16)
+      continue
+    }
     if (id >= FIRST_TRAPS && ((hint === 'trap' && beat === 0) || chance(luck, 0.55))) addTraps(builder, luck, 11)
   }
-  return builder.walk(4).finish()
+  if (!boss) return builder.walk(4).finish()
+  const [kind, pace, seconds] = boss
+  return builder.walk(8).finish({ kind, pace, seconds, reinforced: id > 150 })
 }

@@ -41,6 +41,7 @@ const populate = (world: World, from: number) => {
     if (item.type === 'divider' || item.at < from) continue
     if (item.type === 'horde') spawnHorde(world, item)
     if (item.type === 'trap') world.traps.push({ id: world.nextId++, kind: item.kind, x: item.x, z: item.at })
+    if (item.type === 'roadblock') world.roadblocks.push({ id: world.nextId++, z: item.at, hp: item.hp, full: item.hp })
     if (item.type === 'crate') {
       world.crates.push({
         id: world.nextId++,
@@ -48,7 +49,7 @@ const populate = (world: World, from: number) => {
         z: item.at,
         hp: item.hp,
         full: item.hp,
-        weapon: item.weapon,
+        holds: item.vehicle ?? item.weapon!,
       })
     }
     if (item.type === 'gates') {
@@ -88,6 +89,9 @@ export const createWorld = (plan: Level, bonus: Bonus = NO_BONUS, seed = plan.id
     pickups: [],
     spits: [],
     traps: [],
+    roadblocks: [],
+    vehicle: null,
+    crashed: false,
     blows: [],
     boss: null,
     events: [],

@@ -94,4 +94,68 @@ export const BOSS_GEOMETRIES: Record<BossId, () => ReturnType<typeof assemble>> 
       box(1.05, 0.22, 0.95, { at: [0, 3.2, 0.14], color: '#d9571c' }),
       tube(0.14, 0.16, 0.25, { at: [0.75, 2.6, -0.1], color: '#ff9d00' }, 6),
     ]),
+  driller: () =>
+    assemble([
+      ...giant({ skin: '#a8a25a', cloth: '#c98a3a', trousers: '#4a3a2c' }),
+      tube(0.5, 0.62, 0.3, { at: [0, 3.38, 0.12], color: '#e8e2d0' }, 9),
+      tube(0.72, 0.72, 0.05, { at: [0, 3.25, 0.16], color: '#e8e2d0' }, 9),
+      box(0.5, 0.5, 0.9, { at: [1.38, 1.15, 0.55], color: '#c2321f', ...RIGHT }),
+      tube(0.34, 0.02, 1.7, { at: [1.38, 1.15, 1.8], color: '#b9c0c9', turn: [-Math.PI / 2, 0, 0], ...RIGHT }, 7),
+      ring(0.27, 0.06, { at: [1.38, 1.15, 1.35], color: '#6d7582', ...RIGHT }),
+      ring(0.17, 0.05, { at: [1.38, 1.15, 1.85], color: '#6d7582', ...RIGHT }),
+      tube(0.35, 0.35, 1.3, { at: [-0.45, 1.9, -0.85], color: '#23272e' }, 8),
+      tube(0.35, 0.35, 1.3, { at: [0.45, 1.9, -0.85], color: '#23272e' }, 8),
+    ]),
+  crane: () =>
+    assemble([
+      ...giant({ skin: '#7fb0a6', cloth: '#e2a12b', trousers: '#2f3a4a' }),
+      box(1.9, 0.16, 1.22, { at: [0, 1.7, 0], color: '#fff3b0' }),
+      ball(0.52, { at: [0, 3.2, 0.12], color: '#f4f6f8' }),
+      box(0.26, 4, 0.26, { at: [0, 3.2, -0.85], color: '#e2a12b' }),
+      box(3.8, 0.24, 0.24, { at: [0.5, 5.1, -0.85], color: '#e2a12b' }),
+      ...[-0.8, 0.4, 1.6].map((x) => box(0.1, 0.5, 0.1, { at: [x, 4.9, -0.85], color: '#b87a14', turn: [0, 0, 0.6] })),
+      tube(0.04, 0.04, 1.3, { at: [2.1, 4.4, -0.85], color: '#23272e' }, 5),
+      box(1.1, 0.8, 1.4, { at: [2.1, 3.4, -0.85], color: '#3f9d8f' }),
+    ]),
+  logger: () =>
+    assemble([
+      ...giant({ skin: '#8a9a5c', cloth: '#a3322b', trousers: '#33415c' }),
+      ...[1.25, 1.7, 2.15].map((y) => box(2, 0.1, 1.3, { at: [0, y, 0], color: '#2a1f22', taper: 1.03 })),
+      ...[-0.5, 0.5].map((x) => box(0.12, 1.5, 1.32, { at: [x, 1.7, 0], color: '#2a1f22', taper: 1.05 })),
+      box(0.85, 0.5, 0.3, { at: [0, 2.5, 0.55], color: '#6b3a1f' }),
+      box(1, 0.3, 0.9, { at: [0, 3.35, 0.12], color: '#3a4a34' }),
+      tube(0.5, 0.5, 3.6, { at: [0, 2.6, -0.95], color: '#7a5636', turn: [0, 0, Math.PI / 2] }, 9),
+      ...[-1.82, 1.82].map((x) => tube(0.4, 0.4, 0.05, { at: [x, 2.6, -0.95], color: '#d9b27a', turn: [0, 0, Math.PI / 2] }, 9)),
+      box(0.14, 2, 0.14, { at: [1.45, 1.6, 0.7], color: '#8a5a34', ...RIGHT }),
+      box(0.12, 0.6, 0.8, { at: [1.45, 2.5, 0.9], color: '#c9d0d8', ...RIGHT }),
+    ]),
+  sergeant: () =>
+    assemble([
+      ...giant({ skin: '#9aa86a', cloth: '#5f6446', trousers: '#4a4c36' }),
+      box(1.9, 0.18, 1.22, { at: [0, 1.08, 0], color: '#2b2a22' }),
+      tube(0.66, 0.6, 0.2, { at: [0, 3.36, 0.1], color: '#7a2230' }, 10),
+      box(0.3, 0.26, 0.06, { at: [0.3, 3.4, 0.66], color: '#ffc61a' }),
+      ...[-0.6, -0.4, -0.2].map((x, place) =>
+        box(0.16, 0.2, 0.05, { at: [x, 2.2, 0.68], color: ['#ffc61a', '#c2321f', '#4a90d9'][place]! }),
+      ),
+      ...[-1, 1].map((x) => box(0.6, 0.12, 0.6, { at: [x * 1.3, 2.52, 0.05], color: '#ffc61a' })),
+      tube(0.34, 0.12, 0.8, { at: [1.38, 1.4, 0.8], color: '#e8ecf0', turn: FLAT, ...RIGHT }, 9),
+    ]),
+  wrecker: () =>
+    assemble([
+      ...giant({ skin: '#8a8f86', cloth: '#7a4a3a', trousers: '#3a3438' }),
+      box(0.5, 0.5, 1.3, { at: [-1, 2.55, 0], color: '#59636f' }),
+      box(0.5, 0.5, 1.3, { at: [1, 2.55, 0], color: '#59636f' }),
+      box(1, 0.5, 0.9, { at: [0, 3.2, 0.12], color: '#59636f', taper: 0.8 }),
+      box(0.7, 0.12, 0.06, { at: [0, 3.08, 0.62], color: '#1c1e23' }),
+      ...[0, 1, 2, 3].map((link) =>
+        ring(0.13, 0.05, {
+          at: [1.45, 0.95 - link * 0.02, 0.6 + link * 0.22],
+          color: '#c9ced6',
+          turn: [link % 2 ? 0 : Math.PI / 2, 0, 0],
+          ...RIGHT,
+        }),
+      ),
+      ball(0.75, { at: [1.45, 0.85, 1.9], color: '#2f343d', ...RIGHT }),
+    ]),
 }

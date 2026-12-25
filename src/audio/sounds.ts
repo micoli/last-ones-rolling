@@ -37,6 +37,8 @@ export const SOUNDS = {
   penalty: [slide(300, 130, 0.34, 0.24, 'square')],
   crate: [noise(0.2, 0.32), slide(220, 80, 0.18, 0.4)],
   weapon: [note(440, 0.1, 0.24), note(660, 0.2, 0.24, 0.4), noise(0.05, 0.14)],
+  engine: [slide(70, 150, 0.7, 0.5, 'square'), noise(0.6, 0.18, 0.3)],
+  clang: [noise(0.05, 0.2), slide(420, 300, 0.12, 0.26, 'square')],
   warning: [slide(620, 620, 0.12, 0.16, 'square')],
   strike: [noise(0.4, 0.42), slide(100, 30, 0.5, 0.7)],
   tick: [note(660, 0.1, 0.28)],

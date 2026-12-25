@@ -10,6 +10,11 @@ const settings: Record<SettingId, string> = {
   bridge: 'Pont suspendu',
   tunnel: 'Tunnel',
   snow: 'Ville enneigée',
+  desert: 'Désert',
+  harbour: 'Port',
+  jungle: 'Jungle',
+  base: 'Base militaire',
+  ruins: 'Ville en ruine',
 }
 
 const weapons: Record<WeaponId, string> = {
@@ -27,6 +32,11 @@ const bosses: Record<BossId, string> = {
   anchor: 'L’Ancre',
   mole: 'La Taupe',
   snowplough: 'Le Chasse-neige',
+  driller: 'Le Foreur',
+  crane: 'Le Grutier',
+  logger: 'Le Bûcheron',
+  sergeant: 'L’Adjudant',
+  wrecker: 'Le Démolisseur',
 }
 
 const hints: Record<HintId, string> = {
@@ -38,6 +48,8 @@ const hints: Record<HintId, string> = {
   boss: 'Quitte les zones rouges avant l’impact !',
   trap: 'Contourne les pièges : ils tuent ceux qui marchent dessus.',
   gunner: 'Quitte la ligne rouge avant la rafale !',
+  vehicle: 'Détruis la caisse pour prendre le camion : il encaisse à la place des survivants.',
+  roadblock: 'Détruis le barrage avant de l’atteindre, ou tout s’arrête !',
 }
 
 const upgrades: Record<UpgradeId, { name: string; effect: string }> = {
@@ -91,13 +103,14 @@ export const fr = {
   quit: 'Quitter le niveau',
   won: 'Route dégagée !',
   lost: 'Plus personne…',
-  lostAt: 'Tombés à {share} % de la route',
+  crashed: 'Écrasés sur le barrage !',
+  lostAt: 'Arrêtés à {share} % de la route',
   home: '{count} survivants à l’arrivée',
   nextStar: 'Encore {count} pour l’étoile suivante',
   earned: '+{count} pièces',
   next: 'Niveau suivant',
   retry: 'Réessayer',
-  campaignOver: 'Tu as parcouru les 100 niveaux.',
+  campaignOver: 'Tu as parcouru les {count} niveaux.',
   locked: 'Niveau {id}, verrouillé',
   stars: '{count} étoiles sur 3',
   owned: 'Palier {step} sur {steps}',

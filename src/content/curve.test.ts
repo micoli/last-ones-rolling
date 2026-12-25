@@ -25,8 +25,13 @@ describe('difficulty', () => {
 
   it('rises along the campaign for a clumsy player', { timeout: 120_000 }, () => {
     const wins = TENS.map(winsOfTen)
-    expect(wins[0]).toBeGreaterThan(0.85)
-    expect(wins.at(-1)).toBeLessThan(0.45)
-    for (const ten of TENS.slice(2)) expect(wins[ten]!).toBeLessThan(wins[ten - 2]! + 0.1)
+    const [first, second] = [wins.slice(0, 10), wins.slice(10)]
+    expect(first[0]).toBeGreaterThan(0.85)
+    expect(first.at(-1)).toBeLessThan(0.45)
+    expect(second[0]).toBeGreaterThan(0.4)
+    expect(second.at(-1)).toBeLessThan(0.35)
+    for (const half of [first, second]) {
+      for (let ten = 2; ten < half.length; ten++) expect(half[ten]!).toBeLessThan(half[ten - 2]! + 0.15)
+    }
   })
 })

@@ -1,11 +1,14 @@
-import { MAX_SURVIVORS, RUN_SPEED, WEAPONS, ZOMBIES } from '../content/rules.ts'
-import type { WeaponId } from '../content/types.ts'
+import { MAX_SURVIVORS, RUN_SPEED, TRUCK, WEAPONS, ZOMBIES } from '../content/rules.ts'
+import type { Load, WeaponId } from '../content/types.ts'
 import { chargeable } from '../sim/fire.ts'
 import { outcome } from '../sim/pass.ts'
 import { dividers, laneAt } from '../sim/route.ts'
 import type { World } from '../sim/world.ts'
 
 const SIGHT = 30
+
+// Worth of a new truck, for each hit point it adds.
+const ARMOUR = 0.7
 
 const worth = (weapon: WeaponId) => {
   const { damage, rate, pellets, range, pierce, blast } = WEAPONS[weapon]
@@ -21,10 +24,19 @@ const firepower = (world: World, count: number, distance: number) => {
 
 const walled = (world: World, at: number) => dividers(world.level).some((divider) => divider.at < at && divider.to > at)
 
+const gain = (world: World, load: Load, count: number) =>
+  load === 'truck' ? (TRUCK.hp - (world.vehicle?.hp ?? 0)) * ARMOUR : (worth(load) / worth(world.weapon) - 1) * count * 0.45
+
 // What the squad would be worth after the next metres, if it held this lane.
 export const forecast = (world: World, lane: number) => {
   let count = world.survivors.length
   let score = 0
+  let shield = world.vehicle?.hp ?? 0
+  const lose = (kills: number) => {
+    const absorbed = Math.min(shield, kills)
+    shield -= absorbed
+    count -= kills - absorbed
+  }
   let spare = firepower(world, count, 20)
   const things = [
     ...world.rows.map((row) => ({ at: row.at, row, crate: null, zombie: null })),
@@ -46,17 +58,17 @@ export const forecast = (world: World, lane: number) => {
     if (crate && laneAt(world.level, crate.x) === lane) {
       const breakable = crate.hp < firepower(world, count, distance) * 0.8
       if (breakable) {
-        score += (worth(crate.weapon) / worth(world.weapon) - 1) * count * 0.45
+        score += gain(world, crate.holds, count)
         spare -= crate.hp
-      } else count -= Math.min(count, 6 + count * 0.3)
+      } else lose(shield > 0 ? TRUCK.crate : Math.min(count, 6 + count * 0.3))
     }
     if (zombie) {
       const { kills, speed } = ZOMBIES[zombie.kind]
       const same = laneAt(world.level, zombie.x) === lane
       if (same) {
         spare -= zombie.hp
-        if (spare < 0) count -= kills * 0.8
-      } else if (!walled(world, at)) count -= kills * (speed > 3 ? 0.35 : 0.2)
+        if (spare < 0) lose(kills * 0.8)
+      } else if (!walled(world, at)) lose(kills * (speed > 3 ? 0.35 : 0.2))
     }
     if (count <= 0) return score - 50 + distance
   }

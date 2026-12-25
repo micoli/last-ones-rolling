@@ -9,7 +9,7 @@ A solo lane shooter in the browser, inspired by the "gates and crates" genre. No
 ## Playing a level
 
 - The squad runs forward by itself along a finite route. The player only steers sideways: drag anywhere, or use the arrow keys. It fires straight ahead by itself.
-- The number of survivors is the only health. At zero the level is lost; it is won when the squad crosses the finish line, or when the boss falls.
+- The number of survivors is the only health. At zero the level is lost, as it is against a roadblock; it is won when the squad crosses the finish line, or when the boss falls.
 - The squad holds at most 200 survivors, and every one of them is drawn. Survivors gained beyond that become coins.
 - The route has two lanes, three in some later levels. A divider commits the squad to its lane; a large squad stretches to fit between two dividers.
 - A level lasts from 30 seconds to 90 seconds, boss included. Trying again is immediate and unlimited.
@@ -34,6 +34,23 @@ A solo lane shooter in the browser, inspired by the "gates and crates" genre. No
 | Flamethrower | Pierces, short |
 | Rocket launcher | Hits an area, slow |
 
+### Vehicles
+
+- From level 101 on, some crates hold a truck. The squad climbs in and goes on firing its weapon.
+- The truck shows its hit points. Zombies, shots, traps and crates wear it down instead of killing survivors, and it crushes what it hits. Gates still apply to the survivors.
+- At zero it breaks, and the squad goes on by foot without a loss. It stays behind when a boss waits.
+
+### Traps
+
+From level 81 on. They lie on the road, always in sight, cannot be destroyed, and always leave a third of the road free.
+
+- **Spikes** kill every survivor who steps on them.
+- A **mine** goes off once, and hurts zombies as well.
+
+### Roadblocks
+
+From level 101 on. A roadblock spans the whole route and shows its hit points: the squad destroys it before reaching it, or the level is lost, truck or not. Nothing hides it, zombies wait behind it, and a careful squad has 40% of firepower to spare.
+
 ### Zombies
 
 | Zombie | First level | Character |
@@ -43,10 +60,11 @@ A solo lane shooter in the browser, inspired by the "gates and crates" genre. No
 | Brute | 21 | Many hit points; dies killing five survivors |
 | Bloater | 31 | Explodes when it dies, among zombies or survivors |
 | Spitter | 41 | Keeps its distance and spits |
+| Gunner | 81 | Stops, shows its line of fire for a second, then fires a burst along it |
 
 ### Bosses
 
-One closes every tenth level. The squad stops in front of it. Its attacks are drawn on the ground before they land, and are dodged sideways. Five bosses close the first five tens, and return stronger in the last five.
+One closes every tenth level. The squad stops in front of it. Its attacks are drawn on the ground before they land, and are dodged sideways. In each hundred levels, five bosses close the first five tens, and return stronger in the last five.
 
 | Boss | Levels | Attacks |
 | --- | --- | --- |
@@ -55,18 +73,44 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 | The Anchor | 30, 80 | Sweeps the road, save for one gap |
 | The Mole | 40, 90 | Charges through a strip, and calls walkers |
 | The Snowplough | 50, 100 | Clears half of the road, then the other |
+| The Driller | 110, 160 | Bores where the squad stands, then where it flees |
+| The Crane Operator | 120, 170 | Drops containers on all but one side, then on that side |
+| The Logger | 130, 180 | Rolls three logs, one third of the road after the other |
+| The Sergeant | 140, 190 | Fires at the squad, and calls gunners |
+| The Wrecker | 150, 200 | Swings a ball at the middle, then along a side |
 
 ## Campaign
 
-- One hundred levels, unlocked in order, in five settings of twenty: suburban motorway, industrial zone, suspension bridge, tunnel, snowbound city. A setting never changes the rules.
+- Two hundred levels, unlocked in order, in ten settings of twenty: suburban motorway, industrial zone, suspension bridge, tunnel, snowbound city, desert, harbour, jungle, military base, ruined city. A setting never changes the rules.
 - One to three stars, according to the survivors brought home compared with the simulated player. They unlock nothing, and their thresholds do not follow the upgrades.
 - A first win pays in full, a win again a quarter, and a loss in proportion to the distance covered.
-- Four upgrades of ten steps each: starting survivors, damage, rate of fire, coins. Buying everything costs about what the whole campaign pays. No level requires any.
+- Four upgrades of ten steps each: starting survivors, damage, rate of fire, coins. Buying everything costs about what the first hundred levels pay. No level requires any at the easiest difficulty.
+
+### Difficulties
+
+| Difficulty | Hit points, numbers and kills of zombies | Coins of a win |
+| --- | --- | --- |
+| Easy | × 1 | × 1 |
+| Medium | × 1.15 | × 1.5 |
+| Hard | × 1.3 | × 2 |
+| Inferno | × 1.5 | × 3 |
+
+- Chosen on the home page or above the list of levels, and remembered. Gates, crates, traps and roadblocks stay the same.
+- Each difficulty has its own progress: levels unlocked and stars. Coins, upgrades and outfits are shared, and a level pays in full only once, whatever the difficulty.
+- Beyond 300 zombies in sight, the additional ones become hit points of the others.
+- See [ADR 0003](adr/0003-only-the-easiest-difficulty-is-won-without-upgrades.md).
+
+### Outfits
+
+- Three models of soldiers, sold in the workshop: infantry (10,000 coins), paratrooper (15,000), special forces (20,000). Each is customised by gender and by the colours of the skin, the jacket, the trousers and the helmet.
+- Trying on is free. Each outfit bought costs the full price of its model, cannot be altered or sold afterwards, and joins the wardrobe, where changing is free. The same outfit is never sold twice.
+- The whole squad wears the same one. Outfits never change the rules, and no colour comes close to the green of the zombies.
 
 ## Levels
 
 - JSON files in `src/content/levels`, checked by a `zod` schema. `npm run levels` writes them, and leaves alone the ones that hold `"locked": true`. See [ADR 0001](adr/0001-levels-are-generated-then-frozen.md).
-- Two simulated players, both without upgrades. The **steady** one reacts in 200 ms and must win every level: the tests check it. The **clumsy** one reacts in 400 ms, steers imprecisely and often picks the wrong gate: its share of wins measures the difficulty, from about 100% at the start to about 20% at the end, with a peak at each boss. From level 25 on, a squad without upgrades that never leaves its lane loses.
+- Two simulated players, both without upgrades. The **steady** one reacts in 200 ms and must win every level: the tests check it. The **clumsy** one reacts in 400 ms, steers imprecisely and often picks the wrong gate: its share of wins measures the difficulty, from about 100% at the start to about 20% at the end, with a peak at each boss. It starts again from about 60% at level 101, down to about 15% at level 200. From level 25 on, a squad without upgrades that never leaves its lane loses.
+- A third simulated player, the **explorer**, owns every upgrade and tries other gates now and then: it must win every level at each of the harder difficulties.
 - In development, `?level=42&at=120` starts a level at a distance, and `&pilot` lets the steady player play it.
 
 ## Technique

@@ -1,7 +1,7 @@
 import type { BossId, WeaponId, ZombieId } from './types.ts'
 
 export const STEP = 1 / 60
-export const LEVEL_COUNT = 100
+export const LEVEL_COUNT = 200
 export const ROUTE_WIDTH = 9
 export const MAX_SURVIVORS = 200
 export const RUN_SPEED = 6
@@ -64,12 +64,21 @@ export const GUN = { reach: 20, every: 2.4, aim: 1, rounds: 4, gap: 0.09, speed:
 export const SPIKES = { half: 1.2, depth: 0.8 }
 export const MINE = { trigger: 0.5, radius: 1.7, damage: 9, kills: 8 }
 
+// `crate` and `spikes` are the hit points lost by running over one.
+export const TRUCK = { hp: 60, half: 1.35, depth: 2.1, crate: 12, spikes: 10 }
+export const ROADBLOCK = { depth: 0.6 }
+
 export const BOSSES: Record<BossId, { drift: number; radius: number }> = {
   towman: { drift: 0.9, radius: 1.5 },
   boilerman: { drift: 0.7, radius: 1.5 },
   anchor: { drift: 0.8, radius: 1.5 },
   mole: { drift: 1.2, radius: 1.4 },
   snowplough: { drift: 0.6, radius: 1.8 },
+  driller: { drift: 0.8, radius: 1.5 },
+  crane: { drift: 0.6, radius: 1.6 },
+  logger: { drift: 0.9, radius: 1.5 },
+  sergeant: { drift: 1, radius: 1.4 },
+  wrecker: { drift: 0.7, radius: 1.7 },
 }
 // Seconds between the drawing on the ground and the blow.
 export const WARNING = 1.25

@@ -343,6 +343,31 @@ button:disabled {
   --ink: #22364a;
 }
 
+.setting[data-setting="desert"] {
+  --sky: #f3cf8e;
+  --ink: #4a2c0c;
+}
+
+.setting[data-setting="harbour"] {
+  --sky: #8cb8c9;
+  --ink: #0d2a38;
+}
+
+.setting[data-setting="jungle"] {
+  --sky: #3f7a5c;
+  --ink: #e9f7d8;
+}
+
+.setting[data-setting="base"] {
+  --sky: #b9b49a;
+  --ink: #2a2a1c;
+}
+
+.setting[data-setting="ruins"] {
+  --sky: #6b4a52;
+  --ink: #ffdcc2;
+}
+
 .setting h2 {
   margin-bottom: 12px;
   font-size: 22px;

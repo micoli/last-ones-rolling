@@ -13,6 +13,8 @@ export interface Outcome {
   // Share of the route covered.
   share: number
   overflow: number
+  // Lost against a roadblock, with survivors left.
+  crashed?: boolean
 }
 
 export const starsFor = (level: Pick<Level, 'stars'>, outcome: Pick<Outcome, 'won' | 'survivors'>) => {

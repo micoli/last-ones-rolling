@@ -1,4 +1,4 @@
-import { ROUTE_WIDTH } from '../content/rules.ts'
+import { ROUTE_WIDTH, TRUCK } from '../content/rules.ts'
 import { naturalRadius } from '../sim/formation.ts'
 import type { World } from '../sim/world.ts'
 
@@ -11,7 +11,7 @@ export const overlap = (low: number, high: number, from: number, to: number) => 
 
 // How far the squad reaches on each side, once it has moved there.
 export const halfAt = (world: World, place: number) =>
-  Math.min(naturalRadius(world.survivors.length), Math.max(1.1, EDGE - Math.abs(place) - 0.3)) + 0.2
+  world.vehicle ? TRUCK.half + 0.2 : Math.min(naturalRadius(world.survivors.length), Math.max(1.1, EDGE - Math.abs(place) - 0.3)) + 0.2
 
 // The place in front of the boss that the next blow hurts least.
 export const dodge = (world: World) => {

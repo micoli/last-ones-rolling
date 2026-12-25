@@ -1,6 +1,6 @@
 import { GUN, RUN_SPEED, SPIT, STEP, SURVIVOR_RADIUS, WAKE_DISTANCE, ZOMBIES } from '../content/rules.ts'
 import { explodeBloater } from './fire.ts'
-import { killAround, killSurvivor, nearestSurvivor, toll } from './formation.ts'
+import { killAround, toll, touchesSquad } from './formation.ts'
 import { corridorAt } from './route.ts'
 import type { World, Zombie } from './world.ts'
 
@@ -53,20 +53,20 @@ const bite = (world: World, zombie: Zombie) => {
   const { kills, radius } = ZOMBIES[kind]
   if (z - world.z > world.depth + 1.5 || world.z - z > world.depth + 1.5) return
   const reach = radius + SURVIVOR_RADIUS
-  const touched = nearestSurvivor(world, x, z, reach)
-  if (touched < 0) return
+  if (!touchesSquad(world, x, z, reach)) return
   zombie.hp = 0
   world.events.push({ type: 'zombieKilled', x, z, kind })
   if (kind === 'bloater') return explodeBloater(world, x, z)
-  killSurvivor(world, touched)
-  killAround(world, x, z, reach + 0.9, toll(world, kills) - 1)
+  killAround(world, x, z, reach + 0.9, toll(world, kills))
 }
 
 export const moveHorde = (world: World) => {
+  // Zombies wait behind a roadblock as long as it stands.
+  const sight = Math.min(world.z + WAKE_DISTANCE, world.roadblocks[0]?.z ?? Number.POSITIVE_INFINITY)
   let kept = 0
   for (const zombie of world.zombies) {
     if (zombie.hp <= 0 || zombie.z < world.z - 10) continue
-    zombie.awake ||= zombie.z - world.z < WAKE_DISTANCE
+    zombie.awake ||= zombie.z < sight
     if (zombie.awake) {
       walk(world, zombie)
       bite(world, zombie)
@@ -82,8 +82,7 @@ export const flySpits = (world: World) => {
     const { speed, radius } = drop.kind === 'round' ? GUN : SPIT
     drop.z -= speed * STEP
     drop.x += drop.slope * speed * STEP
-    const touched = nearestSurvivor(world, drop.x, drop.z, radius)
-    if (touched >= 0) killAround(world, drop.x, drop.z, radius + 0.6, toll(world, 1))
+    if (touchesSquad(world, drop.x, drop.z, radius)) killAround(world, drop.x, drop.z, radius + 0.6, toll(world, 1))
     else if (drop.z > world.z - 8) world.spits[kept++] = drop
   }
   world.spits.length = kept

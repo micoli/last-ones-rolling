@@ -162,6 +162,7 @@ export class Session {
       survivors: world.survivors.length,
       share: Math.min(1, world.z / world.level.length),
       overflow: world.overflow,
+      crashed: world.crashed,
     }
     const reward = this.options.onEnd(outcome)
     if (reward) useHud.setState({ phase: 'over', ending: { outcome, reward } })

@@ -1,6 +1,7 @@
-import { MAX_SURVIVORS, STEP, SURVIVOR_SPACING } from '../content/rules.ts'
+import { MAX_SURVIVORS, STEP, SURVIVOR_SPACING, TRUCK } from '../content/rules.ts'
 import { random } from './random.ts'
 import { type Corridor, corridorAt } from './route.ts'
+import { batter, onVehicle } from './vehicle.ts'
 import type { World } from './world.ts'
 
 const GOLDEN_ANGLE = 2.399963229728653
@@ -8,6 +9,8 @@ const MIN_HALF = 1.1
 const EDGE = 0.3
 const MAX_STRETCH = 1.9
 const FOLLOW = 9 * STEP
+// Room for the survivors in the back of the truck.
+const BED = { half: 1, depth: 1.2 }
 
 // Rounded: sines may differ in their last digits from one browser to the next, and the game must not.
 const round = (value: number) => Math.round(value * 1e4) / 1e4
@@ -22,7 +25,7 @@ export const naturalRadius = (count: number) => SURVIVOR_SPACING * Math.sqrt(cou
 export const squadCorridor = (world: World): Corridor => corridorAt(world.level, world.x, world.z - 0.5, world.z + world.depth + 0.5)
 
 export const clampSteering = (world: World, corridor: Corridor, x: number) => {
-  const margin = Math.min(naturalRadius(world.survivors.length), MIN_HALF) + EDGE
+  const margin = world.vehicle ? TRUCK.half + 0.1 : Math.min(naturalRadius(world.survivors.length), MIN_HALF) + EDGE
   return Math.min(corridor.high - margin, Math.max(corridor.low + margin, x))
 }
 
@@ -30,10 +33,10 @@ export const clampSteering = (world: World, corridor: Corridor, x: number) => {
 export const arrange = (world: World, corridor: Corridor) => {
   const radius = naturalRadius(world.survivors.length)
   const room = Math.max(MIN_HALF, Math.min(world.x - corridor.low, corridor.high - world.x) - EDGE)
-  const narrow = Math.min(1, room / Math.max(radius, 0.01))
-  const stretch = Math.min(MAX_STRETCH, 1 / narrow)
-  world.half = radius * narrow
-  world.depth = radius * stretch
+  const narrow = Math.min(1, (world.vehicle ? BED.half : room) / Math.max(radius, 0.01))
+  const stretch = world.vehicle ? Math.min(1, BED.depth / Math.max(radius, 0.01)) : Math.min(MAX_STRETCH, 1 / narrow)
+  world.half = world.vehicle ? TRUCK.half : radius * narrow
+  world.depth = world.vehicle ? TRUCK.depth : radius * stretch
   const { survivors } = world
   for (let index = 0; index < survivors.length; index++) {
     const survivor = survivors[index]!
@@ -80,7 +83,15 @@ export const nearestSurvivor = (world: World, x: number, z: number, reach: numbe
   return nearest
 }
 
+export const touchesSquad = (world: World, x: number, z: number, reach: number) =>
+  world.vehicle ? onVehicle(world, x, z, reach) : nearestSurvivor(world, x, z, reach) >= 0
+
+// A vehicle takes the blow for those aboard.
 export const killAround = (world: World, x: number, z: number, reach: number, kills: number) => {
+  if (world.vehicle) {
+    if (onVehicle(world, x, z, reach)) batter(world, kills)
+    return
+  }
   for (let count = 0; count < kills; count++) {
     const index = nearestSurvivor(world, x, z, reach)
     if (index < 0) return
