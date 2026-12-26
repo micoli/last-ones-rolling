@@ -20,6 +20,7 @@ import { Roadblocks } from './roadblocks.ts'
 import { Scenery } from './scenery.ts'
 import { Shots } from './shots.ts'
 import { Traps } from './traps.ts'
+import { coast, rejoice } from './victory.ts'
 import { Warnings } from './warnings.ts'
 
 const ZOMBIES_DRAWN = 340
@@ -38,6 +39,8 @@ const GOO: Record<ZombieId, string> = {
 const PACE: Record<ZombieId, number> = { walker: 6, runner: 15, brute: 5, bloater: 6, spitter: 9, gunner: 5 }
 
 const WORK_CHUNKS: [string, string] = ['#ff7a1a', '#ffd21f']
+
+const CONFETTI = { colors: ['#ffd21f', '#ff5fa2', '#3fc1ff', '#ffffff'], every: 0.28, seconds: 3 }
 
 // Where the survivors stand in the back of the truck.
 const BED = { height: 0.85, back: 0.6, scale: 0.85 }
@@ -72,6 +75,8 @@ export class Stage {
   private outfit: Outfit | null = null
   private chunks = WORK_CHUNKS
   private shake = 0
+  // Seconds since the level was won.
+  private triumph = 0
   private width = 1
   private height = 1
   private cameraX = 0
@@ -116,6 +121,7 @@ export class Stage {
       this.scene.add(this.boss.crowd.mesh)
     }
     this.cameraX = world.x
+    this.triumph = 0
     this.healths.clear()
     this.arm(world.weapon)
     this.warm()
@@ -177,6 +183,7 @@ export class Stage {
     this.past.look(world, share)
     if (moving) clock.value += seconds
     if (moving) this.quality.measure(seconds * 1000)
+    if (moving && world.status === 'won') this.rejoice(seconds)
     this.arm(world.weapon)
     this.drawSquad(world)
     this.drawHordes(world, seconds)
@@ -188,18 +195,24 @@ export class Stage {
     this.drawTruck(world)
     this.labels.end()
     this.shots.sync(world, this.past)
+    this.shots.group.visible = world.status !== 'won'
     this.warnings.sync(world, this.past.squadZ)
     this.traps.sync(world, clock.value)
     this.aims.sync(world)
     this.effects.sync(moving ? seconds : 0)
-    this.scenery?.sync(this.past.squadZ)
+    this.scenery?.sync(this.front)
     this.follow(seconds)
     this.renderer.render(this.scene, this.camera)
   }
 
+  // Where the squad is on the route, once past the line too.
+  private get front() {
+    return this.past.squadZ + coast(this.triumph)
+  }
+
   // Where the number of survivors goes on screen.
   locateBadge(world: World) {
-    return this.locate(this.past.squadX, 2.1, this.past.squadZ + world.depth * 0.4)
+    return this.locate(this.past.squadX, 2.1, this.front + world.depth * 0.4)
   }
 
   // Where a point of the route is on screen, in pixels.
@@ -266,12 +279,15 @@ export class Stage {
 
   private drawSquad(world: World) {
     const halted = world.boss !== null && world.z >= world.level.length
+    const lead = coast(this.triumph)
     this.squad.begin()
     for (const survivor of world.survivors) {
       const x = this.past.x(survivor.id, survivor.x)
-      const z = this.past.z(survivor.id, world.z + survivor.dz)
-      if (world.vehicle) this.squad.add(x, BED.height, BED.back - z, BED.scale, 0, survivor.id * 1.7, 0.001)
-      else this.squad.add(x, 0, -z, 1, 0, survivor.id * 1.7, halted ? 0.001 : 12)
+      const z = this.past.z(survivor.id, world.z + survivor.dz) + lead
+      const { cheer, facing, hop } = rejoice(survivor.id, this.triumph)
+      const phase = survivor.id * 1.7
+      if (world.vehicle) this.squad.add(x, BED.height + hop, BED.back - z, BED.scale, facing, phase, cheer ? 12 : 0.001, 0, true, cheer)
+      else this.squad.add(x, hop, -z, 1, facing, phase, halted ? 0.001 : 12, 0, true, cheer)
     }
     this.squad.end()
   }
@@ -279,7 +295,8 @@ export class Stage {
   private drawTruck(world: World) {
     this.truck.visible = world.vehicle !== null
     if (!world.vehicle) return
-    const { squadX, squadZ } = this.past
+    const { squadX } = this.past
+    const squadZ = this.front
     this.truck.position.set(squadX, Math.sin(clock.value * 22) * 0.015, -squadZ)
     this.labels.write(String(Math.ceil(world.vehicle.hp)), squadX, 0.72, TRUCK.depth + 0.12 - squadZ, 1.5)
   }
@@ -297,7 +314,7 @@ export class Stage {
       health.hp = zombie.hp
       // The tougher, the bigger.
       const scale = 1 + Math.min(0.28, Math.max(0, zombie.tough - 1) * 0.02)
-      const pace = zombie.awake ? PACE[zombie.kind] : 2
+      const pace = zombie.awake && world.status !== 'won' ? PACE[zombie.kind] : 2
       const x = this.past.x(zombie.id, zombie.x)
       const z = this.past.z(zombie.id, zombie.z)
       const shaded = zombie.z < world.z + SHADED
@@ -328,6 +345,15 @@ export class Stage {
     crowd.end()
   }
 
+  private rejoice(seconds: number) {
+    const before = Math.floor(this.triumph / CONFETTI.every)
+    this.triumph += seconds
+    const volley = Math.floor(this.triumph / CONFETTI.every)
+    if (volley === before || this.triumph > CONFETTI.seconds) return
+    const side = volley % 2 ? 1 : -1
+    for (const color of CONFETTI.colors) this.effects.burst(side * ROUTE_WIDTH * 0.4, 1.5, this.front + 1, color, 9, 6, 0.16)
+  }
+
   private strike(x: number, z: number, radius: number) {
     this.shake = 0.5
     this.effects.flash(x, z, radius || 2.5, '#ff5a36')
@@ -353,7 +379,8 @@ export class Stage {
   }
 
   private follow(seconds: number) {
-    const { squadX, squadZ } = this.past
+    const { squadX } = this.past
+    const squadZ = this.front
     this.cameraX += (squadX * 0.35 - this.cameraX) * Math.min(1, seconds * 5)
     this.shake = Math.max(0, this.shake - seconds * 1.6)
     const jolt = this.shake * this.shake * 0.5

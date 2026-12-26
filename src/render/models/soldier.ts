@@ -1,6 +1,6 @@
 import { COLORS, type ModelId, type Outfit } from '../../content/outfits.ts'
 import type { WeaponId } from '../../content/types.ts'
-import { assemble, ball, box, tube } from '../shapes.ts'
+import { assemble, attach, ball, box, tube } from '../shapes.ts'
 import { WEAPON_PARTS } from './weapons.ts'
 
 const BOOT = '#2b221c'
@@ -8,6 +8,7 @@ const HAIR = '#3a2418'
 const WEB = '#3b3a30'
 const METAL = '#565e69'
 const HIP: [number, number] = [0.42, 0]
+const SHOULDER: [number, number] = [0.7, 0]
 
 interface Paint {
   skin: string
@@ -79,13 +80,13 @@ export const soldierGeometry = (weapon: WeaponId, outfit: Outfit) => {
     }),
     ...torso(paint, slim),
     box(slim ? 0.32 : 0.45, 0.06, slim ? 0.25 : 0.3, { at: [0, 0.45, 0], color: WEB }),
-    box(0.11, 0.12, 0.36, { at: [-reach, 0.7, -0.14], color: paint.top, turn: [0, -0.35, 0] }),
-    box(0.11, 0.12, 0.36, { at: [reach + 0.01, 0.7, -0.14], color: paint.top }),
-    ball(0.075, { at: [-0.08, 0.68, -0.34], color: paint.skin }, 0),
-    ball(0.075, { at: [0.22, 0.68, -0.34], color: paint.skin }, 0),
+    box(0.11, 0.12, 0.36, { at: [-reach, 0.7, -0.14], color: paint.top, turn: [0, -0.35, 0], limb: 'leftHand', joint: SHOULDER }),
+    box(0.11, 0.12, 0.36, { at: [reach + 0.01, 0.7, -0.14], color: paint.top, limb: 'rightHand', joint: SHOULDER }),
+    ball(0.075, { at: [-0.08, 0.68, -0.34], color: paint.skin, limb: 'leftHand', joint: SHOULDER }, 0),
+    ball(0.075, { at: [0.22, 0.68, -0.34], color: paint.skin, limb: 'rightHand', joint: SHOULDER }, 0),
     box(0.26, 0.24, 0.26, { at: [0, 0.95, 0], color: paint.skin, taper: 0.94 }),
     ...(slim ? ponytail() : [box(0.27, 0.09, 0.06, { at: [0, 0.93, 0.12], color: HAIR })]),
     ...GEAR[outfit.model](paint),
-    ...WEAPON_PARTS[weapon]().map((part) => part.translate(0.14, 0.72, -0.34)),
+    ...WEAPON_PARTS[weapon]().map((part) => attach(part.translate(0.14, 0.72, -0.34), 'rightHand', SHOULDER)),
   ])
 }

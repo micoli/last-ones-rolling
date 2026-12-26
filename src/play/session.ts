@@ -17,7 +17,8 @@ import { Steering } from './steering.ts'
 
 const MAX_FRAME = 0.1
 const DRAG_GAIN = 1.25
-const ENDING = 1.3
+// Seconds between the end of the level and its result.
+const ENDING = { won: 2.8, lost: 1.3 }
 const HINT_SECONDS = 6
 
 interface Options {
@@ -45,7 +46,7 @@ export class Session {
   private last = 0
   private owed = 0
   private wait = 0
-  private ending = ENDING
+  private ended = 0
 
   constructor(options: Options) {
     this.options = options
@@ -151,11 +152,12 @@ export class Session {
 
   // The scene goes on for a moment before the result shows.
   private conclude(seconds: number) {
-    if (this.ending <= 0) return
-    this.ending -= seconds
+    const ending = this.world.status === 'won' ? ENDING.won : ENDING.lost
+    if (this.ended >= ending) return
+    this.ended += seconds
     this.owed = Math.min(STEP, this.owed + seconds)
     this.world.events.length = 0
-    if (this.ending > 0) return
+    if (this.ended < ending) return
     const { world } = this
     const outcome = {
       won: world.status === 'won',

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 
-export const LIMB = { none: 0, leftLeg: 1, rightLeg: 2, leftArm: 3, rightArm: 4 } as const
+export const LIMB = { none: 0, leftLeg: 1, rightLeg: 2, leftArm: 3, rightArm: 4, leftHand: 5, rightHand: 6 } as const
 export type Limb = keyof typeof LIMB
 
 interface Placing {
@@ -50,6 +50,13 @@ export const tube = (top: number, bottom: number, height: number, placing: Placi
 
 export const ring = (radius: number, thickness: number, placing: Placing, arc = Math.PI * 2) =>
   finish(new THREE.TorusGeometry(radius, thickness, 5, 12, arc), placing)
+
+// Ties a finished shape to a limb, whatever it was made for.
+export const attach = (shape: THREE.BufferGeometry, limb: Limb, [height, depth]: [number, number]) => {
+  const limbs = shape.getAttribute('limb')
+  for (let index = 0; index < limbs.count; index++) limbs.setXYZ(index, LIMB[limb], height, depth)
+  return shape
+}
 
 export const assemble = (parts: THREE.BufferGeometry[]) => {
   const whole = mergeGeometries(parts)

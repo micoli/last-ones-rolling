@@ -9,7 +9,7 @@ A solo lane shooter in the browser, inspired by the "gates and crates" genre. No
 ## Playing a level
 
 - The squad runs forward by itself along a finite route. The player only steers sideways: drag anywhere, or use the arrow keys. It fires straight ahead by itself.
-- The number of survivors is the only health. At zero the level is lost, as it is against a roadblock; it is won when the squad crosses the finish line, or when the boss falls.
+- The number of survivors is the only health. At zero the level is lost, as it is against a roadblock; it is won when the squad crosses the finish line, or when the boss falls. The survivors left then turn round and jump for joy before the result shows.
 - The squad holds at most 200 survivors, and every one of them is drawn. Survivors gained beyond that become coins.
 - The route has two lanes, three in some later levels. A divider commits the squad to its lane; a large squad stretches to fit between two dividers.
 - A level lasts from 30 seconds to 90 seconds, boss included. Trying again is immediate and unlimited.
