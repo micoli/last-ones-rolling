@@ -14,6 +14,12 @@ export const rank = (entries: Entries, difficulty: DifficultyId) =>
       return b.stars - a.stars || b.level - a.level || (one.id < other.id ? -1 : 1)
     })
 
+// The best players, followed by the player of this device when they rank further down.
+export const shortlist = (entries: Entries, difficulty: DifficultyId, selfId: string | null, most: number) =>
+  rank(entries, difficulty)
+    .map((entry, index) => ({ entry, place: index + 1, self: entry.id === selfId }))
+    .filter(({ place, self }) => place <= most || self)
+
 export const isNewer = (entries: Entries, { id, at }: Pick<Entry, 'id' | 'at'>) => at > (entries[id]?.at ?? Number.NEGATIVE_INFINITY)
 
 // Keeps the best players of each difficulty, and always the player of this device.

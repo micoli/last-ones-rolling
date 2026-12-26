@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from 'vitest'
 import { cleanName, type Entry, parseEntry, standingsOf } from './entry.ts'
-import { merge, RANKED, rank } from './ranking.ts'
+import { merge, RANKED, rank, shortlist } from './ranking.ts'
 import { isGenuine, loadSigner } from './signature.ts'
 import { receive, useLeaderboard } from './store.ts'
 
@@ -24,6 +24,20 @@ it('ranks by stars, then by level, and leaves out who has none', () => {
   const entries = merge({}, [entry('two', [3, 3]), entry('three', [2, 2, 2]), entry('best', [3, 3, 3]), entry('self', [])], 'self')
   expect(rank(entries, 'easy').map(({ id }) => id)).toEqual(['best', 'three', 'two'])
   expect(rank(entries, 'hard')).toEqual([])
+})
+
+it('shortlists the best players, and oneself further down', () => {
+  const entries = merge({}, [entry('a', [3, 3]), entry('b', [3, 2]), entry('c', [3]), entry('self', [1])], 'self')
+  const places = (selfId: string | null) => shortlist(entries, 'easy', selfId, 2).map(({ entry, place, self }) => [entry.id, place, self])
+  expect(places('self')).toEqual([
+    ['a', 1, false],
+    ['b', 2, false],
+    ['self', 4, true],
+  ])
+  expect(places('b')).toEqual([
+    ['a', 1, false],
+    ['b', 2, true],
+  ])
 })
 
 it('keeps the newest entry of a player, whatever the order', () => {

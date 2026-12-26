@@ -8,6 +8,7 @@ import { DifficultyChoice } from './DifficultyChoice.tsx'
 import { Icon } from './Icon.tsx'
 import { InstallButton } from './InstallButton.tsx'
 import { goTo, playLevel } from './navigation.ts'
+import { Podium } from './Podium.tsx'
 import { UpdateNotice } from './UpdateNotice.tsx'
 
 export const Home = () => {
@@ -17,17 +18,13 @@ export const Home = () => {
   return (
     <main className="home">
       <header>
-        {joined && (
-          <button className="round" aria-label={t.leaderboard} onClick={() => goTo('leaderboard')}>
-            <Icon name="trophy" />
-          </button>
-        )}
         <Coins />
       </header>
       <h1 className="sign">
         <span>Last Ones</span>
         <span>Rolling</span>
       </h1>
+      {joined && <Podium />}
       <div className="home-actions">
         <UpdateNotice />
         <DifficultyChoice />
