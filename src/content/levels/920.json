@@ -1,0 +1,20 @@
+{
+  "id": 920,
+  "length": 225,
+  "lanes": 3,
+  "start": 8,
+  "boss": {"kind":"boilerman","hp":11985,"pace":3.3,"share":0.35,"reinforced":false},
+  "stars": [44,82],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"add","value":4}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"rocket","hp":67},
+    {"type":"horde","at":68,"kind":"runner","count":16,"tough":4.4},
+    {"type":"gates","at":90,"charge":{"damage":47,"limit":4},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"crate","at":109,"lane":1,"weapon":"smg","hp":391},
+    {"type":"crate","at":109,"lane":0,"weapon":"flamethrower","hp":346},
+    {"type":"horde","at":134,"kind":"runner","count":35,"tough":4.5},
+    {"type":"trap","at":145,"x":0,"kind":"spikes"},
+    {"type":"gates","at":156,"charge":{"damage":47,"limit":8},"gates":[{"lane":0,"op":"sub","value":7},{"lane":1,"op":"add","value":31},{"lane":2,"op":"mul","value":3}]},
+    {"type":"horde","at":181,"kind":"runner","count":72,"tough":7.3}
+  ]
+}

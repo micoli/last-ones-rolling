@@ -1,0 +1,31 @@
+{
+  "id": 1764,
+  "length": 423,
+  "lanes": 3,
+  "start": 8,
+  "stars": [67,126],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":3},{"lane":2,"op":"add","value":5}]},
+    {"type":"horde","at":49,"kind":"brute","count":3,"tough":0.8},
+    {"type":"horde","at":51,"kind":"walker","count":9,"tough":1.4},
+    {"type":"trap","at":62,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":62,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":73,"charge":{"damage":16,"limit":4},"gates":[{"lane":0,"op":"add","value":11},{"lane":1,"op":"add","value":8},{"lane":2,"op":"add","value":7}]},
+    {"type":"crate","at":92,"lane":0,"weapon":"rocket","hp":161},
+    {"type":"horde","at":117,"kind":"brute","count":4,"tough":3.2},
+    {"type":"horde","at":119,"kind":"walker","count":14,"tough":5.2},
+    {"type":"gates","at":141,"charge":{"damage":48,"limit":7},"gates":[{"lane":0,"op":"sub","value":11},{"lane":1,"op":"add","value":19},{"lane":2,"op":"sub","value":12}]},
+    {"type":"crate","at":160,"lane":1,"weapon":"smg","hp":751},
+    {"type":"crate","at":160,"lane":2,"weapon":"minigun","hp":900},
+    {"type":"horde","at":185,"kind":"bloater","count":5,"tough":9},
+    {"type":"horde","at":186,"kind":"walker","count":43,"tough":7.7},
+    {"type":"roadblock","at":220,"hp":720},
+    {"type":"gates","at":236,"charge":{"damage":45.6,"limit":13},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":24},{"lane":2,"op":"sub","value":15}]},
+    {"type":"horde","at":261,"kind":"runner","count":79,"tough":14.7},
+    {"type":"roadblock","at":295,"hp":1452},
+    {"type":"gates","at":311,"charge":{"damage":47.4,"limit":25},"gates":[{"lane":0,"op":"add","value":20},{"lane":1,"op":"add","value":34},{"lane":2,"op":"add","value":16}]},
+    {"type":"crate","at":330,"lane":2,"vehicle":"truck","hp":2022},
+    {"type":"horde","at":355,"kind":"walker","count":140,"tough":10.3},
+    {"type":"roadblock","at":389,"hp":1600}
+  ]
+}

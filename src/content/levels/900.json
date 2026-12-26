@@ -1,0 +1,32 @@
+{
+  "id": 900,
+  "length": 305,
+  "lanes": 2,
+  "start": 10,
+  "boss": {"kind":"sergeant","hp":9975,"pace":2.7,"share":0.5,"reinforced":true},
+  "stars": [81,153],
+  "items": [
+    {"type":"divider","at":17,"to":49,"lane":0},
+    {"type":"horde","at":24,"lane":1,"kind":"walker","count":6,"tough":1},
+    {"type":"gates","at":24,"charge":{"damage":13.3,"limit":3},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"crate","at":32,"lane":1,"weapon":"minigun","hp":46},
+    {"type":"gates","at":32,"charge":{"damage":15.2,"limit":4},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"gates","at":40,"charge":{"damage":16.6,"limit":5},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":8}]},
+    {"type":"horde","at":73,"kind":"walker","count":24,"tough":0.9},
+    {"type":"horde","at":78,"kind":"gunner","count":4,"tough":0.9},
+    {"type":"roadblock","at":112,"hp":230},
+    {"type":"divider","at":121,"to":161,"lane":0},
+    {"type":"horde","at":128,"lane":0,"kind":"walker","count":10,"tough":1.7},
+    {"type":"gates","at":128,"charge":{"damage":15.3,"limit":7},"gates":[{"lane":1,"op":"add","value":8}]},
+    {"type":"crate","at":136,"lane":0,"weapon":"minigun","hp":113},
+    {"type":"gates","at":136,"charge":{"damage":16.7,"limit":9},"gates":[{"lane":1,"op":"add","value":8}]},
+    {"type":"gates","at":144,"charge":{"damage":16.4,"limit":12},"gates":[{"lane":1,"op":"add","value":8}]},
+    {"type":"gates","at":152,"charge":{"damage":15.5,"limit":16},"gates":[{"lane":0,"op":"add","value":16},{"lane":1,"op":"add","value":8}]},
+    {"type":"horde","at":185,"kind":"walker","count":47,"tough":1.4},
+    {"type":"horde","at":190,"kind":"gunner","count":7,"tough":1.6},
+    {"type":"gates","at":212,"charge":{"damage":16.1,"limit":19},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":27}]},
+    {"type":"crate","at":231,"lane":1,"vehicle":"truck","hp":497},
+    {"type":"horde","at":256,"kind":"walker","count":84,"tough":1.8},
+    {"type":"horde","at":261,"kind":"gunner","count":10,"tough":2.4}
+  ]
+}

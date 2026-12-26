@@ -1,0 +1,23 @@
+{
+  "id": 1420,
+  "length": 227,
+  "lanes": 2,
+  "start": 7,
+  "boss": {"kind":"sergeant","hp":6284,"pace":3.3,"share":0.2,"reinforced":false},
+  "stars": [18,34],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"rocket","hp":35},
+    {"type":"crate","at":43,"lane":0,"weapon":"shotgun","hp":33},
+    {"type":"horde","at":68,"kind":"bloater","count":3,"tough":0.8},
+    {"type":"horde","at":69,"kind":"walker","count":20,"tough":0.9},
+    {"type":"trap","at":80,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":80,"x":3,"kind":"spikes"},
+    {"type":"gates","at":91,"charge":{"damage":41.1,"limit":4},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"div","value":2}]},
+    {"type":"crate","at":110,"lane":0,"weapon":"flamethrower","hp":416},
+    {"type":"horde","at":135,"kind":"walker","count":73,"tough":1.2},
+    {"type":"gates","at":157,"charge":{"damage":44.9,"limit":11},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":11}]},
+    {"type":"horde","at":182,"kind":"bloater","count":12,"tough":1.6},
+    {"type":"horde","at":183,"kind":"walker","count":97,"tough":1.4}
+  ]
+}

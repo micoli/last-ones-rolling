@@ -1,0 +1,28 @@
+{
+  "id": 610,
+  "length": 317,
+  "lanes": 2,
+  "start": 7,
+  "boss": {"kind":"boilerman","hp":4840,"pace":3.3,"share":0.65,"reinforced":false},
+  "stars": [55,103],
+  "items": [
+    {"type":"divider","at":17,"to":57,"lane":0},
+    {"type":"horde","at":24,"lane":0,"kind":"walker","count":5,"tough":0.9},
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":1,"op":"add","value":2}]},
+    {"type":"crate","at":32,"lane":0,"weapon":"minigun","hp":29},
+    {"type":"gates","at":32,"charge":{"damage":19.6,"limit":2},"gates":[{"lane":1,"op":"add","value":2}]},
+    {"type":"gates","at":40,"charge":{"damage":16.8,"limit":3},"gates":[{"lane":1,"op":"add","value":2}]},
+    {"type":"gates","at":48,"charge":{"damage":15.8,"limit":4},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":2}]},
+    {"type":"horde","at":81,"kind":"runner","count":16,"tough":1.8},
+    {"type":"roadblock","at":115,"hp":169},
+    {"type":"gates","at":131,"charge":{"damage":15.5,"limit":5},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"div","value":2}]},
+    {"type":"crate","at":150,"lane":1,"vehicle":"truck","hp":126},
+    {"type":"horde","at":175,"kind":"brute","count":4,"tough":0.7},
+    {"type":"horde","at":177,"kind":"walker","count":13,"tough":1.2},
+    {"type":"roadblock","at":211,"hp":337},
+    {"type":"gates","at":227,"charge":{"damage":15.5,"limit":10},"gates":[{"lane":0,"op":"add","value":24},{"lane":1,"op":"add","value":59}]},
+    {"type":"crate","at":246,"lane":1,"vehicle":"truck","hp":331},
+    {"type":"horde","at":271,"kind":"brute","count":12,"tough":0.7},
+    {"type":"horde","at":273,"kind":"walker","count":42,"tough":1.1}
+  ]
+}

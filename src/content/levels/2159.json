@@ -1,0 +1,32 @@
+{
+  "id": 2159,
+  "length": 444,
+  "lanes": 2,
+  "start": 7,
+  "stars": [90,170],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":6}]},
+    {"type":"horde","at":49,"kind":"walker","count":23,"tough":0.6},
+    {"type":"roadblock","at":83,"hp":102},
+    {"type":"gates","at":99,"charge":{"damage":18.4,"limit":3},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":4}]},
+    {"type":"horde","at":124,"kind":"brute","count":4,"tough":0.5},
+    {"type":"horde","at":126,"kind":"walker","count":13,"tough":0.7},
+    {"type":"roadblock","at":160,"hp":204},
+    {"type":"gates","at":176,"charge":{"damage":15.8,"limit":7},"gates":[{"lane":0,"op":"mul","value":2}]},
+    {"type":"crate","at":195,"lane":1,"weapon":"shotgun","hp":143},
+    {"type":"horde","at":220,"kind":"walker","count":75,"tough":2},
+    {"type":"roadblock","at":254,"hp":643},
+    {"type":"divider","at":263,"to":303,"lane":0},
+    {"type":"horde","at":270,"lane":1,"kind":"walker","count":23,"tough":3},
+    {"type":"gates","at":270,"charge":{"damage":40.5,"limit":14},"gates":[{"lane":0,"op":"add","value":8}]},
+    {"type":"crate","at":278,"lane":1,"weapon":"minigun","hp":482},
+    {"type":"gates","at":278,"charge":{"damage":41.5,"limit":17},"gates":[{"lane":0,"op":"add","value":8}]},
+    {"type":"gates","at":286,"charge":{"damage":40.8,"limit":21},"gates":[{"lane":0,"op":"add","value":8}]},
+    {"type":"gates","at":294,"charge":{"damage":41,"limit":25},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":16}]},
+    {"type":"horde","at":327,"kind":"walker","count":128,"tough":2.7},
+    {"type":"gates","at":349,"charge":{"damage":40.4,"limit":30},"gates":[{"lane":0,"op":"add","value":10},{"lane":1,"op":"add","value":18}]},
+    {"type":"horde","at":374,"kind":"brute","count":16,"tough":1.5},
+    {"type":"horde","at":376,"kind":"walker","count":56,"tough":2.5},
+    {"type":"roadblock","at":410,"hp":1045}
+  ]
+}

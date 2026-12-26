@@ -1,0 +1,33 @@
+{
+  "id": 1591,
+  "length": 415,
+  "lanes": 2,
+  "start": 10,
+  "stars": [90,170],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":13.3,"limit":3},"gates":[{"lane":0,"op":"add","value":6},{"lane":1,"op":"sub","value":3}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"rocket","hp":68},
+    {"type":"horde","at":68,"kind":"bloater","count":3,"tough":3.7},
+    {"type":"horde","at":69,"kind":"walker","count":23,"tough":3.5},
+    {"type":"roadblock","at":103,"hp":255},
+    {"type":"gates","at":119,"charge":{"damage":50.5,"limit":4},"gates":[{"lane":0,"op":"add","value":9},{"lane":1,"op":"sub","value":7}]},
+    {"type":"horde","at":144,"kind":"walker","count":25,"tough":4.6},
+    {"type":"horde","at":149,"kind":"spitter","count":5,"tough":6.5},
+    {"type":"trap","at":160,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":160,"x":-2.3,"kind":"mine"},
+    {"type":"gates","at":171,"charge":{"damage":46.7,"limit":7},"gates":[{"lane":0,"op":"sub","value":9},{"lane":1,"op":"add","value":15}]},
+    {"type":"horde","at":196,"kind":"walker","count":65,"tough":5},
+    {"type":"trap","at":207,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":207,"x":-2.3,"kind":"mine"},
+    {"type":"trap","at":207,"x":0,"kind":"spikes"},
+    {"type":"gates","at":218,"charge":{"damage":48.7,"limit":11},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":23}]},
+    {"type":"horde","at":243,"kind":"walker","count":58,"tough":5.8},
+    {"type":"horde","at":248,"kind":"spitter","count":11,"tough":8.7},
+    {"type":"roadblock","at":282,"hp":1273},
+    {"type":"gates","at":298,"charge":{"damage":47.7,"limit":18},"gates":[{"lane":1,"op":"add","value":33}]},
+    {"type":"horde","at":323,"kind":"walker","count":140,"tough":6.4},
+    {"type":"gates","at":345,"charge":{"damage":47.5,"limit":28},"gates":[{"lane":0,"op":"add","value":41}]},
+    {"type":"horde","at":370,"kind":"walker","count":84,"tough":9.9},
+    {"type":"horde","at":375,"kind":"spitter","count":16,"tough":14.9}
+  ]
+}

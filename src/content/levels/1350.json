@@ -1,0 +1,26 @@
+{
+  "id": 1350,
+  "length": 248,
+  "lanes": 2,
+  "start": 10,
+  "boss": {"kind":"sergeant","hp":6400,"pace":3.1,"share":0.35,"reinforced":false},
+  "stars": [71,133],
+  "items": [
+    {"type":"divider","at":17,"to":57,"lane":0},
+    {"type":"horde","at":24,"lane":1,"kind":"walker","count":6,"tough":0.7},
+    {"type":"gates","at":24,"charge":{"damage":13.3,"limit":3},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"crate","at":32,"lane":1,"weapon":"minigun","hp":37},
+    {"type":"gates","at":32,"charge":{"damage":14.2,"limit":4},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"gates","at":40,"charge":{"damage":15,"limit":5},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"gates","at":48,"charge":{"damage":15.9,"limit":6},"gates":[{"lane":0,"op":"add","value":3},{"lane":1,"op":"add","value":6}]},
+    {"type":"horde","at":81,"kind":"runner","count":27,"tough":1.1},
+    {"type":"gates","at":103,"charge":{"damage":16.7,"limit":7},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":21}]},
+    {"type":"horde","at":128,"kind":"walker","count":80,"tough":0.7},
+    {"type":"trap","at":139,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":139,"x":0.7,"kind":"mine"},
+    {"type":"gates","at":150,"charge":{"damage":15.6,"limit":15},"gates":[{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":175,"kind":"bloater","count":14,"tough":0.9},
+    {"type":"horde","at":176,"kind":"walker","count":112,"tough":0.8},
+    {"type":"roadblock","at":210,"hp":805}
+  ]
+}

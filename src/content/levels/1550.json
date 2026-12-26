@@ -1,0 +1,23 @@
+{
+  "id": 1550,
+  "length": 227,
+  "lanes": 3,
+  "start": 6,
+  "boss": {"kind":"crane","hp":3780,"pace":3.1,"share":0.35,"reinforced":false},
+  "stars": [49,92],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"add","value":4},{"lane":2,"op":"add","value":8}]},
+    {"type":"horde","at":49,"kind":"brute","count":3,"tough":0.5},
+    {"type":"horde","at":51,"kind":"walker","count":10,"tough":0.5},
+    {"type":"trap","at":62,"x":3,"kind":"spikes"},
+    {"type":"gates","at":73,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"sub","value":6},{"lane":1,"op":"sub","value":7},{"lane":2,"op":"mul","value":3}]},
+    {"type":"horde","at":98,"kind":"walker","count":35,"tough":0.5},
+    {"type":"horde","at":103,"kind":"gunner","count":5,"tough":0.5},
+    {"type":"trap","at":114,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":114,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":125,"charge":{"damage":15.4,"limit":14},"gates":[{"lane":1,"op":"add","value":31},{"lane":2,"op":"mul","value":2}]},
+    {"type":"horde","at":150,"kind":"walker","count":59,"tough":0.6},
+    {"type":"horde","at":155,"kind":"spitter","count":11,"tough":0.9},
+    {"type":"roadblock","at":189,"hp":678}
+  ]
+}

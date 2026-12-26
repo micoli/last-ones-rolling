@@ -1,0 +1,31 @@
+{
+  "id": 918,
+  "length": 282,
+  "lanes": 3,
+  "start": 8,
+  "stars": [59,112],
+  "items": [
+    {"type":"divider","at":17,"to":57,"lane":0},
+    {"type":"divider","at":17,"to":57,"lane":1},
+    {"type":"horde","at":24,"lane":0,"kind":"walker","count":5,"tough":2.2},
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":1,"op":"add","value":2}]},
+    {"type":"crate","at":32,"lane":0,"weapon":"minigun","hp":47},
+    {"type":"gates","at":32,"charge":{"damage":14.4,"limit":3},"gates":[{"lane":1,"op":"add","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"gates","at":40,"charge":{"damage":14,"limit":4},"gates":[{"lane":1,"op":"add","value":2}]},
+    {"type":"gates","at":48,"charge":{"damage":17.6,"limit":4},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":2}]},
+    {"type":"horde","at":81,"kind":"runner","count":20,"tough":3.4},
+    {"type":"gates","at":103,"charge":{"damage":17,"limit":5},"gates":[{"lane":1,"op":"add","value":15},{"lane":2,"op":"sub","value":5}]},
+    {"type":"crate","at":122,"lane":1,"weapon":"flamethrower","hp":227},
+    {"type":"crate","at":122,"lane":2,"weapon":"smg","hp":228},
+    {"type":"horde","at":147,"kind":"bloater","count":6,"tough":5.1},
+    {"type":"horde","at":148,"kind":"walker","count":46,"tough":4.8},
+    {"type":"trap","at":159,"x":0,"kind":"spikes"},
+    {"type":"trap","at":159,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":159,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":170,"charge":{"damage":41.7,"limit":10},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":28},{"lane":2,"op":"add","value":26}]},
+    {"type":"horde","at":195,"kind":"runner","count":60,"tough":13.3},
+    {"type":"gates","at":217,"charge":{"damage":43.9,"limit":19},"gates":[{"lane":0,"op":"add","value":27},{"lane":1,"op":"add","value":20},{"lane":2,"op":"add","value":10}]},
+    {"type":"horde","at":242,"kind":"runner","count":93,"tough":13.4},
+    {"type":"trap","at":253,"x":3,"kind":"spikes"}
+  ]
+}

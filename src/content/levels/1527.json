@@ -1,0 +1,33 @@
+{
+  "id": 1527,
+  "length": 341,
+  "lanes": 2,
+  "start": 9,
+  "stars": [90,170],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"add","value":3},{"lane":1,"op":"add","value":8}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"smg","hp":46},
+    {"type":"horde","at":68,"kind":"bloater","count":3,"tough":0.8},
+    {"type":"horde","at":69,"kind":"walker","count":22,"tough":0.8},
+    {"type":"roadblock","at":103,"hp":254},
+    {"type":"gates","at":119,"charge":{"damage":34.2,"limit":4},"gates":[{"lane":0,"op":"add","value":15},{"lane":1,"op":"div","value":2}]},
+    {"type":"horde","at":144,"kind":"bloater","count":3,"tough":1.8},
+    {"type":"horde","at":145,"kind":"walker","count":27,"tough":1.4},
+    {"type":"trap","at":156,"x":-3,"kind":"spikes"},
+    {"type":"gates","at":167,"charge":{"damage":29.4,"limit":9},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"div","value":2}]},
+    {"type":"horde","at":192,"kind":"bloater","count":7,"tough":1.7},
+    {"type":"horde","at":193,"kind":"walker","count":59,"tough":1.4},
+    {"type":"trap","at":204,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":204,"x":0,"kind":"spikes"},
+    {"type":"divider","at":208,"to":248,"lane":0},
+    {"type":"horde","at":215,"lane":0,"kind":"walker","count":25,"tough":2},
+    {"type":"gates","at":215,"charge":{"damage":31.1,"limit":17},"gates":[{"lane":1,"op":"add","value":10}]},
+    {"type":"crate","at":223,"lane":0,"weapon":"minigun","hp":414},
+    {"type":"gates","at":223,"charge":{"damage":31.3,"limit":21},"gates":[{"lane":1,"op":"add","value":10}]},
+    {"type":"gates","at":231,"charge":{"damage":30.7,"limit":26},"gates":[{"lane":1,"op":"add","value":10}]},
+    {"type":"gates","at":239,"charge":{"damage":30.8,"limit":31},"gates":[{"lane":0,"op":"add","value":20},{"lane":1,"op":"add","value":10}]},
+    {"type":"horde","at":272,"kind":"bloater","count":14,"tough":1.9},
+    {"type":"horde","at":273,"kind":"walker","count":111,"tough":1.7},
+    {"type":"roadblock","at":307,"hp":1819}
+  ]
+}

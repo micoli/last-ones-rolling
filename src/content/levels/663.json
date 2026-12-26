@@ -1,0 +1,33 @@
+{
+  "id": 663,
+  "length": 428,
+  "lanes": 2,
+  "start": 9,
+  "stars": [68,129],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"add","value":6},{"lane":1,"op":"sub","value":4}]},
+    {"type":"horde","at":49,"kind":"walker","count":20,"tough":2},
+    {"type":"roadblock","at":83,"hp":116},
+    {"type":"divider","at":92,"to":124,"lane":0},
+    {"type":"horde","at":99,"lane":1,"kind":"walker","count":8,"tough":2.5},
+    {"type":"gates","at":99,"charge":{"damage":15.8,"limit":4},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"crate","at":107,"lane":1,"weapon":"minigun","hp":90},
+    {"type":"gates","at":107,"charge":{"damage":17.1,"limit":5},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"gates","at":115,"charge":{"damage":15.7,"limit":7},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":8}]},
+    {"type":"horde","at":148,"kind":"brute","count":5,"tough":1},
+    {"type":"horde","at":150,"kind":"walker","count":19,"tough":1.4},
+    {"type":"gates","at":172,"charge":{"damage":15.2,"limit":9},"gates":[{"lane":0,"op":"sub","value":9},{"lane":1,"op":"add","value":20}]},
+    {"type":"horde","at":197,"kind":"brute","count":7,"tough":1.2},
+    {"type":"horde","at":199,"kind":"walker","count":26,"tough":1.9},
+    {"type":"roadblock","at":233,"hp":1603},
+    {"type":"gates","at":249,"charge":{"damage":16.5,"limit":14},"gates":[{"lane":0,"op":"add","value":18},{"lane":1,"op":"add","value":30}]},
+    {"type":"crate","at":268,"lane":0,"weapon":"rocket","hp":390},
+    {"type":"horde","at":293,"kind":"walker","count":82,"tough":10},
+    {"type":"roadblock","at":327,"hp":1328},
+    {"type":"gates","at":343,"charge":{"damage":47.7,"limit":23},"gates":[{"lane":0,"op":"add","value":13},{"lane":1,"op":"add","value":41}]},
+    {"type":"crate","at":362,"lane":0,"weapon":"smg","hp":1741},
+    {"type":"crate","at":362,"lane":1,"weapon":"shotgun","hp":2349},
+    {"type":"horde","at":387,"kind":"bloater","count":14,"tough":9.7},
+    {"type":"horde","at":388,"kind":"walker","count":112,"tough":8.8}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": 1380,
+  "length": 270,
+  "lanes": 3,
+  "start": 9,
+  "boss": {"kind":"towman","hp":19879,"pace":2.8,"share":0.35,"reinforced":true},
+  "stars": [70,132],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"sub","value":4},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"add","value":6}]},
+    {"type":"horde","at":49,"kind":"walker","count":27,"tough":0.8},
+    {"type":"gates","at":71,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"add","value":20},{"lane":1,"op":"div","value":2},{"lane":2,"op":"mul","value":3}]},
+    {"type":"crate","at":90,"lane":1,"weapon":"rocket","hp":219},
+    {"type":"crate","at":90,"lane":0,"weapon":"shotgun","hp":181},
+    {"type":"horde","at":115,"kind":"brute","count":8,"tough":1.4},
+    {"type":"horde","at":117,"kind":"walker","count":29,"tough":2.3},
+    {"type":"divider","at":132,"to":172,"lane":0},
+    {"type":"divider","at":132,"to":172,"lane":1},
+    {"type":"horde","at":139,"lane":2,"kind":"walker","count":24,"tough":4.1},
+    {"type":"gates","at":139,"charge":{"damage":45.3,"limit":14},"gates":[{"lane":0,"op":"add","value":16}]},
+    {"type":"crate","at":147,"lane":2,"weapon":"minigun","hp":666},
+    {"type":"gates","at":147,"charge":{"damage":46.8,"limit":19},"gates":[{"lane":0,"op":"add","value":16},{"lane":1,"op":"sub","value":2}]},
+    {"type":"gates","at":155,"charge":{"damage":46.6,"limit":25},"gates":[{"lane":0,"op":"add","value":16}]},
+    {"type":"gates","at":163,"charge":{"damage":47.5,"limit":31},"gates":[{"lane":0,"op":"add","value":16},{"lane":2,"op":"add","value":32}]},
+    {"type":"horde","at":196,"kind":"brute","count":16,"tough":2.3},
+    {"type":"horde","at":198,"kind":"walker","count":56,"tough":3.7},
+    {"type":"roadblock","at":232,"hp":1430}
+  ]
+}

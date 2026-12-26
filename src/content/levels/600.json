@@ -1,0 +1,33 @@
+{
+  "id": 600,
+  "length": 348,
+  "lanes": 2,
+  "start": 10,
+  "boss": {"kind":"snowplough","hp":32238,"pace":2.7,"share":0.2,"reinforced":true},
+  "stars": [90,170],
+  "items": [
+    {"type":"divider","at":17,"to":57,"lane":0},
+    {"type":"horde","at":24,"lane":1,"kind":"walker","count":5,"tough":0.6},
+    {"type":"gates","at":24,"charge":{"damage":13.3,"limit":3},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"crate","at":32,"lane":1,"weapon":"minigun","hp":34},
+    {"type":"gates","at":32,"charge":{"damage":14.2,"limit":4},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"gates","at":40,"charge":{"damage":15,"limit":5},"gates":[{"lane":0,"op":"add","value":3}]},
+    {"type":"gates","at":48,"charge":{"damage":15.9,"limit":6},"gates":[{"lane":0,"op":"add","value":3},{"lane":1,"op":"add","value":6}]},
+    {"type":"horde","at":81,"kind":"brute","count":4,"tough":0.5},
+    {"type":"horde","at":83,"kind":"walker","count":16,"tough":0.5},
+    {"type":"roadblock","at":117,"hp":270},
+    {"type":"gates","at":133,"charge":{"damage":16.7,"limit":7},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"add","value":39}]},
+    {"type":"crate","at":152,"lane":0,"weapon":"smg","hp":214},
+    {"type":"crate","at":152,"lane":1,"weapon":"minigun","hp":199},
+    {"type":"horde","at":177,"kind":"walker","count":80,"tough":1.2},
+    {"type":"roadblock","at":211,"hp":2172},
+    {"type":"divider","at":220,"to":252,"lane":0},
+    {"type":"horde","at":227,"lane":1,"kind":"walker","count":23,"tough":1.9},
+    {"type":"gates","at":227,"charge":{"damage":30.3,"limit":18},"gates":[{"lane":0,"op":"add","value":28}]},
+    {"type":"crate","at":235,"lane":1,"weapon":"minigun","hp":489},
+    {"type":"gates","at":235,"charge":{"damage":30.2,"limit":27},"gates":[{"lane":0,"op":"add","value":28}]},
+    {"type":"gates","at":243,"charge":{"damage":30.9,"limit":36},"gates":[{"lane":0,"op":"add","value":28},{"lane":1,"op":"add","value":56}]},
+    {"type":"horde","at":276,"kind":"walker","count":140,"tough":1.9},
+    {"type":"roadblock","at":310,"hp":3891}
+  ]
+}

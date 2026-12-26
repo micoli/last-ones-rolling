@@ -1,0 +1,32 @@
+{
+  "id": 230,
+  "length": 247,
+  "lanes": 2,
+  "start": 9,
+  "boss": {"kind":"boilerman","hp":3245,"pace":3.2,"share":0.65,"reinforced":false},
+  "stars": [27,51],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":24,"tough":1.8},
+    {"type":"trap","at":60,"x":-3,"kind":"spikes"},
+    {"type":"divider","at":64,"to":112,"lane":0},
+    {"type":"horde","at":71,"lane":1,"kind":"walker","count":8,"tough":2.8},
+    {"type":"gates","at":71,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"crate","at":79,"lane":1,"weapon":"minigun","hp":101},
+    {"type":"gates","at":79,"charge":{"damage":16,"limit":6},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"gates","at":87,"charge":{"damage":15.2,"limit":8},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"gates","at":95,"charge":{"damage":16.7,"limit":9},"gates":[{"lane":0,"op":"add","value":4}]},
+    {"type":"gates","at":103,"charge":{"damage":16.4,"limit":11},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"add","value":8}]},
+    {"type":"horde","at":136,"kind":"bloater","count":6,"tough":2.5},
+    {"type":"horde","at":137,"kind":"walker","count":44,"tough":2.5},
+    {"type":"trap","at":148,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":148,"x":-2.3,"kind":"mine"},
+    {"type":"trap","at":148,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":148,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":159,"charge":{"damage":16.5,"limit":13},"gates":[{"lane":0,"op":"mul","value":2}]},
+    {"type":"crate","at":178,"lane":0,"weapon":"minigun","hp":619},
+    {"type":"horde","at":203,"kind":"walker","count":117,"tough":10},
+    {"type":"trap","at":214,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":214,"x":3.7,"kind":"mine"}
+  ]
+}

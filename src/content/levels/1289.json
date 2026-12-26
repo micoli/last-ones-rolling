@@ -1,0 +1,33 @@
+{
+  "id": 1289,
+  "length": 397,
+  "lanes": 2,
+  "start": 8,
+  "stars": [47,88],
+  "items": [
+    {"type":"divider","at":17,"to":49,"lane":0},
+    {"type":"horde","at":24,"lane":1,"kind":"walker","count":5,"tough":3.6},
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"add","value":2}]},
+    {"type":"crate","at":32,"lane":1,"weapon":"minigun","hp":49},
+    {"type":"gates","at":32,"charge":{"damage":14.4,"limit":3},"gates":[{"lane":0,"op":"add","value":2}]},
+    {"type":"gates","at":40,"charge":{"damage":14,"limit":4},"gates":[{"lane":0,"op":"add","value":2},{"lane":1,"op":"add","value":4}]},
+    {"type":"horde","at":73,"kind":"walker","count":16,"tough":3.2},
+    {"type":"horde","at":78,"kind":"gunner","count":2,"tough":4},
+    {"type":"gates","at":100,"charge":{"damage":17.6,"limit":4},"gates":[{"lane":0,"op":"add","value":10}]},
+    {"type":"horde","at":125,"kind":"walker","count":24,"tough":3.7},
+    {"type":"horde","at":130,"kind":"gunner","count":4,"tough":3.5},
+    {"type":"gates","at":152,"charge":{"damage":16.7,"limit":7},"gates":[{"lane":0,"op":"add","value":15},{"lane":1,"op":"sub","value":7}]},
+    {"type":"horde","at":177,"kind":"walker","count":32,"tough":4.7},
+    {"type":"horde","at":182,"kind":"gunner","count":5,"tough":4.8},
+    {"type":"gates","at":204,"charge":{"damage":15.7,"limit":12},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"add","value":23}]},
+    {"type":"crate","at":223,"lane":1,"weapon":"smg","hp":347},
+    {"type":"horde","at":248,"kind":"walker","count":47,"tough":10.3},
+    {"type":"horde","at":253,"kind":"gunner","count":7,"tough":11.1},
+    {"type":"gates","at":275,"charge":{"damage":30.2,"limit":19},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"add","value":32}]},
+    {"type":"horde","at":300,"kind":"walker","count":69,"tough":11.3},
+    {"type":"horde","at":305,"kind":"gunner","count":10,"tough":12.4},
+    {"type":"gates","at":327,"charge":{"damage":30.3,"limit":29},"gates":[{"lane":0,"op":"sub","value":57},{"lane":1,"op":"add","value":38}]},
+    {"type":"horde","at":352,"kind":"walker","count":83,"tough":14.1},
+    {"type":"horde","at":357,"kind":"gunner","count":10,"tough":18.7}
+  ]
+}

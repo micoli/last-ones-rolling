@@ -1,0 +1,31 @@
+{
+  "id": 1236,
+  "length": 342,
+  "lanes": 3,
+  "start": 7,
+  "stars": [54,102],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"add","value":7},{"lane":2,"op":"add","value":5}]},
+    {"type":"horde","at":49,"kind":"runner","count":18,"tough":0.5},
+    {"type":"gates","at":71,"charge":{"damage":14.8,"limit":4},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"div","value":2},{"lane":2,"op":"mul","value":2}]},
+    {"type":"crate","at":90,"lane":2,"weapon":"shotgun","hp":76},
+    {"type":"crate","at":90,"lane":0,"weapon":"flamethrower","hp":62},
+    {"type":"horde","at":115,"kind":"walker","count":24,"tough":0.6},
+    {"type":"horde","at":120,"kind":"gunner","count":4,"tough":0.6},
+    {"type":"trap","at":131,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":131,"x":3,"kind":"spikes"},
+    {"type":"divider","at":135,"to":175,"lane":0},
+    {"type":"divider","at":135,"to":175,"lane":1},
+    {"type":"horde","at":142,"lane":1,"kind":"walker","count":13,"tough":0.8},
+    {"type":"gates","at":142,"charge":{"damage":43.4,"limit":7},"gates":[{"lane":2,"op":"add","value":7}]},
+    {"type":"crate","at":150,"lane":1,"weapon":"minigun","hp":208},
+    {"type":"gates","at":150,"charge":{"damage":40.4,"limit":10},"gates":[{"lane":0,"op":"sub","value":2},{"lane":2,"op":"add","value":7}]},
+    {"type":"gates","at":158,"charge":{"damage":39.8,"limit":13},"gates":[{"lane":2,"op":"add","value":7}]},
+    {"type":"gates","at":166,"charge":{"damage":40.1,"limit":16},"gates":[{"lane":1,"op":"add","value":14},{"lane":2,"op":"add","value":7}]},
+    {"type":"horde","at":199,"kind":"runner","count":54,"tough":1.4},
+    {"type":"roadblock","at":233,"hp":1622},
+    {"type":"gates","at":249,"charge":{"damage":41,"limit":19},"gates":[{"lane":0,"op":"sub","value":27},{"lane":1,"op":"add","value":40},{"lane":2,"op":"sub","value":37}]},
+    {"type":"horde","at":274,"kind":"runner","count":98,"tough":1.3},
+    {"type":"roadblock","at":308,"hp":3073}
+  ]
+}

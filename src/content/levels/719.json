@@ -1,0 +1,31 @@
+{
+  "id": 719,
+  "length": 360,
+  "lanes": 3,
+  "start": 9,
+  "stars": [54,102],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"add","value":7},{"lane":1,"op":"add","value":3},{"lane":2,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":16,"tough":3.4},
+    {"type":"horde","at":54,"kind":"spitter","count":3,"tough":5.2},
+    {"type":"roadblock","at":88,"hp":101},
+    {"type":"gates","at":104,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":10},{"lane":2,"op":"div","value":2}]},
+    {"type":"crate","at":123,"lane":2,"vehicle":"truck","hp":176},
+    {"type":"horde","at":148,"kind":"walker","count":27,"tough":4.7},
+    {"type":"horde","at":153,"kind":"gunner","count":4,"tough":5.1},
+    {"type":"roadblock","at":187,"hp":127},
+    {"type":"divider","at":196,"to":228,"lane":0},
+    {"type":"divider","at":196,"to":228,"lane":1},
+    {"type":"horde","at":203,"lane":2,"kind":"walker","count":13,"tough":7.1},
+    {"type":"gates","at":203,"charge":{"damage":16,"limit":9},"gates":[{"lane":0,"op":"add","value":8}]},
+    {"type":"crate","at":211,"lane":2,"weapon":"minigun","hp":214},
+    {"type":"gates","at":211,"charge":{"damage":15.9,"limit":12},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"div","value":2}]},
+    {"type":"gates","at":219,"charge":{"damage":16.1,"limit":15},"gates":[{"lane":0,"op":"add","value":8},{"lane":2,"op":"add","value":16}]},
+    {"type":"horde","at":252,"kind":"bloater","count":7,"tough":6.3},
+    {"type":"horde","at":253,"kind":"walker","count":58,"tough":5.6},
+    {"type":"gates","at":275,"charge":{"damage":15.7,"limit":19},"gates":[{"lane":0,"op":"sub","value":24},{"lane":1,"op":"div","value":2},{"lane":2,"op":"add","value":29}]},
+    {"type":"crate","at":294,"lane":1,"vehicle":"truck","hp":541},
+    {"type":"horde","at":319,"kind":"bloater","count":12,"tough":5.9},
+    {"type":"horde","at":320,"kind":"walker","count":98,"tough":5.3}
+  ]
+}

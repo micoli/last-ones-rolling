@@ -1,0 +1,29 @@
+{
+  "id": 1238,
+  "length": 348,
+  "lanes": 2,
+  "start": 9,
+  "stars": [64,121],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"sub","value":4},{"lane":1,"op":"add","value":6}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"flamethrower","hp":59},
+    {"type":"crate","at":43,"lane":0,"weapon":"rocket","hp":50},
+    {"type":"horde","at":68,"kind":"runner","count":17,"tough":4.9},
+    {"type":"gates","at":90,"charge":{"damage":43.1,"limit":4},"gates":[{"lane":0,"op":"sub","value":8},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":109,"lane":1,"weapon":"shotgun","hp":333},
+    {"type":"crate","at":109,"lane":0,"weapon":"smg","hp":371},
+    {"type":"horde","at":134,"kind":"walker","count":21,"tough":4.2},
+    {"type":"horde","at":139,"kind":"spitter","count":4,"tough":6.3},
+    {"type":"trap","at":150,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":150,"x":0.7,"kind":"mine"},
+    {"type":"gates","at":161,"charge":{"damage":43.1,"limit":8},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"add","value":17}]},
+    {"type":"horde","at":186,"kind":"runner","count":39,"tough":8},
+    {"type":"trap","at":197,"x":0,"kind":"spikes"},
+    {"type":"trap","at":197,"x":3,"kind":"spikes"},
+    {"type":"gates","at":208,"charge":{"damage":43.5,"limit":13},"gates":[{"lane":0,"op":"add","value":26},{"lane":1,"op":"sub","value":17}]},
+    {"type":"horde","at":233,"kind":"runner","count":69,"tough":7.7},
+    {"type":"gates","at":255,"charge":{"damage":43.2,"limit":21},"gates":[{"lane":0,"op":"add","value":14},{"lane":1,"op":"add","value":34}]},
+    {"type":"horde","at":280,"kind":"runner","count":98,"tough":8.7},
+    {"type":"roadblock","at":314,"hp":1053}
+  ]
+}

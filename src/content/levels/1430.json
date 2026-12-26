@@ -1,0 +1,21 @@
+{
+  "id": 1430,
+  "length": 249,
+  "lanes": 2,
+  "start": 8,
+  "boss": {"kind":"snowplough","hp":1938,"pace":3.2,"share":0.5,"reinforced":false},
+  "stars": [14,27],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":12,"tough":3},
+    {"type":"horde","at":54,"kind":"gunner","count":2,"tough":2.9},
+    {"type":"roadblock","at":88,"hp":94},
+    {"type":"gates","at":104,"charge":{"damage":16,"limit":4},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"sub","value":7}]},
+    {"type":"horde","at":129,"kind":"walker","count":28,"tough":4.3},
+    {"type":"horde","at":134,"kind":"gunner","count":4,"tough":4.8},
+    {"type":"gates","at":156,"charge":{"damage":16,"limit":12},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":25}]},
+    {"type":"crate","at":175,"lane":0,"vehicle":"truck","hp":468},
+    {"type":"horde","at":200,"kind":"walker","count":73,"tough":3.6},
+    {"type":"horde","at":205,"kind":"gunner","count":10,"tough":4.2}
+  ]
+}

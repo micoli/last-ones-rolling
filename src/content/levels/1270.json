@@ -1,0 +1,24 @@
+{
+  "id": 1270,
+  "length": 292,
+  "lanes": 2,
+  "start": 8,
+  "boss": {"kind":"mole","hp":11342,"pace":2.9,"share":0.2,"reinforced":true},
+  "stars": [63,119],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"smg","hp":58},
+    {"type":"horde","at":68,"kind":"walker","count":15,"tough":1.1},
+    {"type":"horde","at":73,"kind":"spitter","count":3,"tough":1.5},
+    {"type":"roadblock","at":107,"hp":214},
+    {"type":"gates","at":123,"charge":{"damage":30.7,"limit":4},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":3}]},
+    {"type":"horde","at":148,"kind":"walker","count":29,"tough":1.8},
+    {"type":"horde","at":153,"kind":"spitter","count":5,"tough":3.1},
+    {"type":"trap","at":164,"x":3,"kind":"spikes"},
+    {"type":"gates","at":175,"charge":{"damage":30.7,"limit":12},"gates":[{"lane":0,"op":"sub","value":16},{"lane":1,"op":"add","value":91}]},
+    {"type":"crate","at":194,"lane":0,"weapon":"rocket","hp":983},
+    {"type":"horde","at":219,"kind":"bloater","count":14,"tough":3.2},
+    {"type":"horde","at":220,"kind":"walker","count":112,"tough":2.9},
+    {"type":"roadblock","at":254,"hp":1447}
+  ]
+}

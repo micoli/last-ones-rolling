@@ -1,0 +1,33 @@
+{
+  "id": 2205,
+  "length": 369,
+  "lanes": 2,
+  "start": 6,
+  "stars": [23,42],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":0,"op":"add","value":4},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":10,"tough":4.3},
+    {"type":"horde","at":54,"kind":"gunner","count":2,"tough":3.4},
+    {"type":"trap","at":65,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":65,"x":0.7,"kind":"mine"},
+    {"type":"trap","at":65,"x":3,"kind":"spikes"},
+    {"type":"gates","at":76,"charge":{"damage":16,"limit":3},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":4}]},
+    {"type":"horde","at":101,"kind":"walker","count":19,"tough":4.9},
+    {"type":"horde","at":106,"kind":"gunner","count":3,"tough":5},
+    {"type":"roadblock","at":140,"hp":57},
+    {"type":"divider","at":149,"to":197,"lane":0},
+    {"type":"horde","at":156,"lane":1,"kind":"walker","count":11,"tough":6.1},
+    {"type":"gates","at":156,"charge":{"damage":16,"limit":6},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"crate","at":164,"lane":1,"weapon":"minigun","hp":141},
+    {"type":"gates","at":164,"charge":{"damage":15.7,"limit":8},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":172,"charge":{"damage":15.8,"limit":10},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":180,"charge":{"damage":16.2,"limit":12},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":188,"charge":{"damage":15.6,"limit":15},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"add","value":10}]},
+    {"type":"horde","at":221,"kind":"walker","count":41,"tough":7.1},
+    {"type":"horde","at":226,"kind":"gunner","count":6,"tough":7.8},
+    {"type":"roadblock","at":260,"hp":303},
+    {"type":"gates","at":276,"charge":{"damage":16.3,"limit":17},"gates":[{"lane":0,"op":"add","value":24},{"lane":1,"op":"div","value":2}]},
+    {"type":"horde","at":301,"kind":"runner","count":63,"tough":13.6},
+    {"type":"roadblock","at":335,"hp":254}
+  ]
+}

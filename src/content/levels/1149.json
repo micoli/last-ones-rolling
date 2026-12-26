@@ -1,0 +1,31 @@
+{
+  "id": 1149,
+  "length": 397,
+  "lanes": 3,
+  "start": 8,
+  "stars": [68,127],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":2},{"lane":2,"op":"add","value":6}]},
+    {"type":"crate","at":43,"lane":1,"vehicle":"truck","hp":63},
+    {"type":"horde","at":68,"kind":"runner","count":17,"tough":2.1},
+    {"type":"trap","at":79,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":79,"x":0.7,"kind":"mine"},
+    {"type":"gates","at":90,"charge":{"damage":16,"limit":4},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":7},{"lane":2,"op":"sub","value":6}]},
+    {"type":"crate","at":109,"lane":1,"vehicle":"truck","hp":125},
+    {"type":"horde","at":134,"kind":"brute","count":4,"tough":0.8},
+    {"type":"horde","at":136,"kind":"walker","count":15,"tough":1.3},
+    {"type":"gates","at":158,"charge":{"damage":16,"limit":8},"gates":[{"lane":0,"op":"sub","value":15},{"lane":1,"op":"add","value":7},{"lane":2,"op":"add","value":18}]},
+    {"type":"horde","at":183,"kind":"runner","count":43,"tough":3.2},
+    {"type":"trap","at":194,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":194,"x":-2.3,"kind":"mine"},
+    {"type":"gates","at":205,"charge":{"damage":16.4,"limit":13},"gates":[{"lane":0,"op":"sub","value":14},{"lane":1,"op":"add","value":28},{"lane":2,"op":"add","value":20}]},
+    {"type":"crate","at":224,"lane":2,"weapon":"minigun","hp":414},
+    {"type":"crate","at":224,"lane":1,"weapon":"shotgun","hp":332},
+    {"type":"horde","at":249,"kind":"walker","count":61,"tough":7.5},
+    {"type":"horde","at":254,"kind":"gunner","count":9,"tough":8.1},
+    {"type":"roadblock","at":288,"hp":2379},
+    {"type":"gates","at":304,"charge":{"damage":56.6,"limit":22},"gates":[{"lane":0,"op":"add","value":21},{"lane":1,"op":"add","value":38},{"lane":2,"op":"add","value":21}]},
+    {"type":"horde","at":329,"kind":"runner","count":90,"tough":15.6},
+    {"type":"roadblock","at":363,"hp":3987}
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": 1150,
+  "length": 225,
+  "lanes": 3,
+  "start": 9,
+  "boss": {"kind":"driller","hp":5213,"pace":3.1,"share":0.35,"reinforced":false},
+  "stars": [58,109],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":3},{"lane":2,"op":"sub","value":3}]},
+    {"type":"crate","at":43,"lane":2,"vehicle":"truck","hp":47},
+    {"type":"horde","at":68,"kind":"runner","count":19,"tough":0.7},
+    {"type":"gates","at":90,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"sub","value":6},{"lane":2,"op":"add","value":25}]},
+    {"type":"crate","at":109,"lane":0,"vehicle":"truck","hp":140},
+    {"type":"horde","at":134,"kind":"runner","count":42,"tough":1.1},
+    {"type":"gates","at":156,"charge":{"damage":15.4,"limit":14},"gates":[{"lane":0,"op":"add","value":34},{"lane":1,"op":"add","value":71},{"lane":2,"op":"add","value":52}]},
+    {"type":"horde","at":181,"kind":"runner","count":98,"tough":1.2}
+  ]
+}

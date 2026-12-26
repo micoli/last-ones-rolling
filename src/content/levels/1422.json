@@ -1,0 +1,30 @@
+{
+  "id": 1422,
+  "length": 316,
+  "lanes": 3,
+  "start": 6,
+  "stars": [81,152],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"div","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"crate","at":43,"lane":1,"vehicle":"truck","hp":59},
+    {"type":"horde","at":68,"kind":"walker","count":11,"tough":3.2},
+    {"type":"horde","at":73,"kind":"gunner","count":2,"tough":2.8},
+    {"type":"gates","at":95,"charge":{"damage":16,"limit":3},"gates":[{"lane":1,"op":"add","value":13},{"lane":2,"op":"div","value":2}]},
+    {"type":"horde","at":120,"kind":"walker","count":21,"tough":4},
+    {"type":"horde","at":125,"kind":"gunner","count":3,"tough":4.5},
+    {"type":"gates","at":147,"charge":{"damage":15,"limit":7},"gates":[{"lane":0,"op":"sub","value":6},{"lane":1,"op":"sub","value":8},{"lane":2,"op":"add","value":26}]},
+    {"type":"crate","at":166,"lane":1,"vehicle":"truck","hp":268},
+    {"type":"horde","at":191,"kind":"walker","count":36,"tough":5.3},
+    {"type":"horde","at":196,"kind":"gunner","count":5,"tough":6.1},
+    {"type":"divider","at":211,"to":251,"lane":0},
+    {"type":"divider","at":211,"to":251,"lane":1},
+    {"type":"horde","at":218,"lane":2,"kind":"walker","count":24,"tough":5.3},
+    {"type":"gates","at":218,"charge":{"damage":15.7,"limit":14},"gates":[{"lane":0,"op":"add","value":13}]},
+    {"type":"crate","at":226,"lane":2,"weapon":"minigun","hp":331},
+    {"type":"gates","at":226,"charge":{"damage":16.4,"limit":18},"gates":[{"lane":0,"op":"add","value":13},{"lane":1,"op":"sub","value":2}]},
+    {"type":"gates","at":234,"charge":{"damage":16.3,"limit":23},"gates":[{"lane":0,"op":"add","value":13}]},
+    {"type":"gates","at":242,"charge":{"damage":16,"limit":29},"gates":[{"lane":0,"op":"add","value":13},{"lane":2,"op":"add","value":26}]},
+    {"type":"horde","at":275,"kind":"bloater","count":14,"tough":5.8},
+    {"type":"horde","at":276,"kind":"walker","count":111,"tough":5.4}
+  ]
+}

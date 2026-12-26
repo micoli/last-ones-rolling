@@ -1,0 +1,24 @@
+{
+  "id": 680,
+  "length": 237,
+  "lanes": 2,
+  "start": 8,
+  "boss": {"kind":"wrecker","hp":4500,"pace":2.8,"share":0.5,"reinforced":true},
+  "stars": [41,76],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":3}]},
+    {"type":"horde","at":49,"kind":"bloater","count":3,"tough":1},
+    {"type":"horde","at":50,"kind":"walker","count":26,"tough":0.8},
+    {"type":"gates","at":72,"charge":{"damage":16,"limit":6},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":18}]},
+    {"type":"horde","at":97,"kind":"bloater","count":6,"tough":1.1},
+    {"type":"horde","at":98,"kind":"walker","count":49,"tough":1},
+    {"type":"roadblock","at":132,"hp":310},
+    {"type":"gates","at":148,"charge":{"damage":16,"limit":12},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":21}]},
+    {"type":"crate","at":167,"lane":0,"weapon":"flamethrower","hp":394},
+    {"type":"crate","at":167,"lane":1,"weapon":"minigun","hp":289},
+    {"type":"horde","at":192,"kind":"bloater","count":10,"tough":4},
+    {"type":"horde","at":193,"kind":"walker","count":80,"tough":3.7},
+    {"type":"trap","at":204,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":204,"x":-2.3,"kind":"mine"}
+  ]
+}

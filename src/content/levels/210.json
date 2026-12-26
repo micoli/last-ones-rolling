@@ -1,0 +1,24 @@
+{
+  "id": 210,
+  "length": 272,
+  "lanes": 3,
+  "start": 8,
+  "boss": {"kind":"towman","hp":6593,"pace":3.3,"share":0.2,"reinforced":false},
+  "stars": [32,59],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"div","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"crate","at":43,"lane":0,"weapon":"flamethrower","hp":41},
+    {"type":"crate","at":43,"lane":1,"weapon":"shotgun","hp":52},
+    {"type":"horde","at":68,"kind":"runner","count":15,"tough":2.2},
+    {"type":"trap","at":79,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":79,"x":-2.3,"kind":"mine"},
+    {"type":"trap","at":79,"x":0,"kind":"spikes"},
+    {"type":"gates","at":90,"charge":{"damage":43.7,"limit":4},"gates":[{"lane":0,"op":"sub","value":8},{"lane":1,"op":"sub","value":4},{"lane":2,"op":"add","value":23}]},
+    {"type":"crate","at":109,"lane":0,"weapon":"shotgun","hp":288},
+    {"type":"horde","at":134,"kind":"runner","count":33,"tough":2.8},
+    {"type":"gates","at":156,"charge":{"damage":44.3,"limit":10},"gates":[{"lane":0,"op":"add","value":20},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"crate","at":175,"lane":2,"weapon":"shotgun","hp":582},
+    {"type":"horde","at":200,"kind":"runner","count":65,"tough":3.2},
+    {"type":"roadblock","at":234,"hp":333}
+  ]
+}
