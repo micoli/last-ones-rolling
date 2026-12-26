@@ -1,30 +1,34 @@
 import { describe, expect, it } from 'vitest'
 import { idleWins, play } from '../bots/play.ts'
 import { CLUMSY } from '../bots/profile.ts'
-import { levelAt } from './levels.ts'
-import { LEVEL_COUNT } from './rules.ts'
+import { loadLevel } from './levels.ts'
+import { SAMPLED_LEVELS } from './samples.ts'
 
-const IDS = Array.from({ length: LEVEL_COUNT }, (_, index) => index + 1)
-const TENS = Array.from({ length: LEVEL_COUNT / 10 }, (_, index) => index)
+const TENS = Array.from({ length: 20 }, (_, index) => index)
+// The first, a middle and the last cycle.
+const CYCLES = [20, 120, 220]
 
 describe('difficulty', () => {
-  it('asks the player to steer, past the first quarter', () => {
-    const free = IDS.slice(24).filter((id) => idleWins(levelAt(id)) > 0)
+  it('asks the player to steer, past the first quarter', async () => {
+    const levels = await Promise.all(SAMPLED_LEVELS.slice(24).map(loadLevel))
+    const free = levels.filter((level) => idleWins(level) > 0).map(({ id }) => id)
     expect(free).toEqual([])
   }, 60_000)
 
   const RUNS = 5
-  const winsOfTen = (ten: number) => {
+  const winsOfTen = async (ten: number) => {
     let wins = 0
-    for (const id of IDS.slice(ten * 10, ten * 10 + 10)) {
+    for (let id = ten * 10 + 1; id <= ten * 10 + 10; id++) {
+      const level = await loadLevel(id)
       // Never the same seeds twice: a lucky one would be lucky at every level.
-      for (let run = 0; run < RUNS; run++) if (play(levelAt(id), CLUMSY, id * 100 + run).won) wins++
+      for (let run = 0; run < RUNS; run++) if (play(level, CLUMSY, id * 100 + run).won) wins++
     }
     return wins / (10 * RUNS)
   }
 
-  it('rises along the campaign for a clumsy player', { timeout: 120_000 }, () => {
-    const wins = TENS.map(winsOfTen)
+  it('rises along the campaign for a clumsy player', { timeout: 120_000 }, async () => {
+    const wins: number[] = []
+    for (const ten of TENS) wins.push(await winsOfTen(ten))
     const [first, second] = [wins.slice(0, 10), wins.slice(10)]
     expect(first[0]).toBeGreaterThan(0.85)
     expect(first.at(-1)).toBeLessThan(0.45)
@@ -33,5 +37,11 @@ describe('difficulty', () => {
     for (const half of [first, second]) {
       for (let ten = 2; ten < half.length; ten++) expect(half[ten]!).toBeLessThan(half[ten - 2]! + 0.15)
     }
+  })
+
+  it.each(CYCLES)('starts over, then rises again, in the cycle that begins at the ten %i', { timeout: 60_000 }, async (ten) => {
+    const [first, last] = [await winsOfTen(ten), await winsOfTen(ten + 9)]
+    expect(first).toBeGreaterThan(0.4)
+    expect(last).toBeLessThan(0.35)
   })
 })

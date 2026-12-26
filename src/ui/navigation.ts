@@ -12,9 +12,19 @@ interface Navigation {
   from: number
   piloted: boolean
   session: Session | null
+  // The level could not be loaded.
+  missing: boolean
 }
 
-export const useNavigation = create<Navigation>(() => ({ screen: 'home', level: 1, attempt: 0, from: 0, piloted: false, session: null }))
+export const useNavigation = create<Navigation>(() => ({
+  screen: 'home',
+  level: 1,
+  attempt: 0,
+  from: 0,
+  piloted: false,
+  session: null,
+  missing: false,
+}))
 
 export const goTo = (screen: Exclude<Screen, 'play'>) => {
   playSound('click')

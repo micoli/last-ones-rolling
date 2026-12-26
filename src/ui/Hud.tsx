@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { levelAt } from '../content/levels.ts'
 import { useI18n } from '../i18n/language.ts'
 import { type Hud as HudState, useHud } from '../play/hud.ts'
 import { useProgress } from '../progress/store.ts'
 import { BossBar } from './BossBar.tsx'
 import { Icon } from './Icon.tsx'
+import { MissingSheet } from './MissingSheet.tsx'
 import { useNavigation } from './navigation.ts'
 import { PauseSheet } from './PauseSheet.tsx'
 import { ResultSheet } from './ResultSheet.tsx'
@@ -15,10 +15,10 @@ const pickShown = ({ phase, countdown, weapon, progress, boss, hint }: HudState)
 
 export const Hud = () => {
   const { t } = useI18n()
-  const { level, session } = useNavigation()
+  const { level, session, missing } = useNavigation()
   const difficulty = useProgress((state) => state.difficulty)
   const { phase, countdown, weapon, progress, boss, hint } = useHud(useShallow(pickShown))
-  const advice = levelAt(level).hint
+  const advice = session?.level.hint
 
   useEffect(() => {
     const toggle = (event: KeyboardEvent) => {
@@ -30,6 +30,7 @@ export const Hud = () => {
     return () => removeEventListener('keydown', toggle)
   }, [session])
 
+  if (missing) return <MissingSheet />
   return (
     <main className="hud">
       <header>

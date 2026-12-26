@@ -1,6 +1,7 @@
 import type { BossId, GateSpec, HintId, Level, WeaponId, ZombieId } from '../../src/content/types.ts'
 import { between, pick, type Random, random } from '../../src/sim/random.ts'
 import { applied, Builder, strengthOf } from './builder.ts'
+import { type Place, placeOf, type Theme } from './cycles.ts'
 
 const DEBUTS: [ZombieId, number][] = [
   ['walker', 1],
@@ -68,12 +69,13 @@ const armsFor = (level: number, current: WeaponId) =>
 
 const byStrength = (a: WeaponId, b: WeaponId) => strengthOf(b) - strengthOf(a)
 
-const addHorde = (builder: Builder, luck: Random, level: number, weight: number, imposed?: ZombieId) => {
+const addHorde = (builder: Builder, luck: Random, level: number, weight: number, imposed?: ZombieId, theme?: Theme) => {
   const known = DEBUTS.filter(([, debut]) => debut <= level).map(([kind]) => kind)
   // A newcomer shows up often in the ten levels that introduce it.
   const latest = known.at(-1)!
-  const kind = imposed ?? (chance(luck, level > 100 ? 0.15 : 0.35) ? latest : pick(luck, known))
-  const count = crowd(builder, luck)
+  const usual = () => (chance(luck, level > 100 ? 0.15 : 0.35) ? latest : pick(luck, known))
+  const kind = imposed ?? (theme ? pick(luck, favoured(luck, known, theme.zombies)) : usual())
+  const count = crowd(builder, luck, theme?.crowd)
   if (kind === 'walker') builder.horde('walker', count, 1.15 * weight)
   if (kind === 'runner') builder.horde('runner', count * 0.7, 0.85 * weight)
   if (kind === 'brute') {
@@ -101,10 +103,17 @@ const addChoice = (builder: Builder, luck: Random, growth: number) => {
   builder.gates(best, ...others.filter(() => chance(luck, 0.85)).map((lane) => decoy(luck, lane, builder.count, best)))
 }
 
-const addArmoury = (builder: Builder, luck: Random, level: number) => {
+// Most of the time, only what the theme of the ten favours.
+const favoured = <T>(luck: Random, all: T[], liked: T[] | undefined) => {
+  if (!liked) return all
+  const kept = all.filter((one) => liked.includes(one))
+  return kept.length > 0 && chance(luck, 0.65) ? kept : all
+}
+
+const addArmoury = (builder: Builder, luck: Random, level: number, theme?: Theme) => {
   const arms = armsFor(level, builder.weapon)
   const [first, second] = shuffledLanes(luck, builder.plan.lanes)
-  const weapon = pick(luck, arms)
+  const weapon = pick(luck, favoured(luck, arms, theme?.arms))
   builder.crate(weapon, first!, between(luck, 1.1, 1.7))
   const rest = arms.filter((candidate) => candidate !== weapon)
   if (rest.length > 0 && chance(luck, 0.45)) builder.crate(pick(luck, rest), second!, between(luck, 1.1, 1.7))
@@ -144,12 +153,18 @@ const addTraps = (builder: Builder, luck: Random, back: number) => {
   }
 }
 
+const bossRun = ({ boss, progress }: Place): [BossId, number, number] | undefined =>
+  boss && [boss.kind, Math.round((3.4 - 0.7 * progress) * 10) / 10, Math.round(16 + 5 * progress)]
+
 export const generate = (id: number, seed: number, threat: number): Level => {
   const luck: Random = { seed: id * 1000 + seed }
-  const progress = Math.min(1, (id - 1) / 99)
-  const boss = BOSS_RUNS[id]
+  const place = placeOf(id)
+  const theme = place?.theme
+  // A cycle starts with shorter levels and smaller squads than the one before ends with.
+  const progress = place ? 0.45 + 0.55 * place.progress : Math.min(1, (id - 1) / 99)
+  const boss = place ? bossRun(place) : BOSS_RUNS[id]
   const second = id >= SECOND_CAMPAIGN
-  const lanes = id >= 25 && chance(luck, 0.4) ? 3 : 2
+  const lanes = id >= 25 && chance(luck, theme?.threeLanes ?? 0.4) ? 3 : 2
   const start = 4 + Math.floor(random(luck) * 4 + progress * 4)
   const hint = LESSONS[id]
   const builder = new Builder({ id, lanes, start, threat, ...(hint && { hint }) })
@@ -159,26 +174,26 @@ export const generate = (id: number, seed: number, threat: number): Level => {
   for (let beat = 0; beat < beats; beat++) {
     const growth = Math.max(1.15, (goal / builder.count) ** (1 / (beats - beat)))
     const armed = beat > 0 || id > 12
-    if (id > 5 && chance(luck, 0.3)) addFork(builder, luck, id, growth)
+    if (id > 5 && chance(luck, theme?.fork ?? 0.3)) addFork(builder, luck, id, growth)
     else {
       addChoice(builder, luck, growth)
       if (armed && chance(luck, 0.5)) {
         builder.walk(19)
-        if (second && chance(luck, 0.35)) builder.crate('truck', Math.floor(random(luck) * lanes), 1.3)
-        else addArmoury(builder, luck, id)
+        if (second && chance(luck, theme?.truck ?? 0.35)) builder.crate('truck', Math.floor(random(luck) * lanes), 1.3)
+        else addArmoury(builder, luck, id, theme)
       }
     }
     if (hint === 'vehicle' && beat === 0) builder.walk(19).crate('truck', 0, 1.1)
     builder.walk(25)
-    addHorde(builder, luck, id, 0.85 + (0.3 * beat) / beats, hint === 'gunner' && beat === 0 ? hint : undefined)
+    addHorde(builder, luck, id, 0.85 + (0.3 * beat) / beats, hint === 'gunner' && beat === 0 ? hint : undefined, theme)
     builder.walk(22)
-    if (second && ((hint === 'roadblock' && beat === 0) || chance(luck, 0.32))) {
+    if (second && ((hint === 'roadblock' && beat === 0) || chance(luck, theme?.roadblock ?? 0.32))) {
       builder.walk(12).roadblock().walk(16)
       continue
     }
-    if (id >= FIRST_TRAPS && ((hint === 'trap' && beat === 0) || chance(luck, 0.55))) addTraps(builder, luck, 11)
+    if (id >= FIRST_TRAPS && ((hint === 'trap' && beat === 0) || chance(luck, theme?.trap ?? 0.55))) addTraps(builder, luck, 11)
   }
   if (!boss) return builder.walk(4).finish()
   const [kind, pace, seconds] = boss
-  return builder.walk(8).finish({ kind, pace, seconds, reinforced: id > 150 })
+  return builder.walk(8).finish({ kind, pace, seconds, reinforced: place?.boss?.reinforced ?? id > 150 })
 }

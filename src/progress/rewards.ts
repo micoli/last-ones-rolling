@@ -5,7 +5,10 @@ import { coinFactor, type Upgrades } from '../content/upgrades.ts'
 const AGAIN = 0.25
 const LOSS = 0.4
 
-export const payout = (id: number) => 50 + 3 * id
+// Later levels are no harder than the two hundredth, and must not flood the workshop with coins.
+const BEST_PAID = 200
+
+export const payout = (id: number) => 50 + 3 * Math.min(BEST_PAID, id)
 
 export interface Outcome {
   won: boolean

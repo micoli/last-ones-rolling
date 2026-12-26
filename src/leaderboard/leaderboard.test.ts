@@ -1,4 +1,5 @@
 import { beforeEach, expect, it } from 'vitest'
+import { LEVEL_COUNT } from '../content/rules.ts'
 import { cleanName, type Entry, parseEntry, standingsOf } from './entry.ts'
 import { merge, RANKED, rank, shortlist } from './ranking.ts'
 import { isGenuine, loadSigner } from './signature.ts'
@@ -68,7 +69,7 @@ it('refuses impossible entries', () => {
     { ...good, name: ' ada' },
     { ...good, at: 'now' },
     easy(4, 1),
-    easy(201, 201),
+    easy(LEVEL_COUNT + 1, LEVEL_COUNT + 1),
     easy(-1, 0),
   ])
     expect(parseEntry(bad)).toBeNull()

@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest'
-import { levelAt } from '../content/levels.ts'
+import { loadLevel } from '../content/levels.ts'
 import { FIRST_OUTFIT, FIXED_OUTFITS } from '../content/outfits.ts'
 import { NO_UPGRADES, UPGRADE_STEPS, upgradePrice } from '../content/upgrades.ts'
 import { coinsFor, payout, starsFor } from './rewards.ts'
@@ -17,30 +17,31 @@ import {
   wornOutfit,
 } from './store.ts'
 
+const [first, second] = [await loadLevel(1), await loadLevel(2)]
 const win = { won: true, survivors: 500, share: 1, overflow: 0 }
 
 beforeEach(eraseProgress)
 
 it('unlocks a level by winning the one before', () => {
   expect(isUnlocked(useProgress.getState(), 2)).toBe(false)
-  recordOutcome(levelAt(1), win)
+  recordOutcome(first, win)
   expect(isUnlocked(useProgress.getState(), 2)).toBe(true)
   expect(isUnlocked(useProgress.getState(), 3)).toBe(false)
 })
 
 it('keeps the best stars', () => {
-  recordOutcome(levelAt(1), win)
-  recordOutcome(levelAt(1), { ...win, survivors: 1 })
+  recordOutcome(first, win)
+  recordOutcome(first, { ...win, survivors: 1 })
   expect(useProgress.getState().stars.easy).toEqual([3])
 })
 
 it('keeps a separate progress for each difficulty', () => {
-  recordOutcome(levelAt(1), win)
-  recordOutcome(levelAt(2), win)
+  recordOutcome(first, win)
+  recordOutcome(second, win)
   chooseDifficulty('medium')
   expect(nextLevel(useProgress.getState())).toBe(1)
   expect(isUnlocked(useProgress.getState(), 2)).toBe(false)
-  recordOutcome(levelAt(1), { ...win, survivors: 1 })
+  recordOutcome(first, { ...win, survivors: 1 })
   expect(useProgress.getState().stars).toEqual({ easy: [3, 3], medium: [1], hard: [], inferno: [] })
   chooseDifficulty('easy')
   expect(nextLevel(useProgress.getState())).toBe(3)
@@ -58,9 +59,9 @@ it('pays a harder win more, but in full only once', () => {
   expect(coinsFor(10, win, false, NO_UPGRADES, 'inferno')).toBe(240)
   const lost = { won: false, survivors: 0, share: 0.5, overflow: 0 }
   expect(coinsFor(10, lost, false, NO_UPGRADES, 'inferno')).toBe(coinsFor(10, lost, false, NO_UPGRADES))
-  recordOutcome(levelAt(1), win)
+  recordOutcome(first, win)
   chooseDifficulty('medium')
-  expect(recordOutcome(levelAt(1), win).coins).toBe(Math.round(payout(1) * 0.25 * 1.5))
+  expect(recordOutcome(first, win).coins).toBe(Math.round(payout(1) * 0.25 * 1.5))
 })
 
 it('reads a save made before there were difficulties', () => {
@@ -81,6 +82,11 @@ it('pays a win again a quarter, and a loss by the distance', () => {
   expect(coinsFor(10, win, false, NO_UPGRADES)).toBe(80)
   expect(coinsFor(10, win, true, NO_UPGRADES)).toBe(20)
   expect(coinsFor(10, { won: false, survivors: 0, share: 0.5, overflow: 0 }, false, NO_UPGRADES)).toBe(16)
+})
+
+it('pays no more past the two hundredth level', () => {
+  expect(payout(200)).toBe(650)
+  expect(payout(2307)).toBe(650)
 })
 
 it('sells upgrades only to those who can pay', () => {

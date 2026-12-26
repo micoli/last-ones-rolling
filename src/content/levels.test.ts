@@ -1,21 +1,19 @@
 import { expect, it } from 'vitest'
 import { play } from '../bots/play.ts'
 import { STEADY } from '../bots/profile.ts'
-import { levelAt } from './levels.ts'
-import { LEVEL_COUNT } from './rules.ts'
+import { loadLevel } from './levels.ts'
+import { ALL_LEVELS, SAMPLED_LEVELS } from './samples.ts'
 import { levelSchema } from './schema.ts'
 
-const IDS = Array.from({ length: LEVEL_COUNT }, (_, index) => index + 1)
-
-it.each(IDS)('level %i follows the format', (id) => {
-  const level = levelAt(id)
+it.each(ALL_LEVELS)('level %i follows the format', async (id) => {
+  const level = await loadLevel(id)
   expect(levelSchema.parse(level)).toEqual(level)
   expect(level.id).toBe(id)
   expect(level.boss !== undefined).toBe(id % 10 === 0)
 })
 
-it.each(IDS)('level %i brings each novelty no sooner than announced', (id) => {
-  const { items } = levelAt(id)
+it.each(ALL_LEVELS)('level %i brings each novelty no sooner than announced', async (id) => {
+  const { items } = await loadLevel(id)
   const early = items.filter(
     (item) =>
       (id <= 80 && (item.type === 'trap' || (item.type === 'horde' && item.kind === 'gunner'))) ||
@@ -24,8 +22,8 @@ it.each(IDS)('level %i brings each novelty no sooner than announced', (id) => {
   expect(early).toEqual([])
 })
 
-it.each(IDS)('level %i never hides a roadblock', (id) => {
-  const { items } = levelAt(id)
+it.each(ALL_LEVELS)('level %i never hides a roadblock', async (id) => {
+  const { items } = await loadLevel(id)
   for (const block of items.filter((item) => item.type === 'roadblock')) {
     const near = items.filter(
       (item) =>
@@ -38,8 +36,8 @@ it.each(IDS)('level %i never hides a roadblock', (id) => {
   }
 })
 
-it.each(IDS)('level %i is won by a careful player without upgrades', (id) => {
-  const result = play(levelAt(id), STEADY)
+it.each(SAMPLED_LEVELS)('level %i is won by a careful player without upgrades', async (id) => {
+  const result = play(await loadLevel(id), STEADY)
   expect(result.won).toBe(true)
   expect(result.seconds).toBeLessThan(105)
 })

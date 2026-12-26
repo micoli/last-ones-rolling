@@ -9,6 +9,7 @@ import { createWorld } from '../../src/sim/create.ts'
 import { step } from '../../src/sim/step.ts'
 import { AUTHORED } from './authored.ts'
 import { strengthOf } from './builder.ts'
+import { placeOf } from './cycles.ts'
 import { generate } from './generate.ts'
 
 const RUNS = 40
@@ -23,11 +24,13 @@ const BOSS_THREATS = [1, 1.4, 0.7, 2, 0.5, 2.8, 0.35, 4]
 const BOSS_SHARES = [0.2, 0.35, 0.5, 0.65]
 
 // What a careful player should at least bring home, so that the stars mean something.
-const leastHome = (id: number) => (id % 10 === 0 ? 8 + id / 10 : Math.min(25, 5 + id))
+const leastHome = (id: number) => (id % 10 === 0 ? 8 + Math.min(200, id) / 10 : Math.min(25, 5 + id))
 
 export const expectedWins = (id: number) => {
+  const place = placeOf(id)
   // The second campaign starts easier than the first one ends: it has its own novelties to teach.
-  const slope = id <= 100 ? 1 - 0.78 * ((id - 1) / 99) : 0.6 - 0.45 * ((id - 101) / 99)
+  const second = 0.6 - 0.45 * (place?.progress ?? (id - 101) / 99)
+  const slope = id <= 100 ? 1 - 0.78 * ((id - 1) / 99) : second
   return Math.max(0.12, id % 10 === 0 ? slope - 0.12 : slope)
 }
 

@@ -79,10 +79,15 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 | The Sergeant | 140, 190 | Fires at the squad, and calls gunners |
 | The Wrecker | 150, 200 | Swings a ball at the middle, then along a side |
 
+Past level 200, the ten bosses take turns, in an order that shifts at each cycle. They are stronger in the second half of a cycle.
+
 ## Campaign
 
-- Two hundred levels, unlocked in order, in ten settings of twenty: suburban motorway, industrial zone, suspension bridge, tunnel, snowbound city, desert, harbour, jungle, military base, ruined city. A setting never changes the rules.
+- 2,307 levels, unlocked in order, in ten settings of twenty that come back every two hundred levels: suburban motorway, industrial zone, suspension bridge, tunnel, snowbound city, desert, harbour, jungle, military base, ruined city. A setting never changes the rules.
+- Past level 200, each hundred is a cycle: it starts with shorter, easier levels, and ends as hard as level 200. Each ten of a cycle has a theme, which favours some zombies, weapons and obstacles. The last cycle runs from 2201 to 2307.
+- The browser loads the levels by the hundred, and keeps them all for playing offline.
 - One to three stars, according to the survivors brought home compared with the simulated player. They unlock nothing, and their thresholds do not follow the upgrades.
+- A win pays more at each level up to the two hundredth, and the same from then on.
 - A first win pays in full, a win again a quarter, and a loss in proportion to the distance covered.
 - Four upgrades of ten steps each: starting survivors, damage, rate of fire, coins. Buying everything costs about what the first hundred levels pay. No level requires any at the easiest difficulty.
 

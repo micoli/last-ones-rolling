@@ -2,12 +2,14 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
+import { levelPacks } from './tools/packs/plugin.ts'
 
 export default defineConfig(({ mode }) => ({
   // Phones on the LAN need HTTPS: service workers and installation only exist in a secure context.
   plugins: [
     mode === 'lan' && basicSsl(),
     react(),
+    levelPacks(),
     VitePWA({
       // A new version waits for the player to accept it, on the home page: reloading would interrupt a level.
       registerType: 'prompt',

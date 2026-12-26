@@ -1,7 +1,8 @@
 import type { BossId, WeaponId, ZombieId } from './types.ts'
 
 export const STEP = 1 / 60
-export const LEVEL_COUNT = 200
+export const LEVEL_COUNT = 2307
+export const LEVELS_PER_PACK = 100
 export const ROUTE_WIDTH = 9
 export const MAX_SURVIVORS = 200
 export const RUN_SPEED = 6

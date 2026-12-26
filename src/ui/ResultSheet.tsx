@@ -1,4 +1,3 @@
-import { levelAt } from '../content/levels.ts'
 import { LEVEL_COUNT } from '../content/rules.ts'
 import { fill } from '../i18n/fill.ts'
 import { useI18n } from '../i18n/language.ts'
@@ -8,13 +7,13 @@ import { Stars } from './Stars.tsx'
 
 export const ResultSheet = () => {
   const { t } = useI18n()
-  const level = useNavigation((state) => state.level)
+  const { level, session } = useNavigation()
   const ending = useHud((hud) => hud.ending)
-  if (!ending) return null
+  if (!ending || !session) return null
   const { outcome, reward } = ending
   const { won, survivors, share, crashed } = outcome
   const title = won ? t.won : crashed ? t.crashed : t.lost
-  const target = reward.stars < 3 ? levelAt(level).stars[reward.stars - 1] : undefined
+  const target = reward.stars < 3 ? session.level.stars[reward.stars - 1] : undefined
   const last = level === LEVEL_COUNT
   return (
     <div className="veil">

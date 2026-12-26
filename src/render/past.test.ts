@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { levelAt } from '../content/levels.ts'
+import { loadLevel } from '../content/levels.ts'
 import { createWorld } from '../sim/create.ts'
 import { step } from '../sim/step.ts'
 import { Past } from './past.ts'
 
+const LEVEL = await loadLevel(1)
+
 describe('past', () => {
   it('shows the squad and the horde between two steps', () => {
-    const world = createWorld(levelAt(1))
+    const world = createWorld(LEVEL)
     const past = new Past()
     const before = world.z
     past.remember(world)
@@ -20,7 +22,7 @@ describe('past', () => {
   })
 
   it('moves by even strides whatever the rate of the screen', () => {
-    const world = createWorld(levelAt(1))
+    const world = createWorld(LEVEL)
     const past = new Past()
     const seen: number[] = []
     let owed = 0
@@ -38,7 +40,7 @@ describe('past', () => {
   })
 
   it('shows newcomers where they are', () => {
-    const world = createWorld(levelAt(1))
+    const world = createWorld(LEVEL)
     const past = new Past()
     past.remember(world)
     past.look(world, 0.3)
