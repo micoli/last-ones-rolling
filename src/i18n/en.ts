@@ -111,7 +111,7 @@ export const en: Messages = {
     coins: { name: 'Salvage', effect: '+{value}% coins' },
   },
   difficulties: { easy: 'Easy', medium: 'Medium', hard: 'Hard', inferno: 'Inferno' },
-  models: { infantry: 'Infantry', paratrooper: 'Paratrooper', commando: 'Special forces' },
+  models: { infantry: 'Infantry', paratrooper: 'Paratrooper', commando: 'Special forces', adventurer: 'thyfha4Joan' },
   genders: { woman: 'Woman', man: 'Man' },
   parts: { skin: 'Skin', top: 'Fatigue jacket', trousers: 'Fatigue trousers', helmet: 'Helmet' },
   colors: {

@@ -1,6 +1,6 @@
 import { beforeEach, expect, it } from 'vitest'
 import { levelAt } from '../content/levels.ts'
-import { FIRST_OUTFIT } from '../content/outfits.ts'
+import { FIRST_OUTFIT, FIXED_OUTFITS } from '../content/outfits.ts'
 import { NO_UPGRADES, UPGRADE_STEPS, upgradePrice } from '../content/upgrades.ts'
 import { coinsFor, payout, starsFor } from './rewards.ts'
 import {
@@ -115,6 +115,17 @@ it('wears what was just bought, and changes for nothing', () => {
   expect(wornOutfit(useProgress.getState())).toBeNull()
   wearOutfit(0)
   expect(useProgress.getState()).toMatchObject({ coins: 0, worn: 0 })
+})
+
+it('sells the adventurer for 50,000 coins, only as she is', () => {
+  const adventurer = FIXED_OUTFITS.adventurer!
+  useProgress.setState({ coins: 49_999 })
+  expect(buyOutfit(adventurer)).toBe(false)
+  useProgress.setState({ coins: 50_000 })
+  expect(buyOutfit(adventurer)).toBe(true)
+  expect(useProgress.getState().coins).toBe(0)
+  const wardrobe = [adventurer, { ...adventurer, top: 'navy' }]
+  expect(parseProgress(JSON.stringify({ stars: [], wardrobe })).wardrobe).toEqual([adventurer])
 })
 
 it('drops unknown and repeated outfits from a save', () => {

@@ -103,6 +103,7 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 
 ### Outfits
 
+- thyfha4Joan, an adventurer in a white tank top and black shorts, with long brown hair (50,000 coins), sold as she is: no choice of gender or colours.
 - Three models of soldiers, sold in the workshop: infantry (10,000 coins), paratrooper (15,000), special forces (20,000). Each is customised by gender and by the colours of the skin, the jacket, the trousers and the helmet.
 - Trying on is free. Each outfit bought costs the full price of its model, cannot be altered or sold afterwards, and joins the wardrobe, where changing is free. The same outfit is never sold twice.
 - The whole squad wears the same one. Outfits never change the rules, and no colour comes close to the green of the zombies.

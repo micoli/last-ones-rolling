@@ -61,7 +61,12 @@ const upgrades: Record<UpgradeId, { name: string; effect: string }> = {
 
 const difficulties: Record<DifficultyId, string> = { easy: 'Facile', medium: 'Moyen', hard: 'Difficile', inferno: 'Inferno' }
 
-const models: Record<ModelId, string> = { infantry: 'Fantassin', paratrooper: 'Parachutiste', commando: 'Forces spéciales' }
+const models: Record<ModelId, string> = {
+  infantry: 'Fantassin',
+  paratrooper: 'Parachutiste',
+  commando: 'Forces spéciales',
+  adventurer: 'thyfha4Joan',
+}
 
 const genders: Record<GenderId, string> = { woman: 'Femme', man: 'Homme' }
 

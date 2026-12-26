@@ -1,10 +1,10 @@
-export const MODEL_IDS = ['infantry', 'paratrooper', 'commando'] as const
+export const MODEL_IDS = ['infantry', 'paratrooper', 'commando', 'adventurer'] as const
 export type ModelId = (typeof MODEL_IDS)[number]
 
 export const GENDER_IDS = ['woman', 'man'] as const
 export type GenderId = (typeof GENDER_IDS)[number]
 
-export const MODEL_PRICES: Record<ModelId, number> = { infantry: 10_000, paratrooper: 15_000, commando: 20_000 }
+export const MODEL_PRICES: Record<ModelId, number> = { infantry: 10_000, paratrooper: 15_000, commando: 20_000, adventurer: 50_000 }
 
 // None of them comes close to the green of the zombies: the squad must stand out at a glance.
 export const COLORS = {
@@ -51,6 +51,11 @@ export const FIRST_OUTFIT: Outfit = {
   helmet: 'drab',
 }
 
+// Models sold as they are, without a choice of gender or colours.
+export const FIXED_OUTFITS: Partial<Record<ModelId, Outfit>> = {
+  adventurer: { model: 'adventurer', gender: 'woman', skin: 'peach', top: 'white', trousers: 'black', helmet: 'black' },
+}
+
 export const sameOutfit = (one: Outfit, other: Outfit) =>
   one.model === other.model && one.gender === other.gender && PART_IDS.every((part) => one[part] === other[part])
 
@@ -59,5 +64,8 @@ const oneOf = <T>(values: readonly T[], value: unknown) => values.includes(value
 export const isOutfit = (value: unknown): value is Outfit => {
   if (typeof value !== 'object' || value === null) return false
   const outfit = value as Partial<Outfit>
-  return oneOf(MODEL_IDS, outfit.model) && oneOf(GENDER_IDS, outfit.gender) && PART_IDS.every((part) => oneOf(PALETTES[part], outfit[part]))
+  if (!oneOf(MODEL_IDS, outfit.model) || !oneOf(GENDER_IDS, outfit.gender)) return false
+  if (!PART_IDS.every((part) => oneOf(PALETTES[part], outfit[part]))) return false
+  const fixed = FIXED_OUTFITS[outfit.model!]
+  return !fixed || sameOutfit(fixed, outfit as Outfit)
 }

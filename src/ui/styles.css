@@ -560,6 +560,14 @@ button:disabled {
   font-weight: 800;
 }
 
+.choice:has(small) {
+  flex-wrap: wrap;
+}
+
+.choice:has(small) button {
+  flex-basis: calc(50% - 4px);
+}
+
 .choice small {
   display: block;
   font-size: 14px;

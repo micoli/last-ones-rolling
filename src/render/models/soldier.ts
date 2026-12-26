@@ -1,6 +1,7 @@
 import { COLORS, type ModelId, type Outfit } from '../../content/outfits.ts'
 import type { WeaponId } from '../../content/types.ts'
 import { assemble, attach, ball, box, tube } from '../shapes.ts'
+import { adventurerGeometry } from './adventurer.ts'
 import { WEAPON_PARTS } from './weapons.ts'
 
 const BOOT = '#2b221c'
@@ -18,7 +19,7 @@ interface Paint {
 }
 
 // What sets a model apart is mostly on its back: that is what the player sees.
-const GEAR: Record<ModelId, (paint: Paint) => ReturnType<typeof box>[]> = {
+const GEAR: Record<Exclude<ModelId, 'adventurer'>, (paint: Paint) => ReturnType<typeof box>[]> = {
   infantry: ({ helmet }) => [
     ball(0.21, { at: [0, 1.08, 0], color: helmet }),
     tube(0.23, 0.25, 0.04, { at: [0, 1.04, -0.01], color: helmet }),
@@ -61,6 +62,8 @@ const ponytail = () => [
 
 // Same size and pose as a road worker: facing -z.
 export const soldierGeometry = (weapon: WeaponId, outfit: Outfit) => {
+  const { model } = outfit
+  if (model === 'adventurer') return adventurerGeometry(weapon, outfit)
   const paint = {
     skin: COLORS[outfit.skin],
     top: COLORS[outfit.top],
@@ -86,7 +89,7 @@ export const soldierGeometry = (weapon: WeaponId, outfit: Outfit) => {
     ball(0.075, { at: [0.22, 0.68, -0.34], color: paint.skin, limb: 'rightHand', joint: SHOULDER }, 0),
     box(0.26, 0.24, 0.26, { at: [0, 0.95, 0], color: paint.skin, taper: 0.94 }),
     ...(slim ? ponytail() : [box(0.27, 0.09, 0.06, { at: [0, 0.93, 0.12], color: HAIR })]),
-    ...GEAR[outfit.model](paint),
+    ...GEAR[model](paint),
     ...WEAPON_PARTS[weapon]().map((part) => attach(part.translate(0.14, 0.72, -0.34), 'rightHand', SHOULDER)),
   ])
 }
