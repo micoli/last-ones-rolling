@@ -20,6 +20,7 @@ const openStage = (canvas: HTMLCanvasElement) => {
 export const Theatre = () => {
   const { t } = useI18n()
   const { screen, level, attempt, from, piloted } = useNavigation()
+  const difficulty = useProgress((progress) => progress.difficulty)
   const surface = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const badge = useRef<HTMLDivElement>(null)
@@ -48,13 +49,12 @@ export const Theatre = () => {
     if (!stage || !shown) return
     const progress = useProgress.getState()
     const chosen = levelAt(playing ? level : nextLevel(progress))
-    const { difficulty } = progress
     stage.dress(wornOutfit(progress))
     const session = new Session({
       stage,
       level: chosen,
       bonus: bonusOf(progress.upgrades),
-      difficulty: playing ? difficulty : 'easy',
+      difficulty,
       surface: surface.current!,
       badge: badge.current!,
       demo: !playing,
@@ -75,7 +75,7 @@ export const Theatre = () => {
       session.dispose()
       useNavigation.setState({ session: null })
     }
-  }, [stage, shown, playing, level, attempt, from, piloted, round])
+  }, [stage, shown, playing, level, attempt, from, piloted, difficulty, round])
 
   return (
     <div ref={surface} className="theatre" data-shown={shown}>

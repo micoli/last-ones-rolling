@@ -1,9 +1,11 @@
 import * as THREE from 'three'
+import type { DifficultyId } from '../content/difficulty.ts'
 import { ROUTE_WIDTH } from '../content/rules.ts'
 import { type SettingId, settingOf } from '../content/settings.ts'
 import type { Level } from '../content/types.ts'
 import { between, type Random } from '../sim/random.ts'
 import { dividers, laneStart } from '../sim/route.ts'
+import { moodAt } from './atmosphere.ts'
 import { PROPS, type PropKind } from './models/props.ts'
 import { PropRow } from './props.ts'
 import { assemble, box } from './shapes.ts'
@@ -243,9 +245,9 @@ export class Scenery {
   readonly mood: Mood
   private readonly rows: PropRow[]
 
-  constructor(level: Level) {
+  constructor(level: Level, difficulty: DifficultyId) {
     const setting = settingOf(level.id)
-    this.mood = MOODS[setting]
+    this.mood = moodAt(MOODS[setting], difficulty)
     const end = level.length + BEYOND
     const middle = (end - BEHIND) / 2
     const parts = markings(level, this.mood, end)

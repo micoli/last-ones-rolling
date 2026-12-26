@@ -97,6 +97,7 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 
 - Chosen on the home page or above the list of levels, and remembered. Gates, crates, traps and roadblocks stay the same.
 - Each difficulty has its own progress: levels unlocked and stars. Coins, upgrades and outfits are shared, and a level pays in full only once, whatever the difficulty.
+- Each difficulty has its own atmosphere, in every setting: the harder, the redder the sky and the darker the zombies, which stay greenish. The view reaches as far. Its name shows during the level, and the level behind the home page is played at the chosen difficulty.
 - Beyond 300 zombies in sight, the additional ones become hit points of the others.
 - See [ADR 0003](adr/0003-only-the-easiest-difficulty-is-won-without-upgrades.md).
 

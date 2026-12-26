@@ -893,6 +893,28 @@ button:disabled {
   transform: translateY(-50%);
 }
 
+.difficulty {
+  width: fit-content;
+  margin: 10px auto 0;
+  padding: 5px 12px 2px;
+  border-radius: 8px;
+  background: var(--asphalt);
+  font-size: 15px;
+}
+
+.difficulty[data-difficulty="medium"] {
+  color: var(--yellow);
+}
+
+.difficulty[data-difficulty="hard"] {
+  background: var(--vest);
+  color: #241204;
+}
+
+.difficulty[data-difficulty="inferno"] {
+  background: var(--stop);
+}
+
 .boss {
   display: grid;
   grid-template-columns: auto 1fr;

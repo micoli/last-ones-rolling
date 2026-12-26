@@ -33,7 +33,7 @@ transformed.y += abs(sin(beat)) * 0.06 * run;
 transformed.x += sin(beat) * 0.02 * run;
 `
 
-const animate = (material: THREE.Material, flashes: boolean) => {
+const animate = <Material extends THREE.Material>(material: Material, flashes: boolean) => {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.crowdTime = clock
     shader.vertexShader = shader.vertexShader
@@ -47,7 +47,10 @@ const animate = (material: THREE.Material, flashes: boolean) => {
   return material
 }
 
-const MATERIAL = animate(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true)
+const bodies = () => animate(new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true)
+const SURVIVORS = bodies()
+// Zombies and bosses, tinted by the difficulty.
+export const UNDEAD = bodies()
 const DEPTH = animate(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), false)
 
 const matrix = new THREE.Matrix4()
@@ -64,11 +67,11 @@ export class Crowd {
   private count = 0
   private shaded = 1
 
-  constructor(geometry: THREE.BufferGeometry, capacity: number) {
+  constructor(geometry: THREE.BufferGeometry, capacity: number, material = SURVIVORS) {
     this.capacity = capacity
     this.motion = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4)
     this.motion.setUsage(THREE.DynamicDrawUsage)
-    this.mesh = new THREE.InstancedMesh(geometry, MATERIAL, capacity)
+    this.mesh = new THREE.InstancedMesh(geometry, material, capacity)
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
     this.mesh.customDepthMaterial = DEPTH
     this.mesh.castShadow = true

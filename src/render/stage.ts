@@ -1,11 +1,13 @@
 import * as THREE from 'three'
+import type { DifficultyId } from '../content/difficulty.ts'
 import { COLORS, type Outfit } from '../content/outfits.ts'
 import { MAX_SURVIVORS, ROUTE_WIDTH, TRUCK } from '../content/rules.ts'
 import type { BossId, WeaponId, ZombieId } from '../content/types.ts'
 import type { SimEvent, World } from '../sim/world.ts'
 import { Aims } from './aims.ts'
+import { ATMOSPHERES } from './atmosphere.ts'
 import { Crates } from './crates.ts'
-import { Crowd, clock } from './crowd.ts'
+import { Crowd, clock, UNDEAD } from './crowd.ts'
 import { Effects } from './effects.ts'
 import { Gates } from './gates.ts'
 import { Labels } from './labels.ts'
@@ -91,7 +93,7 @@ export class Stage {
     this.sun.shadow.bias = -0.002
     this.quality = new Quality(this.renderer, this.sun)
     this.squad = new Crowd(this.survivorShape('pistol'), MAX_SURVIVORS)
-    for (const kind of ZOMBIE_IDS) this.hordes.set(kind, new Crowd(ZOMBIE_GEOMETRIES[kind](), ZOMBIES_DRAWN))
+    for (const kind of ZOMBIE_IDS) this.hordes.set(kind, new Crowd(ZOMBIE_GEOMETRIES[kind](), ZOMBIES_DRAWN, UNDEAD))
     this.scene.add(this.sun, this.sun.target, this.sky, this.squad.mesh)
     for (const crowd of this.hordes.values()) this.scene.add(crowd.mesh)
     this.scene.add(this.gates.group, this.crates.group, this.effects.group, this.shots.group, this.warnings.group, this.labels.mesh)
@@ -99,9 +101,10 @@ export class Stage {
     this.truck.castShadow = true
   }
 
-  open(world: World) {
+  open(world: World, difficulty: DifficultyId) {
     this.close()
-    this.scenery = new Scenery(world.level)
+    this.scenery = new Scenery(world.level, difficulty)
+    UNDEAD.color.setRGB(...ATMOSPHERES[difficulty].zombies)
     const { group, mood } = this.scenery
     this.scene.add(group)
     this.gates.open(world.level)
@@ -117,7 +120,7 @@ export class Stage {
     this.sky.intensity = mood.ambient
     if (world.boss) {
       const { kind } = world.boss.spec
-      this.boss = { kind, crowd: new Crowd(BOSS_GEOMETRIES[kind](), 1) }
+      this.boss = { kind, crowd: new Crowd(BOSS_GEOMETRIES[kind](), 1, UNDEAD) }
       this.scene.add(this.boss.crowd.mesh)
     }
     this.cameraX = world.x

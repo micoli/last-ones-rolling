@@ -54,7 +54,7 @@ export class Session {
     this.world = createWorld(level, bonus, level.id, from, difficulty)
     this.pilot = demo || piloted ? createPlayer(STEADY, 1) : null
     this.steering = new Steering(surface, () => this.metresPerPixel())
-    stage.open(this.world)
+    stage.open(this.world, difficulty)
     useHud.setState({ ...IDLE, hint: !demo && level.hint !== undefined, survivors: this.world.survivors.length })
     document.addEventListener('visibilitychange', this.leave)
     this.frame = requestAnimationFrame(this.run)

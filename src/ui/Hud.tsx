@@ -3,6 +3,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { levelAt } from '../content/levels.ts'
 import { useI18n } from '../i18n/language.ts'
 import { type Hud as HudState, useHud } from '../play/hud.ts'
+import { useProgress } from '../progress/store.ts'
 import { BossBar } from './BossBar.tsx'
 import { Icon } from './Icon.tsx'
 import { useNavigation } from './navigation.ts'
@@ -15,6 +16,7 @@ const pickShown = ({ phase, countdown, weapon, progress, boss, hint }: HudState)
 export const Hud = () => {
   const { t } = useI18n()
   const { level, session } = useNavigation()
+  const difficulty = useProgress((state) => state.difficulty)
   const { phase, countdown, weapon, progress, boss, hint } = useHud(useShallow(pickShown))
   const advice = levelAt(level).hint
 
@@ -39,6 +41,9 @@ export const Hud = () => {
           <b>{level}</b>
         </div>
       </header>
+      <p className="difficulty" data-difficulty={difficulty}>
+        {t.difficulties[difficulty]}
+      </p>
       {boss && phase !== 'over' && <BossBar kind={boss.kind} health={boss.health} />}
       {hint && advice && <p className="hint">{t.hints[advice]}</p>}
       {phase === 'countdown' && (
