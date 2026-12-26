@@ -92,11 +92,17 @@ _Avoid_: Shooter, sniper, soldier
 ### Between levels
 
 **Campaign**:
-The two hundred levels in order, each one unlocked by winning the one before at the same difficulty.
+The 2,307 levels in order, each one unlocked by winning the one before at the same difficulty.
 _Avoid_: Story, world
 
+**Cycle**:
+A hundred levels past the two hundredth, which start easier than the ones before end and get harder again. The last one holds the few levels left over as well.
+
+**Theme**:
+What ten levels of a cycle favour: some zombies, some weapons, more or fewer traps, roadblocks, trucks and lanes. Other zombies and weapons still appear.
+
 **Setting**:
-The look shared by twenty consecutive levels, with no effect on the rules.
+The look shared by twenty consecutive levels, with no effect on the rules. The ten settings come back every two hundred levels.
 _Avoid_: Biome, world, theme
 
 **Star**:

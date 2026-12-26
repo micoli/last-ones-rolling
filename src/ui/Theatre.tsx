@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { levelAt } from '../content/levels.ts'
 import { bonusOf } from '../content/upgrades.ts'
 import { useI18n } from '../i18n/language.ts'
 import { countLevel } from '../monitoring/metrics.ts'
@@ -7,6 +6,7 @@ import { Session } from '../play/session.ts'
 import { nextLevel, recordOutcome, useProgress, wornOutfit } from '../progress/store.ts'
 import { Stage } from '../render/stage.ts'
 import { useNavigation } from './navigation.ts'
+import { useLevel } from './useLevel.ts'
 
 const openStage = (canvas: HTMLCanvasElement) => {
   try {
@@ -29,6 +29,8 @@ export const Theatre = () => {
   const [round, setRound] = useState(0)
   const playing = screen === 'play'
   const shown = playing || screen === 'home'
+  const next = useProgress(nextLevel)
+  const { level: chosen, failed } = useLevel(playing ? level : next, attempt)
 
   useEffect(() => {
     const opened = openStage(canvas.current!)
@@ -44,11 +46,12 @@ export const Theatre = () => {
     }
   }, [])
 
+  useEffect(() => useNavigation.setState({ missing: playing && failed }), [playing, failed])
+
   // `attempt` and `round` start the same level over.
   useEffect(() => {
-    if (!stage || !shown) return
+    if (!stage || !shown || !chosen) return
     const progress = useProgress.getState()
-    const chosen = levelAt(playing ? level : nextLevel(progress))
     stage.dress(wornOutfit(progress))
     const session = new Session({
       stage,
@@ -75,7 +78,7 @@ export const Theatre = () => {
       session.dispose()
       useNavigation.setState({ session: null })
     }
-  }, [stage, shown, playing, level, attempt, from, piloted, difficulty, round])
+  }, [stage, shown, playing, chosen, attempt, from, piloted, difficulty, round])
 
   return (
     <div ref={surface} className="theatre" data-shown={shown}>

@@ -16,6 +16,7 @@
     "levels": "node tools/levels/main.ts",
     "balance": "node tools/balance.ts",
     "difficulty": "node tools/difficulty.ts",
+    "prove": "node tools/prove.ts",
     "icons": "node tools/icons/main.ts",
     "prepare": "git config core.hooksPath .githooks || true"
   },

@@ -1,0 +1,32 @@
+{
+  "id": 1599,
+  "length": 383,
+  "lanes": 2,
+  "start": 9,
+  "stars": [32,59],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":0,"weapon":"rocket","hp":101},
+    {"type":"crate","at":43,"lane":1,"weapon":"smg","hp":85},
+    {"type":"horde","at":68,"kind":"walker","count":36,"tough":3.6},
+    {"type":"trap","at":79,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":79,"x":-2.3,"kind":"mine"},
+    {"type":"trap","at":79,"x":3,"kind":"spikes"},
+    {"type":"gates","at":90,"charge":{"damage":42.3,"limit":5},"gates":[{"lane":0,"op":"add","value":10},{"lane":1,"op":"add","value":5}]},
+    {"type":"horde","at":115,"kind":"walker","count":44,"tough":5.2},
+    {"type":"gates","at":137,"charge":{"damage":44.1,"limit":8},"gates":[{"lane":0,"op":"add","value":16},{"lane":1,"op":"sub","value":9}]},
+    {"type":"horde","at":162,"kind":"walker","count":83,"tough":4.8},
+    {"type":"gates","at":184,"charge":{"damage":48.2,"limit":12},"gates":[{"lane":0,"op":"sub","value":16},{"lane":1,"op":"add","value":24}]},
+    {"type":"horde","at":209,"kind":"walker","count":91,"tough":7.3},
+    {"type":"gates","at":231,"charge":{"damage":45.8,"limit":20},"gates":[{"lane":0,"op":"sub","value":35},{"lane":1,"op":"add","value":33}]},
+    {"type":"crate","at":250,"lane":0,"weapon":"smg","hp":1461},
+    {"type":"crate","at":250,"lane":1,"weapon":"flamethrower","hp":2041},
+    {"type":"horde","at":275,"kind":"bloater","count":14,"tough":7.7},
+    {"type":"horde","at":276,"kind":"walker","count":112,"tough":7},
+    {"type":"gates","at":298,"charge":{"damage":46.6,"limit":30},"gates":[{"lane":0,"op":"sub","value":31},{"lane":1,"op":"add","value":40}]},
+    {"type":"crate","at":317,"lane":0,"weapon":"minigun","hp":2984},
+    {"type":"crate","at":317,"lane":1,"weapon":"flamethrower","hp":2192},
+    {"type":"horde","at":342,"kind":"bloater","count":14,"tough":14.3},
+    {"type":"horde","at":343,"kind":"walker","count":112,"tough":13}
+  ]
+}

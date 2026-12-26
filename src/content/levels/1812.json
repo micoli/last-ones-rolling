@@ -1,0 +1,29 @@
+{
+  "id": 1812,
+  "length": 318,
+  "lanes": 2,
+  "start": 7,
+  "stars": [49,92],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":12,"tough":3.3},
+    {"type":"horde","at":54,"kind":"gunner","count":2,"tough":3.2},
+    {"type":"divider","at":69,"to":117,"lane":0},
+    {"type":"horde","at":76,"lane":0,"kind":"walker","count":8,"tough":3.9},
+    {"type":"gates","at":76,"charge":{"damage":14,"limit":4},"gates":[{"lane":1,"op":"add","value":3}]},
+    {"type":"crate","at":84,"lane":0,"weapon":"minigun","hp":84},
+    {"type":"gates","at":84,"charge":{"damage":14.9,"limit":5},"gates":[{"lane":1,"op":"add","value":3}]},
+    {"type":"gates","at":92,"charge":{"damage":15.7,"limit":6},"gates":[{"lane":1,"op":"add","value":3}]},
+    {"type":"gates","at":100,"charge":{"damage":16.6,"limit":7},"gates":[{"lane":1,"op":"add","value":3}]},
+    {"type":"gates","at":108,"charge":{"damage":15.5,"limit":9},"gates":[{"lane":0,"op":"add","value":6},{"lane":1,"op":"add","value":3}]},
+    {"type":"horde","at":141,"kind":"walker","count":24,"tough":5},
+    {"type":"horde","at":146,"kind":"spitter","count":4,"tough":8.6},
+    {"type":"gates","at":168,"charge":{"damage":16.6,"limit":10},"gates":[{"lane":0,"op":"add","value":23},{"lane":1,"op":"add","value":16}]},
+    {"type":"horde","at":193,"kind":"walker","count":46,"tough":5},
+    {"type":"horde","at":198,"kind":"gunner","count":7,"tough":5.3},
+    {"type":"gates","at":220,"charge":{"damage":16.1,"limit":17},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"add","value":30}]},
+    {"type":"horde","at":245,"kind":"walker","count":68,"tough":5.6},
+    {"type":"horde","at":250,"kind":"gunner","count":10,"tough":6.1},
+    {"type":"roadblock","at":284,"hp":614}
+  ]
+}

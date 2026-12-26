@@ -1,0 +1,25 @@
+{
+  "id": 1722,
+  "length": 311,
+  "lanes": 2,
+  "start": 7,
+  "stars": [45,85],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":0,"weapon":"smg","hp":30},
+    {"type":"crate","at":43,"lane":1,"weapon":"rocket","hp":38},
+    {"type":"horde","at":68,"kind":"walker","count":17,"tough":0.7},
+    {"type":"gates","at":90,"charge":{"damage":26.9,"limit":4},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"add","value":13}]},
+    {"type":"horde","at":115,"kind":"walker","count":19,"tough":0.9},
+    {"type":"horde","at":120,"kind":"gunner","count":3,"tough":0.9},
+    {"type":"gates","at":142,"charge":{"damage":31.4,"limit":7},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":9}]},
+    {"type":"crate","at":161,"lane":1,"weapon":"minigun","hp":248},
+    {"type":"crate","at":161,"lane":0,"weapon":"shotgun","hp":304},
+    {"type":"horde","at":186,"kind":"walker","count":46,"tough":1.4},
+    {"type":"horde","at":191,"kind":"spitter","count":8,"tough":2.3},
+    {"type":"roadblock","at":225,"hp":1342},
+    {"type":"gates","at":241,"charge":{"damage":58.8,"limit":14},"gates":[{"lane":0,"op":"sub","value":13},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":266,"kind":"walker","count":63,"tough":2.2},
+    {"type":"horde","at":271,"kind":"spitter","count":12,"tough":3.3}
+  ]
+}

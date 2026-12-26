@@ -1,0 +1,26 @@
+{
+  "id": 460,
+  "length": 230,
+  "lanes": 2,
+  "start": 9,
+  "boss": {"kind":"driller","hp":6080,"pace":3,"share":0.5,"reinforced":true},
+  "stars": [44,83],
+  "items": [
+    {"type":"divider","at":17,"to":49,"lane":0},
+    {"type":"horde","at":24,"lane":0,"kind":"walker","count":6,"tough":0.9},
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"crate","at":32,"lane":0,"weapon":"minigun","hp":41},
+    {"type":"gates","at":32,"charge":{"damage":18.4,"limit":3},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"gates","at":40,"charge":{"damage":15.2,"limit":5},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":4}]},
+    {"type":"horde","at":73,"kind":"runner","count":28,"tough":1.3},
+    {"type":"trap","at":84,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":84,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":84,"x":0.7,"kind":"mine"},
+    {"type":"gates","at":95,"charge":{"damage":16.7,"limit":6},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":15}]},
+    {"type":"horde","at":120,"kind":"runner","count":48,"tough":1.8},
+    {"type":"trap","at":131,"x":0,"kind":"spikes"},
+    {"type":"gates","at":142,"charge":{"damage":15.4,"limit":13},"gates":[{"lane":0,"op":"sub","value":14},{"lane":1,"op":"add","value":82}]},
+    {"type":"crate","at":161,"lane":0,"weapon":"shotgun","hp":380},
+    {"type":"horde","at":186,"kind":"runner","count":98,"tough":6.7}
+  ]
+}

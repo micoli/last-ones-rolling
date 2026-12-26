@@ -1,0 +1,33 @@
+{
+  "id": 1214,
+  "length": 314,
+  "lanes": 3,
+  "start": 9,
+  "stars": [36,68],
+  "items": [
+    {"type":"divider","at":17,"to":65,"lane":0},
+    {"type":"divider","at":17,"to":65,"lane":1},
+    {"type":"horde","at":24,"lane":2,"kind":"walker","count":5,"tough":3.1},
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":1,"op":"add","value":1}]},
+    {"type":"crate","at":32,"lane":2,"weapon":"minigun","hp":49},
+    {"type":"gates","at":32,"charge":{"damage":14.4,"limit":3},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"add","value":1}]},
+    {"type":"gates","at":40,"charge":{"damage":17.3,"limit":3},"gates":[{"lane":1,"op":"add","value":1}]},
+    {"type":"gates","at":48,"charge":{"damage":15.2,"limit":4},"gates":[{"lane":1,"op":"add","value":1}]},
+    {"type":"gates","at":56,"charge":{"damage":17.8,"limit":4},"gates":[{"lane":1,"op":"add","value":1},{"lane":2,"op":"add","value":2}]},
+    {"type":"horde","at":89,"kind":"runner","count":17,"tough":5},
+    {"type":"trap","at":100,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":100,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":100,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":111,"charge":{"damage":16.3,"limit":5},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":9},{"lane":2,"op":"add","value":8}]},
+    {"type":"horde","at":136,"kind":"bloater","count":4,"tough":3.8},
+    {"type":"horde","at":137,"kind":"walker","count":35,"tough":3.2},
+    {"type":"gates","at":159,"charge":{"damage":16.3,"limit":10},"gates":[{"lane":0,"op":"add","value":23},{"lane":1,"op":"sub","value":18},{"lane":2,"op":"sub","value":14}]},
+    {"type":"crate","at":178,"lane":2,"weapon":"minigun","hp":338},
+    {"type":"horde","at":203,"kind":"walker","count":48,"tough":13.3},
+    {"type":"horde","at":208,"kind":"gunner","count":7,"tough":14.6},
+    {"type":"trap","at":219,"x":0,"kind":"spikes"},
+    {"type":"gates","at":230,"charge":{"damage":57.4,"limit":17},"gates":[{"lane":2,"op":"add","value":32}]},
+    {"type":"crate","at":249,"lane":0,"vehicle":"truck","hp":1871},
+    {"type":"horde","at":274,"kind":"runner","count":80,"tough":25.4}
+  ]
+}

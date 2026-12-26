@@ -1,0 +1,29 @@
+{
+  "id": 500,
+  "length": 251,
+  "lanes": 2,
+  "start": 9,
+  "boss": {"kind":"logger","hp":4050,"pace":2.7,"share":0.35,"reinforced":true},
+  "stars": [17,31],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"sub","value":3}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"flamethrower","hp":62},
+    {"type":"crate","at":43,"lane":0,"weapon":"shotgun","hp":85},
+    {"type":"horde","at":68,"kind":"bloater","count":4,"tough":1.1},
+    {"type":"horde","at":69,"kind":"walker","count":33,"tough":1},
+    {"type":"trap","at":80,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":80,"x":-2.3,"kind":"mine"},
+    {"type":"gates","at":91,"charge":{"damage":42.1,"limit":7},"gates":[{"lane":0,"op":"add","value":39},{"lane":1,"op":"sub","value":6}]},
+    {"type":"crate","at":110,"lane":1,"weapon":"rocket","hp":474},
+    {"type":"crate","at":110,"lane":0,"weapon":"minigun","hp":473},
+    {"type":"horde","at":135,"kind":"walker","count":52,"tough":1.7},
+    {"type":"horde","at":140,"kind":"gunner","count":8,"tough":1.8},
+    {"type":"trap","at":151,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":151,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":151,"x":0.7,"kind":"mine"},
+    {"type":"gates","at":162,"charge":{"damage":47.6,"limit":17},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"div","value":2}]},
+    {"type":"crate","at":181,"lane":0,"vehicle":"truck","hp":1051},
+    {"type":"horde","at":206,"kind":"bloater","count":14,"tough":2.2},
+    {"type":"horde","at":207,"kind":"walker","count":112,"tough":2}
+  ]
+}

@@ -2,7 +2,7 @@
 
 *The road is long, the squad is short.*
 
-Open-source lane shooter in the browser. Steer a squad of road workers through gates, crates and hordes of zombies, over 200 levels and twenty boss fights. Solo, free, no account, no advertising, and it plays offline.
+Open-source lane shooter in the browser. Steer a squad of road workers through gates, crates and hordes of zombies, over 2,307 levels and 230 boss fights. Solo, free, no account, no advertising, and it plays offline.
 
 **Play: https://micoli.github.io/last-ones-rolling/**
 
@@ -34,9 +34,10 @@ npm run dev
 
 | Command | |
 | --- | --- |
-| `npm test` | Rules, progress, and the 200 levels won by simulated players at each difficulty |
+| `npm test` | Rules, progress, the format of every level, and a sample of them won by simulated players at each difficulty |
+| `npm run prove` | Every level won by simulated players at each difficulty; `npm run prove 2/6` for the second sixth of them |
 | `npm run test:e2e` | Playwright on the production build |
-| `npm run levels` | Generates and balances the levels again; `npm run levels 12 40` for some of them |
+| `npm run levels` | Generates and balances the levels again; `npm run levels 12 201-300` for some of them |
 | `npm run balance` | Length, survivors and share of wins of each level; `npm run balance 20 30` for some of them |
 | `npm run difficulty` | Tries needed to win each level at each difficulty, with every upgrade; `npm run difficulty 20 30` for some of them |
 | `npm run icons` | Rebuilds the icons of the app |
@@ -58,7 +59,8 @@ Every push to `main` is tested, then published on GitHub Pages. Errors, and the 
 - `src/progress`: stars, coins, upgrades, wardrobe
 - `src/leaderboard`: ranking replicated between players, without a server
 - `src/ui`: React screens
-- `tools/levels`: generator, hand-written levels and calibration
+- `tools/levels`: generator, themes of the cycles, hand-written levels and calibration
+- `tools/packs`: groups the levels by the hundred for the browser
 
 ## Licence
 

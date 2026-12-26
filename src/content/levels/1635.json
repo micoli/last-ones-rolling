@@ -1,0 +1,27 @@
+{
+  "id": 1635,
+  "length": 330,
+  "lanes": 3,
+  "start": 8,
+  "stars": [15,28],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"div","value":2},{"lane":2,"op":"add","value":8}]},
+    {"type":"horde","at":49,"kind":"brute","count":2,"tough":0.9},
+    {"type":"horde","at":51,"kind":"walker","count":8,"tough":1.3},
+    {"type":"trap","at":62,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":62,"x":3.7,"kind":"mine"},
+    {"type":"gates","at":73,"charge":{"damage":16.8,"limit":4},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"sub","value":8},{"lane":2,"op":"add","value":15}]},
+    {"type":"crate","at":92,"lane":2,"vehicle":"truck","hp":138},
+    {"type":"horde","at":117,"kind":"brute","count":4,"tough":1},
+    {"type":"horde","at":119,"kind":"walker","count":14,"tough":1.6},
+    {"type":"roadblock","at":153,"hp":232},
+    {"type":"gates","at":169,"charge":{"damage":16.7,"limit":8},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":16},{"lane":2,"op":"sub","value":8}]},
+    {"type":"horde","at":194,"kind":"runner","count":45,"tough":4.4},
+    {"type":"roadblock","at":228,"hp":441},
+    {"type":"gates","at":244,"charge":{"damage":15.7,"limit":17},"gates":[{"lane":0,"op":"add","value":37},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":263,"lane":0,"weapon":"minigun","hp":586},
+    {"type":"horde","at":288,"kind":"brute","count":14,"tough":4.7},
+    {"type":"horde","at":290,"kind":"walker","count":51,"tough":7.4},
+    {"type":"trap","at":301,"x":3,"kind":"spikes"}
+  ]
+}

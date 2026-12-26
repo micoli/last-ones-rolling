@@ -1,0 +1,21 @@
+{
+  "id": 2019,
+  "length": 268,
+  "lanes": 3,
+  "start": 9,
+  "stars": [53,99],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"div","value":2},{"lane":2,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":2,"weapon":"flamethrower","hp":60},
+    {"type":"horde","at":68,"kind":"runner","count":20,"tough":4.1},
+    {"type":"gates","at":90,"charge":{"damage":39.3,"limit":5},"gates":[{"lane":0,"op":"sub","value":7},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":109,"lane":0,"weapon":"rocket","hp":375},
+    {"type":"crate","at":109,"lane":2,"weapon":"minigun","hp":298},
+    {"type":"horde","at":134,"kind":"runner","count":34,"tough":5.6},
+    {"type":"gates","at":156,"charge":{"damage":47,"limit":9},"gates":[{"lane":0,"op":"mul","value":2},{"lane":2,"op":"add","value":15}]},
+    {"type":"horde","at":181,"kind":"runner","count":52,"tough":7.9},
+    {"type":"gates","at":203,"charge":{"damage":47,"limit":18},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"add","value":17},{"lane":2,"op":"add","value":32}]},
+    {"type":"horde","at":228,"kind":"runner","count":96,"tough":7.1},
+    {"type":"trap","at":239,"x":-3,"kind":"spikes"}
+  ]
+}

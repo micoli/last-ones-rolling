@@ -1,0 +1,28 @@
+{
+  "id": 360,
+  "length": 257,
+  "lanes": 2,
+  "start": 7,
+  "boss": {"kind":"snowplough","hp":11357,"pace":3,"share":0.5,"reinforced":true},
+  "stars": [47,89],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":14,"limit":2},"gates":[{"lane":0,"op":"add","value":10},{"lane":1,"op":"mul","value":3}]},
+    {"type":"crate","at":43,"lane":0,"weapon":"flamethrower","hp":50},
+    {"type":"crate","at":43,"lane":1,"weapon":"minigun","hp":49},
+    {"type":"horde","at":68,"kind":"bloater","count":3,"tough":1.2},
+    {"type":"horde","at":69,"kind":"walker","count":24,"tough":1.1},
+    {"type":"trap","at":80,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":80,"x":-2.3,"kind":"mine"},
+    {"type":"gates","at":91,"charge":{"damage":45.9,"limit":5},"gates":[{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":116,"kind":"brute","count":6,"tough":0.7},
+    {"type":"horde","at":118,"kind":"walker","count":20,"tough":1.2},
+    {"type":"roadblock","at":152,"hp":213},
+    {"type":"gates","at":168,"charge":{"damage":41.7,"limit":11},"gates":[{"lane":0,"op":"mul","value":3},{"lane":1,"op":"sub","value":13}]},
+    {"type":"crate","at":187,"lane":0,"weapon":"smg","hp":1158},
+    {"type":"crate","at":187,"lane":1,"weapon":"shotgun","hp":1168},
+    {"type":"horde","at":212,"kind":"bloater","count":12,"tough":2.2},
+    {"type":"horde","at":213,"kind":"walker","count":98,"tough":2},
+    {"type":"trap","at":224,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":224,"x":3.7,"kind":"mine"}
+  ]
+}

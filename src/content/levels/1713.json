@@ -1,0 +1,32 @@
+{
+  "id": 1713,
+  "length": 291,
+  "lanes": 3,
+  "start": 8,
+  "stars": [45,84],
+  "items": [
+    {"type":"divider","at":17,"to":57,"lane":0},
+    {"type":"divider","at":17,"to":57,"lane":1},
+    {"type":"horde","at":24,"lane":0,"kind":"walker","count":5,"tough":2.8},
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":2,"op":"add","value":2}]},
+    {"type":"crate","at":32,"lane":0,"weapon":"minigun","hp":49},
+    {"type":"gates","at":32,"charge":{"damage":14.4,"limit":3},"gates":[{"lane":1,"op":"sub","value":2},{"lane":2,"op":"add","value":2}]},
+    {"type":"gates","at":40,"charge":{"damage":14,"limit":4},"gates":[{"lane":2,"op":"add","value":2}]},
+    {"type":"gates","at":48,"charge":{"damage":17.6,"limit":4},"gates":[{"lane":0,"op":"add","value":4},{"lane":2,"op":"add","value":2}]},
+    {"type":"horde","at":81,"kind":"runner","count":22,"tough":4},
+    {"type":"trap","at":92,"x":3,"kind":"spikes"},
+    {"type":"gates","at":103,"charge":{"damage":17,"limit":5},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"sub","value":9}]},
+    {"type":"horde","at":128,"kind":"runner","count":30,"tough":6.4},
+    {"type":"trap","at":139,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":139,"x":0,"kind":"spikes"},
+    {"type":"gates","at":150,"charge":{"damage":15.4,"limit":11},"gates":[{"lane":0,"op":"sub","value":9},{"lane":1,"op":"sub","value":18},{"lane":2,"op":"add","value":23}]},
+    {"type":"crate","at":169,"lane":0,"vehicle":"truck","hp":340},
+    {"type":"horde","at":194,"kind":"walker","count":39,"tough":4.4},
+    {"type":"horde","at":199,"kind":"spitter","count":7,"tough":6.9},
+    {"type":"trap","at":210,"x":-3,"kind":"spikes"},
+    {"type":"gates","at":221,"charge":{"damage":16.4,"limit":17},"gates":[{"lane":0,"op":"add","value":30},{"lane":1,"op":"add","value":19},{"lane":2,"op":"sub","value":14}]},
+    {"type":"horde","at":246,"kind":"walker","count":69,"tough":4.3},
+    {"type":"horde","at":251,"kind":"gunner","count":10,"tough":4.8},
+    {"type":"trap","at":262,"x":3,"kind":"spikes"}
+  ]
+}

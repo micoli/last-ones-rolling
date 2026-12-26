@@ -1,0 +1,33 @@
+{
+  "id": 1411,
+  "length": 336,
+  "lanes": 2,
+  "start": 9,
+  "stars": [36,68],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"add","value":6},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":43,"lane":0,"vehicle":"truck","hp":88},
+    {"type":"horde","at":68,"kind":"walker","count":31,"tough":1.6},
+    {"type":"roadblock","at":102,"hp":104},
+    {"type":"gates","at":118,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":2}]},
+    {"type":"crate","at":137,"lane":1,"weapon":"rocket","hp":170},
+    {"type":"horde","at":162,"kind":"walker","count":50,"tough":6.5},
+    {"type":"gates","at":184,"charge":{"damage":47,"limit":9},"gates":[{"lane":0,"op":"mul","value":2}]},
+    {"type":"horde","at":209,"kind":"walker","count":111,"tough":6.3},
+    {"type":"trap","at":220,"x":-3.7,"kind":"mine"},
+    {"type":"trap","at":220,"x":-2.3,"kind":"mine"},
+    {"type":"divider","at":224,"to":272,"lane":0},
+    {"type":"horde","at":231,"lane":1,"kind":"walker","count":31,"tough":9.8},
+    {"type":"gates","at":231,"charge":{"damage":47,"limit":18},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"crate","at":239,"lane":1,"weapon":"minigun","hp":1113},
+    {"type":"gates","at":239,"charge":{"damage":47.1,"limit":21},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":247,"charge":{"damage":47.8,"limit":24},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":255,"charge":{"damage":47.1,"limit":28},"gates":[{"lane":0,"op":"add","value":5}]},
+    {"type":"gates","at":263,"charge":{"damage":47.1,"limit":32},"gates":[{"lane":0,"op":"add","value":5},{"lane":1,"op":"add","value":10}]},
+    {"type":"horde","at":296,"kind":"walker","count":140,"tough":10.9},
+    {"type":"trap","at":307,"x":-0.7,"kind":"mine"},
+    {"type":"trap","at":307,"x":0.7,"kind":"mine"},
+    {"type":"trap","at":307,"x":2.3,"kind":"mine"},
+    {"type":"trap","at":307,"x":3.7,"kind":"mine"}
+  ]
+}

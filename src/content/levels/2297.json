@@ -1,0 +1,32 @@
+{
+  "id": 2297,
+  "length": 443,
+  "lanes": 2,
+  "start": 8,
+  "stars": [90,170],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":15,"tough":1.3},
+    {"type":"horde","at":54,"kind":"spitter","count":3,"tough":1.8},
+    {"type":"gates","at":76,"charge":{"damage":16,"limit":4},"gates":[{"lane":0,"op":"add","value":6},{"lane":1,"op":"add","value":9}]},
+    {"type":"crate","at":95,"lane":0,"weapon":"minigun","hp":109},
+    {"type":"crate","at":95,"lane":1,"weapon":"flamethrower","hp":124},
+    {"type":"horde","at":120,"kind":"walker","count":20,"tough":6.1},
+    {"type":"horde","at":125,"kind":"spitter","count":4,"tough":8.7},
+    {"type":"gates","at":147,"charge":{"damage":54.7,"limit":7},"gates":[{"lane":0,"op":"add","value":10},{"lane":1,"op":"add","value":15}]},
+    {"type":"horde","at":172,"kind":"runner","count":42,"tough":10.3},
+    {"type":"roadblock","at":206,"hp":1328},
+    {"type":"gates","at":222,"charge":{"damage":58.1,"limit":11},"gates":[{"lane":0,"op":"add","value":23},{"lane":1,"op":"sub","value":22}]},
+    {"type":"horde","at":247,"kind":"walker","count":41,"tough":9.6},
+    {"type":"horde","at":252,"kind":"gunner","count":6,"tough":10.4},
+    {"type":"gates","at":274,"charge":{"damage":57.4,"limit":18},"gates":[{"lane":0,"op":"add","value":33},{"lane":1,"op":"add","value":12}]},
+    {"type":"horde","at":299,"kind":"walker","count":79,"tough":7.6},
+    {"type":"horde","at":304,"kind":"spitter","count":15,"tough":11.4},
+    {"type":"trap","at":315,"x":0,"kind":"spikes"},
+    {"type":"gates","at":326,"charge":{"damage":57.6,"limit":28},"gates":[{"lane":0,"op":"add","value":42}]},
+    {"type":"crate","at":345,"lane":1,"weapon":"shotgun","hp":2868},
+    {"type":"horde","at":370,"kind":"walker","count":84,"tough":11},
+    {"type":"horde","at":375,"kind":"spitter","count":16,"tough":16.5},
+    {"type":"roadblock","at":409,"hp":3923}
+  ]
+}

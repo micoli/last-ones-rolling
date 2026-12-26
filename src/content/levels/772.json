@@ -1,0 +1,33 @@
+{
+  "id": 772,
+  "length": 380,
+  "lanes": 3,
+  "start": 9,
+  "stars": [52,97],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":1,"op":"div","value":2},{"lane":2,"op":"add","value":7}]},
+    {"type":"crate","at":43,"lane":1,"weapon":"flamethrower","hp":71},
+    {"type":"horde","at":68,"kind":"runner","count":16,"tough":6.3},
+    {"type":"trap","at":79,"x":-3,"kind":"spikes"},
+    {"type":"gates","at":90,"charge":{"damage":45.9,"limit":4},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"div","value":2},{"lane":2,"op":"add","value":7}]},
+    {"type":"horde","at":115,"kind":"runner","count":30,"tough":6.5},
+    {"type":"trap","at":126,"x":-3,"kind":"spikes"},
+    {"type":"divider","at":130,"to":170,"lane":0},
+    {"type":"divider","at":130,"to":170,"lane":1},
+    {"type":"horde","at":137,"lane":0,"kind":"walker","count":14,"tough":5.4},
+    {"type":"gates","at":137,"charge":{"damage":41.5,"limit":8},"gates":[{"lane":2,"op":"add","value":5}]},
+    {"type":"crate","at":145,"lane":0,"weapon":"minigun","hp":375},
+    {"type":"gates","at":145,"charge":{"damage":42.2,"limit":10},"gates":[{"lane":1,"op":"div","value":2},{"lane":2,"op":"add","value":5}]},
+    {"type":"gates","at":153,"charge":{"damage":43.3,"limit":12},"gates":[{"lane":2,"op":"add","value":5}]},
+    {"type":"gates","at":161,"charge":{"damage":44.8,"limit":14},"gates":[{"lane":0,"op":"add","value":10},{"lane":2,"op":"add","value":5}]},
+    {"type":"horde","at":194,"kind":"walker","count":42,"tough":5.5},
+    {"type":"horde","at":199,"kind":"spitter","count":8,"tough":8.3},
+    {"type":"roadblock","at":233,"hp":224},
+    {"type":"gates","at":249,"charge":{"damage":43.7,"limit":17},"gates":[{"lane":2,"op":"add","value":30}]},
+    {"type":"crate","at":268,"lane":1,"weapon":"shotgun","hp":1238},
+    {"type":"crate","at":268,"lane":2,"weapon":"rocket","hp":1230},
+    {"type":"horde","at":293,"kind":"runner","count":98,"tough":7.8},
+    {"type":"gates","at":315,"charge":{"damage":44,"limit":26},"gates":[{"lane":0,"op":"sub","value":27},{"lane":1,"op":"add","value":21},{"lane":2,"op":"add","value":36}]},
+    {"type":"horde","at":340,"kind":"runner","count":98,"tough":11.9}
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": 607,
+  "length": 321,
+  "lanes": 2,
+  "start": 8,
+  "stars": [26,48],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"runner","count":16,"tough":5.6},
+    {"type":"roadblock","at":83,"hp":54},
+    {"type":"divider","at":92,"to":124,"lane":0},
+    {"type":"horde","at":99,"lane":0,"kind":"walker","count":9,"tough":4.1},
+    {"type":"gates","at":99,"charge":{"damage":16,"limit":4},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"crate","at":107,"lane":0,"weapon":"minigun","hp":97},
+    {"type":"gates","at":107,"charge":{"damage":17.3,"limit":5},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"gates","at":115,"charge":{"damage":15.8,"limit":7},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":4}]},
+    {"type":"horde","at":148,"kind":"walker","count":20,"tough":5.2},
+    {"type":"horde","at":153,"kind":"spitter","count":4,"tough":7.4},
+    {"type":"divider","at":168,"to":208,"lane":0},
+    {"type":"horde","at":175,"lane":0,"kind":"walker","count":14,"tough":5.7},
+    {"type":"gates","at":175,"charge":{"damage":15.3,"limit":9},"gates":[{"lane":1,"op":"add","value":6}]},
+    {"type":"crate","at":183,"lane":0,"weapon":"minigun","hp":198},
+    {"type":"gates","at":183,"charge":{"damage":16,"limit":11},"gates":[{"lane":1,"op":"add","value":6}]},
+    {"type":"gates","at":191,"charge":{"damage":15.5,"limit":14},"gates":[{"lane":1,"op":"add","value":6}]},
+    {"type":"gates","at":199,"charge":{"damage":15.5,"limit":17},"gates":[{"lane":0,"op":"add","value":12},{"lane":1,"op":"add","value":6}]},
+    {"type":"horde","at":232,"kind":"brute","count":9,"tough":2.5},
+    {"type":"horde","at":234,"kind":"walker","count":32,"tough":4},
+    {"type":"gates","at":256,"charge":{"damage":15.8,"limit":20},"gates":[{"lane":0,"op":"add","value":17},{"lane":1,"op":"sub","value":26}]},
+    {"type":"horde","at":281,"kind":"runner","count":61,"tough":12}
+  ]
+}

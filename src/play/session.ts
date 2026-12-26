@@ -60,6 +60,10 @@ export class Session {
     this.frame = requestAnimationFrame(this.run)
   }
 
+  get level() {
+    return this.options.level
+  }
+
   pause = () => {
     const { phase } = useHud.getState()
     if (this.options.demo || (phase !== 'running' && phase !== 'countdown') || this.world.status !== 'running') return

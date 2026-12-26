@@ -1,0 +1,21 @@
+{
+  "id": 1530,
+  "length": 268,
+  "lanes": 2,
+  "start": 8,
+  "boss": {"kind":"driller","hp":4305,"pace":3.2,"share":0.35,"reinforced":false},
+  "stars": [50,94],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":16,"limit":2},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":13,"tough":0.5},
+    {"type":"horde","at":54,"kind":"spitter","count":2,"tough":0.9},
+    {"type":"roadblock","at":88,"hp":107},
+    {"type":"gates","at":104,"charge":{"damage":16,"limit":4},"gates":[{"lane":0,"op":"mul","value":3}]},
+    {"type":"horde","at":129,"kind":"runner","count":36,"tough":1.1},
+    {"type":"gates","at":151,"charge":{"damage":16,"limit":12},"gates":[{"lane":0,"op":"sub","value":15},{"lane":1,"op":"add","value":63}]},
+    {"type":"crate","at":170,"lane":1,"vehicle":"truck","hp":301},
+    {"type":"horde","at":195,"kind":"bloater","count":14,"tough":0.6},
+    {"type":"horde","at":196,"kind":"walker","count":112,"tough":0.6},
+    {"type":"roadblock","at":230,"hp":805}
+  ]
+}

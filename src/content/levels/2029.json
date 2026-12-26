@@ -1,0 +1,32 @@
+{
+  "id": 2029,
+  "length": 326,
+  "lanes": 3,
+  "start": 6,
+  "stars": [76,143],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":12,"limit":2},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":4}]},
+    {"type":"horde","at":49,"kind":"brute","count":2,"tough":1.1},
+    {"type":"horde","at":51,"kind":"walker","count":6,"tough":2.1},
+    {"type":"roadblock","at":85,"hp":84},
+    {"type":"divider","at":94,"to":134,"lane":0},
+    {"type":"divider","at":94,"to":134,"lane":1},
+    {"type":"horde","at":101,"lane":1,"kind":"walker","count":6,"tough":3.5},
+    {"type":"gates","at":101,"charge":{"damage":16,"limit":3},"gates":[{"lane":2,"op":"add","value":3}]},
+    {"type":"crate","at":109,"lane":1,"weapon":"minigun","hp":73},
+    {"type":"gates","at":109,"charge":{"damage":16.2,"limit":4},"gates":[{"lane":0,"op":"div","value":2},{"lane":2,"op":"add","value":3}]},
+    {"type":"gates","at":117,"charge":{"damage":16.6,"limit":5},"gates":[{"lane":2,"op":"add","value":3}]},
+    {"type":"gates","at":125,"charge":{"damage":17.2,"limit":6},"gates":[{"lane":1,"op":"add","value":6},{"lane":2,"op":"add","value":3}]},
+    {"type":"horde","at":158,"kind":"brute","count":3,"tough":2.1},
+    {"type":"horde","at":160,"kind":"walker","count":11,"tough":3.2},
+    {"type":"gates","at":182,"charge":{"damage":15.6,"limit":8},"gates":[{"lane":0,"op":"sub","value":13},{"lane":1,"op":"mul","value":2}]},
+    {"type":"horde","at":207,"kind":"brute","count":6,"tough":2.2},
+    {"type":"horde","at":209,"kind":"walker","count":23,"tough":3.3},
+    {"type":"roadblock","at":243,"hp":510},
+    {"type":"gates","at":259,"charge":{"damage":15.6,"limit":16},"gates":[{"lane":0,"op":"div","value":2},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"add","value":35}]},
+    {"type":"horde","at":284,"kind":"brute","count":15,"tough":1.9},
+    {"type":"horde","at":286,"kind":"walker","count":54,"tough":3},
+    {"type":"trap","at":297,"x":-3,"kind":"spikes"},
+    {"type":"trap","at":297,"x":0,"kind":"spikes"}
+  ]
+}

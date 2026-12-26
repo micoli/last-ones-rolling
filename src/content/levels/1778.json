@@ -1,0 +1,32 @@
+{
+  "id": 1778,
+  "length": 354,
+  "lanes": 2,
+  "start": 10,
+  "stars": [46,87],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":13.3,"limit":3},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":6}]},
+    {"type":"crate","at":43,"lane":0,"weapon":"flamethrower","hp":109},
+    {"type":"horde","at":68,"kind":"bloater","count":3,"tough":9.8},
+    {"type":"horde","at":69,"kind":"walker","count":24,"tough":9},
+    {"type":"divider","at":84,"to":116,"lane":0},
+    {"type":"horde","at":91,"lane":0,"kind":"walker","count":8,"tough":18.6},
+    {"type":"gates","at":91,"charge":{"damage":43.7,"limit":5},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"crate","at":99,"lane":0,"weapon":"minigun","hp":319},
+    {"type":"gates","at":99,"charge":{"damage":40.6,"limit":7},"gates":[{"lane":1,"op":"add","value":4}]},
+    {"type":"gates","at":107,"charge":{"damage":44.8,"limit":8},"gates":[{"lane":0,"op":"add","value":8},{"lane":1,"op":"add","value":4}]},
+    {"type":"horde","at":140,"kind":"bloater","count":5,"tough":12.6},
+    {"type":"horde","at":141,"kind":"walker","count":40,"tough":11.5},
+    {"type":"gates","at":163,"charge":{"damage":43.7,"limit":10},"gates":[{"lane":0,"op":"add","value":21},{"lane":1,"op":"sub","value":19}]},
+    {"type":"horde","at":188,"kind":"bloater","count":7,"tough":15.6},
+    {"type":"horde","at":189,"kind":"walker","count":58,"tough":13.7},
+    {"type":"trap","at":200,"x":-3,"kind":"spikes"},
+    {"type":"gates","at":211,"charge":{"damage":44.4,"limit":16},"gates":[{"lane":0,"op":"add","value":32},{"lane":1,"op":"sub","value":14}]},
+    {"type":"horde","at":236,"kind":"brute","count":11,"tough":8.9},
+    {"type":"horde","at":238,"kind":"walker","count":38,"tough":14.6},
+    {"type":"gates","at":260,"charge":{"damage":43.4,"limit":26},"gates":[{"lane":0,"op":"sub","value":33},{"lane":1,"op":"add","value":41}]},
+    {"type":"horde","at":285,"kind":"bloater","count":14,"tough":20.9},
+    {"type":"horde","at":286,"kind":"walker","count":112,"tough":19},
+    {"type":"roadblock","at":320,"hp":364}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": 2010,
+  "length": 227,
+  "lanes": 3,
+  "start": 9,
+  "boss": {"kind":"anchor","hp":4050,"pace":3.3,"share":0.35,"reinforced":false},
+  "stars": [49,92],
+  "items": [
+    {"type":"gates","at":24,"charge":{"damage":18,"limit":2},"gates":[{"lane":0,"op":"sub","value":3},{"lane":1,"op":"mul","value":2},{"lane":2,"op":"div","value":2}]},
+    {"type":"horde","at":49,"kind":"walker","count":13,"tough":0.8},
+    {"type":"horde","at":54,"kind":"gunner","count":2,"tough":0.8},
+    {"type":"trap","at":65,"x":0,"kind":"spikes"},
+    {"type":"trap","at":65,"x":3,"kind":"spikes"},
+    {"type":"gates","at":76,"charge":{"damage":14.4,"limit":5},"gates":[{"lane":0,"op":"mul","value":2},{"lane":1,"op":"add","value":8},{"lane":2,"op":"div","value":2}]},
+    {"type":"horde","at":101,"kind":"brute","count":4,"tough":0.5},
+    {"type":"horde","at":103,"kind":"walker","count":14,"tough":0.7},
+    {"type":"roadblock","at":137,"hp":237},
+    {"type":"gates","at":153,"charge":{"damage":16,"limit":9},"gates":[{"lane":0,"op":"sub","value":8},{"lane":1,"op":"mul","value":3},{"lane":2,"op":"add","value":36}]},
+    {"type":"horde","at":178,"kind":"walker","count":67,"tough":1},
+    {"type":"horde","at":183,"kind":"spitter","count":12,"tough":1.7}
+  ]
+}
