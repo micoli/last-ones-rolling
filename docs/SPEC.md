@@ -110,6 +110,7 @@ One closes every tenth level. The squad stops in front of it. Its attacks are dr
 
 - Off until the player turns it on in the settings and chooses a nickname of at most 16 characters. Until then nothing is sent, and the network code is not run.
 - One ranking for each difficulty: total of stars, then levels won. A player without a star is not ranked.
+- Once the player has joined, the home page shows the three best players of the chosen difficulty, plus the player themselves when ranked further down. On a screen too short for them, only the link to the leaderboard remains.
 - No server holds it. Each device keeps the 100 best players of each difficulty, plus its own player, and exchanges them with every player it meets. See [ADR 0004](adr/0004-every-player-keeps-the-leaderboard.md).
 - Leaving stops the exchanges; the copies held by other players stay. It can still be read offline.
 
