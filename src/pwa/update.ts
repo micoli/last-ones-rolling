@@ -1,4 +1,5 @@
 import { registerSW } from 'virtual:pwa-register'
+import { activateNewVersion } from './activate.ts'
 import { useVersion } from './version.ts'
 
 // An installed app can stay open for days: it looks for a new version each time it comes back to the front.
@@ -10,8 +11,8 @@ const watch = (registration: ServiceWorkerRegistration | undefined) => {
 }
 
 export const watchVersions = () => {
-  const install = registerSW({
-    onNeedRefresh: () => useVersion.setState({ install: () => void install(true) }),
+  registerSW({
+    onNeedRefresh: () => useVersion.setState({ install: () => void activateNewVersion() }),
     onRegisteredSW: (_, registration) => watch(registration),
   })
 }
